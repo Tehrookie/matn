@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.env
+coverage/
+acceptance-reports/
+model-assets/bge-reranker-v2-m3/*
+!model-assets/bge-reranker-v2-m3/.gitkeep
+model-assets/minilm-l6/*
+!model-assets/minilm-l6/.gitkeep
+
+model-assets/surya-2/
+
+
+/model-assets/whisper-large-v3/
+
+# Python maintenance test artifacts
+__pycache__/
+*.pyc
+
+# Personal configuration and frozen runtime exports
+.env.*
+!.env.example
+*.tar.zst

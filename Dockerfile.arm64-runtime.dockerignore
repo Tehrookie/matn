@@ -1,0 +1,9 @@
+*
+!scripts/
+!scripts/verify-whisper-audio-decoder.py
+!ops/
+!ops/ampere-a1-python-constraints.txt
+!src/
+!src/execution/
+!src/execution/adapters/
+!src/execution/adapters/whisper-runtime-manifest.json

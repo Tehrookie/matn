@@ -1,0 +1,75 @@
+services:
+  api:
+    ports: !reset []
+    environment:
+      PG_QUERY_TIMEOUT_MS: 120000
+      AZURE_DI_ENDPOINT: https://acceptance.cognitiveservices.azure.com
+      AZURE_DI_REGION: acceptance-region
+      AZURE_DI_COST_PER_PAGE_USD: "0.01"
+      AZURE_DI_COST_MODEL_REVISION: acceptance-cost-v1
+      AZURE_DI_OWNER_KEY: ""
+      AZURE_DI_KEY_ENVELOPE: ""
+      PLATFORM_RECOVERY_KEY: ""
+  web:
+    ports: !reset []
+  qdrant:
+    ports: !reset []
+  worker:
+    environment:
+      PG_QUERY_TIMEOUT_MS: 120000
+      WORKER_HEARTBEAT_INTERVAL_MILLISECONDS: 50
+      OPENROUTER_API_KEY: ""
+      SONIOX_API_KEY: ""
+      AZURE_DI_ENDPOINT: https://acceptance.cognitiveservices.azure.com
+      AZURE_DI_REGION: acceptance-region
+      AZURE_DI_COST_PER_PAGE_USD: "0.01"
+      AZURE_DI_COST_MODEL_REVISION: acceptance-cost-v1
+      AZURE_DI_OWNER_KEY: ""
+      AZURE_DI_KEY_ENVELOPE: ""
+      PLATFORM_RECOVERY_KEY: ""
+
+  telegram:
+    environment:
+      TELEGRAM_BOT_TOKEN: ""
+      TELEGRAM_OWNER_USER_ID: ""
+
+  hermes:
+    environment:
+      HERMES_CLIENT_CREDENTIAL: local-hermes-development-credential
+      HERMES_CLIENT_INSTANCE_ID: local-hermes-1
+
+
+  restore-redis:
+    image: redis:8.2.1-alpine3.22
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    volumes:
+      - restore-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  restore-qdrant:
+    image: qdrant/qdrant:v1.13.4
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333'"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  acceptance:
+    # Test observer can verify real Worker descendants exit after HTTP cancellation.
+    pid: "service:worker"
+    environment:
+      PG_QUERY_TIMEOUT_MS: 120000
+      TARGET_REDIS_URL: redis://restore-redis:6379
+      TARGET_QDRANT_URL: http://restore-qdrant:6333
+    depends_on:
+      restore-redis:
+        condition: service_healthy
+      restore-qdrant:
+        condition: service_healthy
+
+volumes:
+  restore-redis-data:

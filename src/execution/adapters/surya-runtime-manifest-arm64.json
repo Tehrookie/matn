@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "surya-runtime-v1",
+  "modelRevision": "6a3a4c30e5e74446d4f8b6afd05b2f2da970f470",
+  "backendRevision": "b11429-d81235049",
+  "license": "modified AI-Pubs OpenRAIL-M (model); MIT (backend); Apache-2.0 (Surya prompt and scaling)",
+  "files": {
+    "SURYA_CODE_LICENSE": "5228cdd1e10f251cfb4e1644f341e88c204129e8a2c64573c256d448cb6504ad",
+    "surya-2.gguf": "1f18abe17b1ed8b4e47ee9b1ad0e274c93daf5efbb6b29a04ff1712e37051e05",
+    "MODEL_LICENSE": "b6be9042dce439368b606444256cd97624a97c67dfae33957b87c3a0b461ae03",
+    "surya-2-mmproj.gguf": "98c0563673b1657ff6d021d1e5f04af06cbf61bb40c63ac613e8bb71b42fb2c0",
+    "BACKEND_LICENSE": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d",
+    "backend/llama-server": "f9e01924e85822b9f9f842f44029234c25266c3e84f5f58338e84e04430592ad"
+  }
+}

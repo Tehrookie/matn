@@ -1,0 +1,372 @@
+[
+  {
+    "questionId": "ar-deletion",
+    "v6": [
+      "fixture-passage-075",
+      "fixture-passage-038",
+      "fixture-passage-160",
+      "fixture-passage-159",
+      "fixture-passage-156",
+      "fixture-passage-028"
+    ]
+  },
+  {
+    "questionId": "en-reindex",
+    "v6": [
+      "fixture-passage-159",
+      "fixture-passage-075",
+      "fixture-passage-038",
+      "fixture-passage-156",
+      "fixture-passage-028",
+      "fixture-passage-160"
+    ]
+  },
+  {
+    "questionId": "cross-resources",
+    "v6": [
+      "fixture-passage-028",
+      "fixture-passage-038",
+      "fixture-passage-156",
+      "fixture-passage-075",
+      "fixture-passage-160",
+      "fixture-passage-159"
+    ]
+  },
+  {
+    "questionId": "ar-no-answer",
+    "v6": [
+      "fixture-passage-038",
+      "fixture-passage-075",
+      "fixture-passage-156",
+      "fixture-passage-028",
+      "fixture-passage-160",
+      "fixture-passage-159"
+    ]
+  },
+  {
+    "questionId": "en-no-answer-holdout",
+    "v6": [
+      "fixture-passage-028",
+      "fixture-passage-160",
+      "fixture-passage-038",
+      "fixture-passage-075",
+      "fixture-passage-156",
+      "fixture-passage-159"
+    ]
+  },
+  {
+    "questionId": "cross-security-holdout",
+    "v6": [
+      "fixture-passage-160",
+      "fixture-passage-156",
+      "fixture-passage-075",
+      "fixture-passage-028",
+      "fixture-passage-038",
+      "fixture-passage-159"
+    ]
+  },
+  {
+    "questionId": "ar-deletion-reconciliation",
+    "v6": [
+      "fixture-passage-075",
+      "fixture-passage-160",
+      "fixture-passage-038",
+      "fixture-passage-159",
+      "fixture-passage-028",
+      "fixture-passage-156"
+    ]
+  },
+  {
+    "questionId": "ar-default-rerank",
+    "v6": [
+      "fixture-passage-028",
+      "fixture-passage-160",
+      "fixture-passage-159",
+      "fixture-passage-038",
+      "fixture-passage-075",
+      "fixture-passage-156"
+    ]
+  },
+  {
+    "questionId": "ar-measured-repetitions",
+    "v6": [
+      "fixture-passage-038",
+      "fixture-passage-159",
+      "fixture-passage-075",
+      "fixture-passage-160",
+      "fixture-passage-156",
+      "fixture-passage-028"
+    ]
+  },
+  {
+    "questionId": "en-isolated-rebuild",
+    "v6": [
+      "fixture-passage-159",
+      "fixture-passage-075",
+      "fixture-passage-038",
+      "fixture-passage-028",
+      "fixture-passage-160",
+      "fixture-passage-156"
+    ]
+  },
+  {
+    "questionId": "en-resource-concurrency",
+    "v6": [
+      "fixture-passage-156",
+      "fixture-passage-038",
+      "fixture-passage-028",
+      "fixture-passage-159",
+      "fixture-passage-075",
+      "fixture-passage-160"
+    ]
+  },
+  {
+    "questionId": "en-quality-candidate-limit",
+    "v6": [
+      "fixture-passage-028",
+      "fixture-passage-038",
+      "fixture-passage-075",
+      "fixture-passage-160",
+      "fixture-passage-159",
+      "fixture-passage-156"
+    ]
+  },
+  {
+    "questionId": "cross-holdout-calibration",
+    "v6": [
+      "fixture-passage-038",
+      "fixture-passage-075",
+      "fixture-passage-160",
+      "fixture-passage-028",
+      "fixture-passage-156",
+      "fixture-passage-159"
+    ]
+  },
+  {
+    "questionId": "cross-balanced-mode",
+    "v6": [
+      "fixture-passage-028",
+      "fixture-passage-159",
+      "fixture-passage-038",
+      "fixture-passage-156",
+      "fixture-passage-075",
+      "fixture-passage-160"
+    ]
+  },
+  {
+    "questionId": "cross-local-default-holdout",
+    "v6": [
+      "fixture-passage-160",
+      "fixture-passage-075",
+      "fixture-passage-159",
+      "fixture-passage-028",
+      "fixture-passage-156",
+      "fixture-passage-038"
+    ]
+  },
+  {
+    "questionId": "ar-no-answer-price-holdout",
+    "v6": [
+      "fixture-passage-156",
+      "fixture-passage-038",
+      "fixture-passage-075",
+      "fixture-passage-028",
+      "fixture-passage-160",
+      "fixture-passage-159"
+    ]
+  },
+  {
+    "questionId": "en-no-answer-owner",
+    "v6": [
+      "fixture-passage-028",
+      "fixture-passage-159",
+      "fixture-passage-160",
+      "fixture-passage-075",
+      "fixture-passage-156",
+      "fixture-passage-038"
+    ]
+  },
+  {
+    "questionId": "cross-no-answer-backup",
+    "v6": [
+      "fixture-passage-160",
+      "fixture-passage-156",
+      "fixture-passage-075",
+      "fixture-passage-038",
+      "fixture-passage-159",
+      "fixture-passage-028"
+    ]
+  },
+  {
+    "questionId": "ar-no-answer-retention",
+    "v6": [
+      "fixture-passage-075",
+      "fixture-passage-038",
+      "fixture-passage-156",
+      "fixture-passage-160",
+      "fixture-passage-028",
+      "fixture-passage-159"
+    ]
+  },
+  {
+    "questionId": "en-no-answer-throughput",
+    "v6": [
+      "fixture-passage-028",
+      "fixture-passage-160",
+      "fixture-passage-159",
+      "fixture-passage-038",
+      "fixture-passage-075",
+      "fixture-passage-156"
+    ]
+  },
+  {
+    "questionId": "boundary-1",
+    "v6": [
+      "fixture-passage-021",
+      "fixture-passage-100",
+      "fixture-passage-017",
+      "fixture-passage-069",
+      "fixture-passage-057",
+      "fixture-passage-139",
+      "fixture-passage-087",
+      "fixture-passage-083",
+      "fixture-passage-063",
+      "fixture-passage-016",
+      "fixture-passage-143",
+      "fixture-passage-127",
+      "fixture-passage-061",
+      "fixture-passage-037",
+      "fixture-passage-149",
+      "fixture-passage-157",
+      "fixture-passage-004",
+      "fixture-passage-018",
+      "fixture-passage-072",
+      "fixture-passage-112"
+    ]
+  },
+  {
+    "questionId": "boundary-2",
+    "v6": [
+      "fixture-passage-043",
+      "fixture-passage-144",
+      "fixture-passage-011",
+      "fixture-passage-067",
+      "fixture-passage-091",
+      "fixture-passage-128",
+      "fixture-passage-036",
+      "fixture-passage-103",
+      "fixture-passage-027",
+      "fixture-passage-082",
+      "fixture-passage-157",
+      "fixture-passage-100",
+      "fixture-passage-104",
+      "fixture-passage-138",
+      "fixture-passage-097",
+      "fixture-passage-134",
+      "fixture-passage-149",
+      "fixture-passage-049",
+      "fixture-passage-111",
+      "fixture-passage-129"
+    ]
+  },
+  {
+    "questionId": "boundary-3",
+    "v6": [
+      "fixture-passage-104",
+      "fixture-passage-056",
+      "fixture-passage-087",
+      "fixture-passage-137",
+      "fixture-passage-100",
+      "fixture-passage-057",
+      "fixture-passage-149",
+      "fixture-passage-052",
+      "fixture-passage-117",
+      "fixture-passage-106",
+      "fixture-passage-029",
+      "fixture-passage-068",
+      "fixture-passage-150",
+      "fixture-passage-114",
+      "fixture-passage-141",
+      "fixture-passage-039",
+      "fixture-passage-101",
+      "fixture-passage-142",
+      "fixture-passage-007",
+      "fixture-passage-042"
+    ]
+  },
+  {
+    "questionId": "boundary-4",
+    "v6": [
+      "fixture-passage-111",
+      "fixture-passage-078",
+      "fixture-passage-097",
+      "fixture-passage-117",
+      "fixture-passage-138",
+      "fixture-passage-134",
+      "fixture-passage-037",
+      "fixture-passage-104",
+      "fixture-passage-149",
+      "fixture-passage-030",
+      "fixture-passage-100",
+      "fixture-passage-108",
+      "fixture-passage-043",
+      "fixture-passage-049",
+      "fixture-passage-154",
+      "fixture-passage-041",
+      "fixture-passage-076",
+      "fixture-passage-048",
+      "fixture-passage-015",
+      "fixture-passage-045"
+    ]
+  },
+  {
+    "questionId": "boundary-5",
+    "v6": [
+      "fixture-passage-018",
+      "fixture-passage-017",
+      "fixture-passage-155",
+      "fixture-passage-100",
+      "fixture-passage-003",
+      "fixture-passage-085",
+      "fixture-passage-095",
+      "fixture-passage-059",
+      "fixture-passage-125",
+      "fixture-passage-102",
+      "fixture-passage-034",
+      "fixture-passage-013",
+      "fixture-passage-149",
+      "fixture-passage-054",
+      "fixture-passage-090",
+      "fixture-passage-058",
+      "fixture-passage-062",
+      "fixture-passage-046",
+      "fixture-passage-025",
+      "fixture-passage-065"
+    ]
+  },
+  {
+    "questionId": "boundary-6",
+    "v6": [
+      "fixture-passage-036",
+      "fixture-passage-043",
+      "fixture-passage-018",
+      "fixture-passage-047",
+      "fixture-passage-092",
+      "fixture-passage-023",
+      "fixture-passage-032",
+      "fixture-passage-035",
+      "fixture-passage-081",
+      "fixture-passage-135",
+      "fixture-passage-044",
+      "fixture-passage-145",
+      "fixture-passage-115",
+      "fixture-passage-064",
+      "fixture-passage-055",
+      "fixture-passage-136",
+      "fixture-passage-093",
+      "fixture-passage-031",
+      "fixture-passage-040",
+      "fixture-passage-133"
+    ]
+  }
+]

@@ -1,0 +1,157 @@
+FROM node:22.19.0-trixie-slim AS build
+ENV DEBIAN_FRONTEND=noninteractive
+WORKDIR /app
+RUN apt-get update \
+    && apt-get install --no-install-recommends -y \
+      build-essential \
+      ca-certificates \
+      curl \
+      fontconfig \
+      fonts-dejavu-core \
+      ghostscript \
+      libgl1 \
+      libglib2.0-0t64 \
+      libgomp1 \
+      linux-libc-dev \
+      pngquant \
+      python3 \
+      python3-dev \
+      python3-venv \
+      qpdf \
+      unpaper \
+    && rm -rf /var/lib/apt/lists/* \
+    && python3 -m venv /opt/pypdf \
+    && /opt/pypdf/bin/pip install --no-cache-dir \
+      pypdf==5.9.0 pdfplumber==0.11.7 pypdfium2==4.30.0 reportlab==4.4.3 pikepdf==9.11.0 \
+    && /opt/pypdf/bin/pip install --no-cache-dir \
+      --timeout 120 --resume-retries 2 \
+      --index-url https://www.paddlepaddle.org.cn/packages/stable/cpu/ \
+      paddlepaddle==3.3.0 \
+    && /opt/pypdf/bin/pip install --no-cache-dir paddleocr==3.7.0 paddlex==3.7.2 \
+    && /opt/pypdf/bin/pip install --no-cache-dir \
+      --index-url https://download.pytorch.org/whl/cpu \
+      torch==2.9.1+cpu torchvision==0.24.1+cpu \
+    && /opt/pypdf/bin/pip install --no-cache-dir \
+      docling==2.126.0 faster-whisper==1.2.1 ctranslate2==4.8.2 onnxruntime==1.30.0 av==18.1.0
+# faster-whisper 1.2.1 calls av.open(metadata_errors=...), removed in PyAV 19.
+COPY scripts/verify-whisper-audio-decoder.py /tmp/verify-whisper-audio-decoder.py
+RUN /opt/pypdf/bin/python /tmp/verify-whisper-audio-decoder.py
+RUN /opt/pypdf/bin/docling-tools models download layout tableformer --output-dir /opt/docling-models --quiet \
+    && find /opt/docling-models -type d -name .cache -prune -exec rm -rf '{}' '+' \
+    && /opt/pypdf/bin/python -c 'import hashlib,pathlib; root=pathlib.Path("/opt/docling-models"); digest=hashlib.sha256(); files=sorted(p for p in root.rglob("*") if p.is_file() and p.name != "MANIFEST.sha256"); [(lambda relative,p: (digest.update(len(relative).to_bytes(4,"big")),digest.update(relative),digest.update(p.read_bytes())))(p.relative_to(root).as_posix().encode("utf-8"),p) for p in files]; expected="594924aeedaee087edbe3a0971fc0d968049240391cddcad81f755bc156ce4d2"; observed=digest.hexdigest(); assert observed == expected, f"Docling model tree SHA-256 mismatch: {observed}"; (root / "MANIFEST.sha256").write_text(expected,encoding="ascii")' \
+    && test -s /opt/docling-models/MANIFEST.sha256
+RUN mkdir -p /opt/paddle-models \
+    && curl --retry 3 --retry-all-errors --fail --location --silent --show-error \
+      --output /opt/paddle-models/PP-OCRv5_mobile_det_infer.tar \
+      https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-OCRv5_mobile_det_infer.tar \
+    && echo '50446e5d01ac2a73d5319c89513281f6578414c888c602f9af13f93feefffc58  /opt/paddle-models/PP-OCRv5_mobile_det_infer.tar' | sha256sum -c - \
+    && tar -xf /opt/paddle-models/PP-OCRv5_mobile_det_infer.tar -C /opt/paddle-models \
+    && curl --retry 3 --retry-all-errors --fail --location --silent --show-error \
+      --output /opt/paddle-models/arabic_PP-OCRv5_mobile_rec_infer.tar \
+      https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/arabic_PP-OCRv5_mobile_rec_infer.tar \
+    && echo 'a25c1f96cd0cda485b942851b5afb4a95bc4041a56c295bb4439190d53ee0a14  /opt/paddle-models/arabic_PP-OCRv5_mobile_rec_infer.tar' | sha256sum -c - \
+    && tar -xf /opt/paddle-models/arabic_PP-OCRv5_mobile_rec_infer.tar -C /opt/paddle-models \
+    && curl --retry 3 --retry-all-errors --fail --location --silent --show-error \
+      --output /opt/paddle-models/PicoDet-S_layout_17cls_infer.tar \
+      https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PicoDet-S_layout_17cls_infer.tar \
+    && echo '6c18f8ed53770f2913d9558f1237f95a7103ab8d819e70f3d6f447937c9d2e50  /opt/paddle-models/PicoDet-S_layout_17cls_infer.tar' | sha256sum -c - \
+    && tar -xf /opt/paddle-models/PicoDet-S_layout_17cls_infer.tar -C /opt/paddle-models \
+    && curl --retry 3 --retry-all-errors --fail --location --silent --show-error \
+      --output /opt/paddle-models/SLANet_plus_infer.tar \
+      https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/SLANet_plus_infer.tar \
+    && echo '68526c5c6573a8a17cdc14805e026f11c2545e42d89a1317bb58d3e1e4b58318  /opt/paddle-models/SLANet_plus_infer.tar' | sha256sum -c - \
+    && tar -xf /opt/paddle-models/SLANet_plus_infer.tar -C /opt/paddle-models \
+    && test -f /opt/paddle-models/PP-OCRv5_mobile_det_infer/inference.yml \
+    && test -f /opt/paddle-models/arabic_PP-OCRv5_mobile_rec_infer/inference.yml \
+    && test -f /opt/paddle-models/PicoDet-S_layout_17cls_infer/inference.yml \
+    && test -f /opt/paddle-models/SLANet_plus_infer/inference.yml
+COPY model-assets/whisper-large-v3 /opt/whisper-models/large-v3
+COPY src/execution/adapters/whisper-runtime-manifest.json /tmp/whisper-runtime-manifest.json
+RUN /opt/pypdf/bin/python -c 'import hashlib,json; from pathlib import Path; m=json.loads(Path("/tmp/whisper-runtime-manifest.json").read_text()); p=Path("/opt/whisper-models/large-v3"); assert (p/"REVISION").read_text().strip()==m["revision"]; assert all(hashlib.file_digest((p/n).open("rb"),"sha256").hexdigest()==h for n,h in m["files"].items()), "Whisper runtime asset hash mismatch"'
+RUN mkdir -p /opt/e5-models \
+    && /opt/pypdf/bin/python -c 'from huggingface_hub import snapshot_download; \
+import hashlib; from pathlib import Path; \
+path = Path("/opt/e5-models/intfloat-multilingual-e5-small"); \
+snapshot_download("intfloat/multilingual-e5-small", revision="614241f622f53c4eeff9890bdc4f31cfecc418b3", local_dir=str(path), allow_patterns=["config.json", "model.safetensors", "tokenizer.json", "sentencepiece.bpe.model", "special_tokens_map.json", "tokenizer_config.json", "1_Pooling/*"]); \
+expected = {"config.json": "69137736cab8b8903a07fe8afaafdda25aac55415a12a55d1bffa9f581abf959", "model.safetensors": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477", "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865", "special_tokens_map.json": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7", "tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39", "tokenizer_config.json": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"}; \
+assert all(hashlib.sha256((path / n).read_bytes()).hexdigest() == s for n, s in expected.items()), "E5 model hash mismatch"; \
+(path / "REVISION").write_text("614241f622f53c4eeff9890bdc4f31cfecc418b3", encoding="ascii")' \
+    && find /opt/e5-models -type d -name .cache -prune -exec rm -rf '{}' '+'
+COPY model-assets/minilm-l6 /opt/minilm-models/minilm-l6
+RUN /opt/pypdf/bin/python -c 'from huggingface_hub import snapshot_download; from pathlib import Path; path=Path("/opt/minilm-models/minilm-l6"); revision="8ed6820748716827e99e8f39505eaa121169c1a1"; names=["config.json", "pytorch_model.bin", "sentencepiece.bpe.model", "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json"]; snapshot_download("unicamp-dl/mMiniLM-L6-v2-mmarco-v2", revision=revision, local_dir=str(path), allow_patterns=names) if not all((path / name).is_file() for name in names) else None; (path / "REVISION").write_text(revision, encoding="ascii")' \
+    && find /opt/minilm-models -type d -name .cache -prune -exec rm -rf '{}' '+'
+COPY model-assets/bge-reranker-v2-m3 /opt/bge-models/bge-reranker-v2-m3
+RUN /opt/pypdf/bin/python -c 'from huggingface_hub import snapshot_download; from pathlib import Path; path=Path("/opt/bge-models/bge-reranker-v2-m3"); revision="953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"; names=["config.json", "model.safetensors", "sentencepiece.bpe.model", "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json"]; snapshot_download("BAAI/bge-reranker-v2-m3", revision=revision, local_dir=str(path), allow_patterns=names) if not all((path / name).is_file() for name in names) else None; (path / "REVISION").write_text(revision, encoding="ascii")' \
+    && find /opt/bge-models -type d -name .cache -prune -exec rm -rf '{}' '+'
+# Stage the host payload with the other pinned runtimes.
+COPY model-assets/surya-2 /opt/surya-runtime
+# App dependency changes must not invalidate the pinned model preparation.
+COPY package.json package-lock.json tsconfig.json ./
+RUN npm ci
+COPY scripts ./scripts
+COPY src ./src
+COPY tests ./tests
+RUN cc -O2 -Wall -Wextra -o /usr/local/bin/pdf-inspection-sandbox src/execution/sandbox-launcher.c
+RUN npm run build
+# Real kernel check of the Surya-specific AF_UNIX boundary, including descendants.
+# Temporary test launcher is confined to the build stage.
+RUN cc -O2 -Wall -Wextra -DSURYA_OCR_SCRIPT='"/app/tests/acceptance/surya-network-regression.py"' \
+      -o /tmp/surya-network-test src/execution/sandbox-launcher.c \
+    && /tmp/surya-network-test surya-ocr Quality /tmp/input.pdf /tmp/surya-network.json /tmp/output.pdf /tmp/surya-usage.json \
+    && /opt/pypdf/bin/python /app/dist/tests/acceptance/surya-serialization-regression.py
+RUN /opt/pypdf/bin/python -c 'import sys; sys.path.insert(0,"/app/dist/src/execution/adapters"); from pathlib import Path; from bge_rerank import verify_model; verify_model(Path("/opt/bge-models/bge-reranker-v2-m3"))'
+
+RUN /opt/pypdf/bin/python -c 'import sys; sys.path.insert(0,"/app/dist/src/execution/adapters"); from pathlib import Path; from minilm_rerank import verify_model; verify_model(Path("/opt/minilm-models/minilm-l6"))'
+
+# Generated revision markers and their directories must not encode preparation time.
+RUN touch --date=@0 /opt \
+      /opt/bge-models /opt/bge-models/bge-reranker-v2-m3 /opt/bge-models/bge-reranker-v2-m3/REVISION \
+      /opt/minilm-models /opt/minilm-models/minilm-l6 /opt/minilm-models/minilm-l6/REVISION
+
+FROM node:22.19.0-trixie-slim AS runtime
+ENV NODE_ENV=production
+ENV DEBIAN_FRONTEND=noninteractive
+WORKDIR /app
+RUN apt-get update \
+    && apt-get install --no-install-recommends -y \
+      ca-certificates \
+      ffmpeg=7:7.1.5-0+deb13u1 \
+      fontconfig \
+      fonts-dejavu-core \
+      ghostscript \
+      libgl1 \
+      libglib2.0-0t64 \
+      libgomp1 \
+      pngquant \
+      python3 \
+      qpdf \
+      unpaper \
+      yt-dlp=2025.04.30-1 \
+    && rm -rf /var/lib/apt/lists/*
+# Publish payload bytes and normalized parent metadata together in each layer.
+RUN --mount=from=build,source=/opt/pypdf,target=/mnt,ro \
+    cp -a /mnt /opt/pypdf && touch --date=@0 /opt
+RUN --mount=from=build,source=/opt/paddle-models,target=/mnt,ro \
+    cp -a /mnt /opt/paddle-models && touch --date=@0 /opt
+RUN --mount=from=build,source=/opt/docling-models,target=/mnt,ro \
+    cp -a /mnt /opt/docling-models && touch --date=@0 /opt
+RUN --mount=from=build,source=/opt/whisper-models,target=/mnt,ro \
+    cp -a /mnt /opt/whisper-models && touch --date=@0 /opt
+RUN --mount=from=build,source=/opt/e5-models,target=/mnt,ro \
+    cp -a /mnt /opt/e5-models && touch --date=@0 /opt
+RUN --mount=from=build,source=/opt/bge-models,target=/mnt,ro \
+    cp -a /mnt /opt/bge-models && touch --date=@0 /opt
+RUN --mount=from=build,source=/opt/minilm-models,target=/mnt,ro \
+    cp -a /mnt /opt/minilm-models && touch --date=@0 /opt
+RUN --mount=from=build,source=/opt/surya-runtime,target=/mnt,ro \
+    cp -a /mnt /opt/surya-runtime && touch --date=@0 /opt
+# Keep heavy payload chain IDs stable when application dependencies change.
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY --from=build /usr/local/bin/pdf-inspection-sandbox /usr/local/bin/pdf-inspection-sandbox
+RUN mkdir -p /var/lib/personal-platform/payloads /var/lib/personal-platform/backups && chown -R node:node /var/lib/personal-platform
+# Keep compiled sources after the large pinned runtimes so source-only changes reuse their layers.
+COPY --from=build /app/dist ./dist
+RUN /opt/pypdf/bin/python /app/dist/src/execution/adapters/surya_pdf.py --runtime-probe
+USER node
+CMD ["node", "dist/src/api/main.js"]

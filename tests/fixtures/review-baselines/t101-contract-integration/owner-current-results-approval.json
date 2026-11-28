@@ -1,0 +1,18 @@
+{
+  "fixtureKind": "SyntheticTestOnly",
+  "authority": "Owner",
+  "acceptanceStatus": "AcceptedForCurrentUse",
+  "acceptanceContract": "t101-selected-current-use-policy-v2",
+  "recordId": "synthetic-owner-role-fixture",
+  "binding": {
+    "runId": "synthetic-current-use-fixture",
+    "revisions": {
+      "applicationSha256": "synthetic-fixture-source"
+    },
+    "environment": {
+      "fixture": "synthetic-test-environment"
+    }
+  },
+  "publicationFingerprint": "3e7ac6ca082e9ddbb989b481d12eee4891f68f591c798091efd2cd7bba693863",
+  "policyFingerprint": "778eba40cffc1c55fb8af8fc0c55edfb146cacaff108be633966c571e589342a"
+}

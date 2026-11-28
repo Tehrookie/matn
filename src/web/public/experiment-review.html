@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>مراجعة نتائج Experiment — منصة المعالجة الشخصية</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --font-body: system-ui, sans-serif;
+        --font-mono: ui-monospace, monospace;
+        --bg-page: #eef2ef;
+        --bg-card: #ffffff;
+        --bg-input: #fafbf9;
+        --border: #d6e0d9;
+        --text: #172b22;
+        --text-dim: #53685d;
+        --green: #167a52;
+        --red: #a72e35;
+        --yellow: #865c00;
+        --blue: #146847;
+        --purple: #69528b;
+      }
+      * { box-sizing: border-box; margin: 0; }
+      [hidden] { display: none !important; }
+      body {
+        font-family: var(--font-body);
+        background: var(--bg-page);
+        color: var(--text);
+        min-height: 100vh;
+        padding: 1.5rem;
+        max-width: 1540px;
+        margin: auto;
+      }
+      .dark-theme {
+        --bg-page: #111c17;
+        --bg-card: #1c2b23;
+        --bg-input: #24362b;
+        --border: #42594a;
+        --text: #edf5ef;
+        --text-dim: #bbcfc0;
+        --green: #8fe2b2;
+        --red: #ff9c9c;
+        --yellow: #f4d081;
+        --blue: #9ce6bd;
+        --purple: #d7b9fa;
+        color-scheme: dark;
+      }
+      h1 { font-size: clamp(1.6rem, 2.8vw, 2.6rem); line-height: 1.35; margin-bottom: .35rem; }
+      h2 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+      h3 { font-size: 0.95rem; margin-bottom: 0.4rem; color: var(--text-dim); }
+
+      /* Controls bar */
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: center;
+        padding: 1rem;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        margin-bottom: 1.5rem;
+      }
+      .controls label {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.85rem;
+        cursor: pointer;
+      }
+      .controls input[type="checkbox"] { accent-color: var(--blue); }
+      .controls select, .controls input[type="text"] {
+        font: inherit;
+        font-size: 0.85rem;
+        padding: 0.35rem 0.6rem;
+        border: 1px solid var(--border);
+        border-radius: 0.4rem;
+        background: var(--bg-input);
+        color: var(--text);
+      }
+
+      /* Load form */
+      .load-form {
+        display: flex;
+        gap: 0.75rem;
+        align-items: end;
+        padding: 1rem;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        margin-bottom: 1.5rem;
+      }
+      .load-form label { font-size: 0.85rem; }
+      .load-form input {
+        font: inherit;
+        padding: 0.5rem;
+        border: 1px solid var(--border);
+        border-radius: 0.4rem;
+        background: var(--bg-input);
+        color: var(--text);
+        direction: ltr;
+        min-width: 20rem;
+      }
+      .load-form button {
+        font: inherit;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 0.4rem;
+        background: var(--blue);
+        color: var(--bg-page);
+        cursor: pointer;
+      }
+      .load-form button:disabled { opacity: 0.5; cursor: wait; }
+
+      /* Three-column grid */
+      .results-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      .result-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        min-width: 0;
+        box-shadow: 0 7px 24px rgba(39,55,48,.06);
+      }
+      .result-card.ineligible { opacity: .88; border-color: var(--red); }
+      .result-card .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: .5rem;
+      }
+      .result-card .variant-label {
+        font-size: 1rem;
+        font-weight: 600;
+      }
+      .result-card .variant-role {
+        font-size: 0.75rem;
+        padding: 0.15rem 0.5rem;
+        border-radius: 1rem;
+        background: var(--border);
+      }
+      .result-card .variant-role.baseline { background: var(--blue); color: #fff; }
+      .result-card .variant-role.challenger { background: var(--purple); color: #fff; }
+      .dark-theme .result-card .variant-role { color: var(--bg-page); }
+
+      /* Section inside card */
+      .card-section {
+        border-top: 1px solid var(--border);
+        padding-top: 0.6rem;
+      }
+      .card-section h3 { margin-bottom: 0.3rem; }
+
+      /* Metric row */
+      .metric-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.85rem;
+        padding: 0.2rem 0;
+      }
+      .metric-row .metric-name { color: var(--text-dim); }
+      .metric-row .metric-value { font-family: var(--font-mono); }
+      .metric-row .metric-value.best { color: var(--green); font-weight: 600; }
+      .metric-row .metric-value.missing { color: var(--yellow); font-style: italic; }
+      .output-preview { max-height: 21rem; overflow: auto; font-size: 0.85rem; padding: .75rem; background: #faf8f2; color: #172b22; border: 1px solid #dfd9c9; border-radius: .5rem; }
+      .dark-theme .output-preview { background: #26332b; color: var(--text); border-color: var(--border); }
+      .output-preview p, .output-preview h4 { margin: .35rem 0; overflow-wrap: anywhere; }
+      .document-table-scroll { max-width: 100%; overflow-x: auto; margin: .7rem 0; }
+      .document-table { width: 100%; min-width: max-content; border-collapse: collapse; }
+      .document-table th, .document-table td { min-width: 5rem; max-width: 18rem; padding: .45rem; border: 1px solid #c9c8bb; white-space: pre-wrap; overflow-wrap: anywhere; text-align: start; }
+      .document-table th { background: rgba(22,122,82,.08); font-weight: 700; }
+      .dark-theme .document-table th, .dark-theme .document-table td { border-color: var(--border); }
+
+      /* Eligibility badge */
+      .eligibility-badge {
+        display: inline-block;
+        font-size: 0.75rem;
+        padding: 0.15rem 0.5rem;
+        border-radius: 1rem;
+        font-weight: 600;
+      }
+      .eligibility-badge.eligible { background: rgba(63,185,80,0.15); color: var(--green); }
+      .eligibility-badge.ineligible { background: rgba(248,81,73,0.15); color: var(--red); }
+
+      /* Warning */
+      .warning-item {
+        font-size: 0.8rem;
+        color: var(--yellow);
+        padding: 0.15rem 0;
+      }
+
+      /* Pareto section */
+      .pareto-section {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      .pareto-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+      }
+      .pareto-table th, .pareto-table td {
+        padding: 0.4rem 0.6rem;
+        text-align: start;
+        border-bottom: 1px solid var(--border);
+      }
+      .pareto-table th { color: var(--text-dim); font-weight: 500; }
+      .pareto-table .dominated { color: var(--text-dim); }
+      .pareto-table .non-dominated { color: var(--green); font-weight: 600; }
+
+      /* Ranked objectives */
+      .objectives-list {
+        list-style: none;
+        padding: 0;
+        font-size: 0.85rem;
+      }
+      .objectives-list li {
+        padding: 0.3rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .objectives-list .priority {
+        font-size: 0.75rem;
+        background: var(--border);
+        padding: 0.1rem 0.4rem;
+        border-radius: 0.3rem;
+      }
+      .objectives-list .direction {
+        font-size: 0.75rem;
+        color: var(--text-dim);
+      }
+
+      /* Selection form */
+      .selection-section {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      .selection-form {
+        display: grid;
+        gap: 0.75rem;
+        max-width: 40rem;
+      }
+      .selection-form label { font-size: 0.85rem; }
+      .selection-form select, .selection-form input, .selection-form textarea {
+        font: inherit;
+        padding: 0.5rem;
+        border: 1px solid var(--border);
+        border-radius: 0.4rem;
+        background: var(--bg-input);
+        color: var(--text);
+      }
+      .selection-form textarea { min-height: 4rem; resize: vertical; }
+      .selection-form button {
+        font: inherit;
+        padding: 0.5rem 1.5rem;
+        border: none;
+        border-radius: 0.4rem;
+        background: #238636;
+        color: white;
+        cursor: pointer;
+        justify-self: start;
+      }
+      .selection-form button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+      /* Existing selections */
+      .selection-record {
+        font-size: 0.85rem;
+        padding: 0.6rem;
+        border: 1px solid var(--border);
+        border-radius: 0.4rem;
+        margin-top: 0.5rem;
+      }
+      .selection-record .field { color: var(--text-dim); }
+
+      /* Review steps */
+      .review-steps {
+        list-style: none;
+        padding: 0;
+        counter-reset: step;
+      }
+      .review-steps li {
+        counter-increment: step;
+        padding: 0.4rem 0;
+        font-size: 0.85rem;
+      }
+      .review-steps li::before {
+        content: counter(step) ". ";
+        color: var(--blue);
+        font-weight: 600;
+      }
+
+      #status-message {
+        font-size: 0.85rem;
+        padding: 0.5rem;
+        margin-bottom: 1rem;
+      }
+      #status-message.error { color: var(--red); }
+      #status-message.success { color: var(--green); }
+
+      /* The four Owner decisions of a comparison stay separate steps: approval,
+         results, selection, and workflow continuation. */
+      .review-step {
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        background: var(--bg-card);
+      }
+      .review-step > h2 { display: flex; align-items: center; gap: 0.5rem; }
+      .review-step .step-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.75rem;
+        height: 1.75rem;
+        border-radius: 50%;
+        background: var(--blue);
+        color: var(--bg-page);
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+      .review-step .step-summary {
+        font-size: 0.85rem;
+        color: var(--text-dim);
+        margin: 0.25rem 0 0.75rem;
+      }
+      .approval-item {
+        border: 1px solid var(--yellow);
+        border-radius: 0.5rem;
+        padding: 0.75rem;
+        margin-bottom: 0.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .approval-item.approved { border-color: var(--green); }
+      .approval-item button {
+        font: inherit;
+        padding: 0.45rem 1rem;
+        border: none;
+        border-radius: 0.4rem;
+        background: var(--yellow);
+        color: #0d1117;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .approval-item.approved button { background: var(--green); color: #0d1117; }
+      .continuation-grid {
+        display: grid;
+        gap: 0.75rem;
+        max-width: 40rem;
+      }
+      .continuation-grid label { font-size: 0.85rem; }
+      .continuation-grid input, .continuation-grid select, .continuation-grid textarea {
+        font: inherit;
+        padding: 0.5rem;
+        border: 1px solid var(--border);
+        border-radius: 0.4rem;
+        background: var(--bg-input);
+        color: var(--text);
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .continuation-grid button {
+        font: inherit;
+        padding: 0.5rem 1.5rem;
+        border: none;
+        border-radius: 0.4rem;
+        background: #238636;
+        color: white;
+        cursor: pointer;
+        justify-self: start;
+      }
+      .continuation-grid button:disabled { opacity: 0.5; cursor: not-allowed; }
+      .gate-state {
+        font-size: 0.85rem;
+        border: 1px solid var(--border);
+        border-radius: 0.4rem;
+        padding: 0.6rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .page-heading { margin: 0 0 1.25rem; }
+      .page-heading p { color: var(--text-dim); }
+      .page-heading .kicker {
+        display: inline-block;
+        margin-bottom: .45rem;
+        font-size: .85rem;
+        font-weight: 700;
+        color: var(--green);
+      }
+      .top-nav { display: flex; gap: 1rem; margin-bottom: 1rem; font-size: .85rem; }
+      .top-nav a { color: var(--green); text-underline-offset: .2rem; }
+      .review-progress {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: .5rem;
+        list-style: none;
+        padding: .8rem;
+        margin: 0 0 1rem;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: .9rem;
+      }
+      .review-progress li { display: flex; gap: .45rem; align-items: center; color: var(--text-dim); font-size: .85rem; }
+      .review-progress .step-dot {
+        display: inline-grid;
+        place-items: center;
+        flex: 0 0 1.7rem;
+        height: 1.7rem;
+        border-radius: 50%;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+      }
+      .review-progress .current { color: var(--green); font-weight: 700; }
+      .review-progress .current .step-dot, .review-progress .done .step-dot { background: var(--green); color: var(--bg-page); }
+      .toolbar { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 1rem; }
+      .toolbar .controls { margin: 0; flex: 1 1 24rem; }
+      .toolbar fieldset { border: 0; display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
+      .toolbar legend { font-size: .8rem; font-weight: 700; color: var(--text-dim); }
+      .appearance-controls { flex: 0 1 24rem; }
+      .security-state { display: grid; gap: .2rem; min-width: 10rem; padding: .35rem .6rem; color: var(--text); }
+      .security-state small { color: var(--text-dim); overflow-wrap: anywhere; }
+      .result-card.waiting { border-color: var(--yellow); }
+      .eligibility-badge.waiting { background: rgba(210,153,34,.15); color: var(--yellow); }
+      .result-card.selected { outline: 2px solid var(--green); outline-offset: -2px; }
+      .result-card button {
+        font: inherit;
+        padding: .55rem .8rem;
+        border: 1px solid var(--border);
+        background: var(--bg-input);
+        color: var(--text);
+        border-radius: .5rem;
+        cursor: pointer;
+      }
+      :is(button, input, select, textarea, a, summary, .document-table-scroll):focus-visible {
+        outline: 3px solid var(--yellow);
+        outline-offset: 2px;
+      }
+      .selection-section { background: #172b22; color: #f0f7f1; }
+      .selection-section label { color: #f0f7f1; }
+      .selection-section input, .selection-section select, .selection-section textarea { background: #263d30; color: #fff; border-color: #698371; }
+      .selection-section button { background: #c9f6db; color: #123424; }
+      .selection-section .metric-name { color: #c4dacb; }
+      .selection-section .metric-value { color: #fff; }
+      #selection-form { max-width: none; grid-template-columns: 12rem minmax(0, 1fr); align-items: center; }
+      #selection-form button { grid-column: 2; }
+      .selection-section #selected-result-summary { margin-bottom: 1rem; font-weight: 700; }
+      .pareto-section summary { cursor: pointer; font-weight: 700; }
+      .pareto-section[open] summary { margin-bottom: .8rem; }
+      @media (max-width: 900px) {
+        .results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (max-width: 650px) {
+        body { padding: .75rem; }
+        .results-grid { grid-template-columns: 1fr; }
+        .load-form { flex-wrap: wrap; }
+        .load-form input { min-width: 0; width: 100%; }
+        .load-form > div { width: 100%; }
+        .review-progress { display: flex; overflow-x: auto; }
+        .review-progress li { min-width: 8rem; }
+        #selection-form { grid-template-columns: 1fr; }
+        #selection-form button { grid-column: 1; }
+      }
+      body.manual-review-active #step-results,
+      body.manual-review-active #step-selection,
+      body.manual-review-active #manual-create { display: none; }
+    </style>
+  </head>
+  <body>
+    <nav class="top-nav" aria-label="التنقل"><a href="/">الرئيسية</a><span aria-current="page">التجارب</span></nav>
+    <header class="page-heading"><span class="kicker">مراجعة نتائج Experiment</span><h1>قارن النتائج، اقرأ المستند، ثم وثّق قرارك</h1><p>ثلاث نتائج في شاشة واحدة، مع موافقة Disclosure واختيار النتيجة ومتابعة Workflow كخطوات منفصلة.</p></header>
+
+    <ol id="review-progress" class="review-progress" aria-label="مراحل مراجعة التجربة">
+      <li class="current"><span class="step-dot">1</span> إعداد التجربة</li>
+      <li><span class="step-dot">2</span> موافقة الإرسال</li>
+      <li><span class="step-dot">3</span> مقارنة النتائج</li>
+      <li><span class="step-dot">4</span> توثيق الاختيار</li>
+      <li><span class="step-dot">5</span> متابعة Workflow</li>
+    </ol>
+
+    <div id="status-message" role="status" aria-live="polite"></div>
+
+    <form class="load-form" id="load-form">
+      <div>
+        <label for="experiment-id">معرّف Experiment</label>
+        <input id="experiment-id" type="text" placeholder="UUIDv7" autocomplete="off" dir="ltr" />
+      </div>
+      <button id="load-btn" type="submit">تحميل</button>
+    </form>
+
+    <div class="toolbar"><div class="controls">
+      <label for="case-select">الحالة:</label>
+      <select id="case-select" aria-label="الحالة المعروضة"></select>
+      <label for="variant-page">مجموعة النتائج:</label>
+      <select id="variant-page" aria-label="مجموعة النتائج المعروضة"></select>
+      <fieldset><legend>خيارات التقييم</legend><label>
+        <input type="checkbox" id="blinding-toggle" checked /> تعمية الأسماء
+      </label><label>
+        <input type="checkbox" id="randomize-toggle" checked /> عشوائية الترتيب
+      </label></fieldset>
+    </div><div class="controls appearance-controls">
+      <div id="security-state" class="security-state" role="status"><strong>حالة التفويض غير متاحة</strong><small>حمّل Experiment لقراءة منح Easy Mode الحالية.</small></div>
+      <fieldset><legend>المظهر</legend>
+      <label>
+        الخط:
+        <select id="font-select">
+          <option value="system-ui, sans-serif">النظام</option>
+          <option value="thmanyah" disabled>ثمانية (جارٍ التحقق…)</option>
+        </select>
+      </label>
+      <label>
+        الثيم:
+        <select id="theme-select">
+          <option value="light">فاتح</option>
+          <option value="dark">داكن</option>
+        </select>
+      </label></fieldset>
+      <small id="font-status">يستخدم خط ثمانية من الخطوط المثبتة على جهازك فقط؛ لا تنقل الصفحة ملف الخط.</small>
+    </div></div>
+
+    <!-- Step 1: security approval. Disclosure Approval is never mixed with a
+         quality judgement, and an external Variant cannot start without it. -->
+    <section id="step-approval" class="review-step" hidden>
+      <h2><span class="step-number">2</span> موافقة Disclosure</h2>
+      <p class="step-summary">
+        كل Variant خارجي ينتظر موافقة مطابقة قبل أن يبدأ. هذه الخطوة موافقة أمنية فقط
+        ولا تحكم على جودة النتيجة.
+      </p>
+      <div id="approval-list"></div>
+    </section>
+
+    <!-- Step 2: the comparison results themselves. -->
+    <section id="step-results" class="review-step" hidden>
+      <h2><span class="step-number">3</span> النتائج</h2>
+      <p class="step-summary">مراجعة محايدة للمحتوى والمقاييس والموارد والتكلفة والتحذيرات.</p>
+
+      <div id="results-container" class="results-grid" hidden></div>
+
+      <details id="review-steps-section" class="pareto-section" hidden>
+          <summary>خطوات المراجعة</summary>
+          <ol class="review-steps">
+            <li>راجع محتوى الفاتورة والنتائج لكل مرشح</li>
+            <li>قارن المقاييس: CER, WER, المدة, الذاكرة, CPU</li>
+            <li>تحقق من الموارد: الوقت، الذاكرة، المعالج</li>
+            <li>راجع التحذيرات وأسباب عدم الأهلية</li>
+            <li>افحص جبهة Pareto والأهداف المرتبة</li>
+          </ol>
+      </details>
+
+      <details id="pareto-section" class="pareto-section" hidden>
+        <summary>جبهة Pareto والأهداف المرتبة</summary>
+        <div id="ranked-objectives"></div>
+        <div id="missing-data-notice"></div>
+        <table class="pareto-table">
+          <thead id="pareto-thead"></thead>
+          <tbody id="pareto-tbody"></tbody>
+        </table>
+      </details>
+    </section>
+
+    <section id="manual-review-section" class="review-step">
+      <h2>مراجعة وفق Rubric ثابتة</h2>
+      <p>التفضيل بين نتيجتين وقبول كل نتيجة حكمان مستقلان. لا يغيّر أي منهما الافتراضيات. أنشئ مراجعة لعينة من النتائج المحفوظة أو استأنف مراجعة بمعرفها. المراسي التالية مسودة حتى تعتمدها أنت.</p>
+      <form id="manual-create" class="selection-form">
+        <label for="manual-revision">مراجعة البروتوكول وRubric</label><input id="manual-revision" value="owner-review-v1" required />
+        <label for="manual-instruction">معيار الحكم</label><textarea id="manual-instruction" required>الأمانة للمصدر: احفظ المعنى والأرقام والنص دون إضافة أو حذف مؤثر.</textarea>
+        <label for="manual-low">مرساة: غير كافٍ</label><input id="manual-low" required value="خطأ أو حذف يغيّر المعنى أو رقمًا في المصدر." />
+        <label for="manual-high">مرساة: كافٍ</label><input id="manual-high" required value="المعنى والأرقام محفوظة؛ فروق التنسيق فقط لا تؤثر." />
+        <label for="manual-sample">العينة (نتيجتان أو أكثر من مدخل واحد)</label><select id="manual-sample" multiple required size="4"></select>
+        <label for="manual-seed">بذرة ترتيب المراجعة</label><input id="manual-seed" required value="owner-review-129" />
+        <label><input id="manual-approve" type="checkbox" required /> أعتمد هذه Rubric ومراسيها لهذه المراجعة.</label>
+        <p>تثبت المراجعة حالتي التعمية والعشوائية الحاليتين. تغيير المظهر لا يغيّرها.</p>
+        <button type="submit">اعتماد Rubric وبدء المراجعة</button>
+      </form>
+      <form id="manual-load"><label for="manual-id">معرف المراجعة</label> <input id="manual-id" required /> <button>استئناف</button></form>
+      <p id="manual-status" role="status"></p>
+      <div id="manual-workspace" hidden>
+        <button type="button" id="manual-close">العودة إلى مقارنة النتائج</button>
+        <label for="manual-item">عنصر العرض</label><select id="manual-item"></select>
+        <p id="manual-protocol-state"></p><div id="manual-rubric"></div>
+        <div id="manual-results" class="results-container"></div>
+        <form id="manual-judgment" class="selection-form">
+          <label for="manual-decision">الحكم المستقل لهذا العنصر</label><select id="manual-decision" required></select>
+          <div id="manual-ratings"></div>
+          <label for="manual-reason">ملاحظة اختيارية</label><textarea id="manual-reason" maxlength="4000"></textarea>
+          <button type="submit">حفظ الحكم أو مراجعته</button>
+        </form>
+        <details id="manual-report" hidden><summary>تقرير المراجعة واتساق الأحكام</summary><pre id="manual-report-content"></pre></details>
+      </div>
+    </section>
+
+    <!-- Step 3: the quality judgement, recorded as an explicit Result Selection. -->
+    <section id="step-selection" class="review-step" hidden>
+      <h2><span class="step-number">4</span> الاختيار</h2>
+      <p class="step-summary">
+        القرار هنا حكم على الجودة فقط. لا يغيّر الافتراضيات ولا يبدأ أي إرسال خارجي.
+      </p>
+      <div class="selection-section" id="selection-section" hidden>
+        <p id="selected-result-summary" role="status">اختر نتيجة مؤهلة من البطاقات أو القائمة، ثم وثّق القرار.</p>
+        <form class="selection-form" id="selection-form">
+          <label for="select-trial">Trial مؤهلة</label>
+          <select id="select-trial" required>
+            <option value="">— اختر Trial مؤهلة —</option>
+          </select>
+          <label for="select-output">Artifact ومنفذ الخرج</label>
+          <select id="select-output" required></select>
+          <label for="select-purpose">الغرض (targetPurpose)</label>
+          <input id="select-purpose" required placeholder="مثال: default-ocr-provider" />
+          <label for="select-reason">السبب (مطلوب)</label>
+          <textarea id="select-reason" required placeholder="لماذا هذا المرشح؟ يجب أن يكون مبررًا واضحًا."></textarea>
+          <label for="select-notes">ملاحظات (اختيارية)</label>
+          <textarea id="select-notes" placeholder="أي ملاحظات إضافية…"></textarea>
+          <button type="submit" id="select-btn">حفظ الاختيار</button>
+        </form>
+        <div id="existing-selections"></div>
+      </div>
+
+      <div class="selection-section" id="promotion-section" hidden>
+        <h2>اقتراح ترقية Challenger</h2>
+        <p>يعرض الاقتراح البوابات وأدلتها. تغيير الافتراضي يتطلب أمرًا مستقلًا وتأكيدًا صريحًا.</p>
+        <form class="selection-form" id="promotion-form">
+          <label for="promotion-selection">Result Selection</label>
+          <select id="promotion-selection" required></select>
+          <label for="promotion-policy">سياسة Promotion Gates المُصدّرة (JSON)</label>
+          <textarea id="promotion-policy" dir="ltr" required placeholder='{"revision":"...","minimumCoveragePercentage":...}'></textarea>
+          <button type="submit">إنشاء الاقتراح</button>
+        </form>
+        <div id="promotion-gates" aria-live="polite"></div>
+        <form class="selection-form" id="promotion-apply-form" hidden>
+          <h3>تغيير الافتراضي بأمر مستقل</h3>
+          <label for="promotion-scope">النطاق</label>
+          <select id="promotion-scope"><option value="Owner">Owner Default</option><option value="Platform">Platform Default</option></select>
+          <label for="promotion-expected-revision">المراجعة الحالية المتوقعة</label>
+          <input id="promotion-expected-revision" type="number" min="0" step="1" required />
+          <label for="promotion-reason">سبب التغيير</label>
+          <textarea id="promotion-reason" required></textarea>
+          <label for="promotion-override">سبب تجاوز البوابات الفاشلة (عند الحاجة)</label>
+          <textarea id="promotion-override"></textarea>
+          <label><input id="promotion-confirmed" type="checkbox" required /> أؤكد تغيير الافتراضي بعد مراجعة الأدلة</label>
+          <button type="submit">تطبيق الترقية</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Step 4: passing the pinned selection through the Result Selection Gate. -->
+    <section id="step-continuation" class="review-step" hidden>
+      <h2><span class="step-number">5</span> متابعة Workflow</h2>
+      <p class="step-summary">
+        البوابة تثبت Result Selection بعينه وتطلق Artifact المختارة فقط. تطبيق اختيار جديد
+        ينشئ جيل بوابة جديدًا ويجعل المستهلك السابق Stale.
+      </p>
+      <div class="continuation-grid">
+        <label for="workflow-run-id">معرّف Workflow Run</label>
+        <input id="workflow-run-id" type="text" placeholder="UUIDv7" dir="ltr" />
+        <button id="load-workflow-btn" type="button">تحميل متابعة Workflow</button>
+        <label for="gate-step-select" id="gate-step-label" hidden>خطوة البوابة</label>
+        <select id="gate-step-select" hidden></select>
+      </div>
+      <div id="gate-state" style="margin-top: 0.75rem"></div>
+      <form class="continuation-grid" id="gate-apply-form" hidden>
+        <label for="gate-selection">Result Selection المراد تطبيقها</label>
+        <select id="gate-selection" required></select>
+        <label for="gate-reason">سبب تطبيق الاختيار (مطلوب)</label>
+        <textarea id="gate-reason" required></textarea>
+        <button type="submit" id="gate-apply-btn">تطبيق اختيار جديد</button>
+      </form>
+    </section>
+
+    <script type="module" src="/experiment-review.js"></script>
+  </body>
+</html>

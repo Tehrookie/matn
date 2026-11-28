@@ -1,0 +1,11 @@
+# Application-only context. Runtime provisioning uses Dockerfile.runtime.dockerignore.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!scripts/
+!scripts/**
+!src/
+!src/**
+!tests/
+!tests/**

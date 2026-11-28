@@ -1,0 +1,237 @@
+name: personal-platform
+
+x-app: &app
+  build:
+    context: .
+  image: ${PLATFORM_APP_IMAGE:-personal-platform:local}
+  restart: unless-stopped
+
+x-app-environment: &app-environment
+  DATABASE_URL: postgresql://${POSTGRES_USER:-platform}:${POSTGRES_PASSWORD:-local-development-only}@postgres:5432/${POSTGRES_DB:-personal_platform}
+  REDIS_URL: redis://redis:6379
+  WEB_CLIENT_CREDENTIAL: ${WEB_CLIENT_CREDENTIAL:-local-web-development-credential}
+  WEB_CLIENT_INSTANCE_ID: ${WEB_CLIENT_INSTANCE_ID:-local-web-1}
+  WEB_CLIENT_IDENTITIES_JSON: ${WEB_CLIENT_IDENTITIES_JSON:-}
+  PLATFORM_TOKEN_SECRET: ${PLATFORM_TOKEN_SECRET:-local-platform-token-secret-change-me}
+  ARTIFACT_RETENTION_ENABLED: ${ARTIFACT_RETENTION_ENABLED:-0}
+  PAYLOAD_STORAGE_ROOT: /var/lib/personal-platform/payloads
+  BACKUP_STORAGE_ROOT: /var/lib/personal-platform/backups
+  QDRANT_URL: http://qdrant:6333
+  RETRIEVAL_MODEL_THREADS: ${RETRIEVAL_MODEL_THREADS:-4}
+  RETRIEVAL_MODEL_BATCH_SIZE: ${RETRIEVAL_MODEL_BATCH_SIZE:-20}
+  RETRIEVAL_MODEL_MAX_PROCESSES: ${RETRIEVAL_MODEL_MAX_PROCESSES:-2}
+  RETRIEVAL_MODEL_QUEUE_LIMIT: ${RETRIEVAL_MODEL_QUEUE_LIMIT:-16}
+  RETRIEVAL_MODEL_IDLE_MS: ${RETRIEVAL_MODEL_IDLE_MS:-120000}
+  RETRIEVAL_MODEL_TIMEOUT_MS: ${RETRIEVAL_MODEL_TIMEOUT_MS:-}
+  AZURE_DI_ENDPOINT: ${AZURE_DI_ENDPOINT:-}
+  AZURE_DI_REGION: ${AZURE_DI_REGION:-}
+  AZURE_DI_COST_PER_PAGE_USD: ${AZURE_DI_COST_PER_PAGE_USD:-}
+  AZURE_DI_COST_MODEL_REVISION: ${AZURE_DI_COST_MODEL_REVISION:-}
+  TELEGRAM_CLIENT_CREDENTIAL: ${TELEGRAM_CLIENT_CREDENTIAL:-local-telegram-development-credential}
+  TELEGRAM_CLIENT_INSTANCE_ID: ${TELEGRAM_CLIENT_INSTANCE_ID:-local-telegram-1}
+  HERMES_CLIENT_CREDENTIAL: ${HERMES_CLIENT_CREDENTIAL:-local-hermes-development-credential}
+  HERMES_CLIENT_INSTANCE_ID: ${HERMES_CLIENT_INSTANCE_ID:-local-hermes-1}
+
+services:
+  postgres:
+    image: postgres:17.6-alpine3.22
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-personal_platform}
+      POSTGRES_USER: ${POSTGRES_USER:-platform}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  redis:
+    image: redis:8.2.1-alpine3.22
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "yes", "--appendfsync", "always"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  qdrant:
+    image: qdrant/qdrant:v1.13.4
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${QDRANT_PORT:-6333}:6333"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333'"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 3s
+
+  migrate:
+    <<: *app
+    restart: "no"
+    command: ["node", "dist/src/infrastructure/migrate.js"]
+    environment: *app-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    command: ["node", "dist/src/api/main.js"]
+    environment:
+      <<: *app-environment
+      API_PORT: 3000
+      AZURE_DI_KEY_ENVELOPE: ${AZURE_DI_KEY_ENVELOPE:-}
+      PLATFORM_RECOVERY_KEY: ${PLATFORM_RECOVERY_KEY:-${AZURE_DI_OWNER_KEY:-}}
+    ports:
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+    volumes:
+      - payload-data:/var/lib/personal-platform/payloads
+      - backup-data:/var/lib/personal-platform/backups
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 3s
+
+  worker:
+    <<: *app
+    command: ["node", "dist/src/execution/main.js"]
+    environment:
+      <<: *app-environment
+      WORKER_INSTANCE_ID: local-pdf-worker-1
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      SONIOX_API_KEY: ${SONIOX_API_KEY:-}
+      PLATFORM_RECOVERY_KEY: ${PLATFORM_RECOVERY_KEY:-${AZURE_DI_OWNER_KEY:-}}
+      AZURE_DI_OWNER_KEY: ${AZURE_DI_OWNER_KEY:-}
+      AZURE_DI_KEY_ENVELOPE: ${AZURE_DI_KEY_ENVELOPE:-}
+    volumes:
+      - payload-data:/var/lib/personal-platform/payloads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp:size=6g,mode=1770,uid=1000,gid=1000
+    cap_drop: ["ALL"]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 9g
+    cpus: 5.0
+
+  web:
+    <<: *app
+    command: ["node", "dist/src/web/main.js"]
+    environment:
+      API_INTERNAL_URL: http://api:3000
+      WEB_PORT: 8080
+      WEB_CLIENT_CREDENTIAL: ${WEB_CLIENT_CREDENTIAL:-local-web-development-credential}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8080/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 3s
+
+  telegram:
+    <<: *app
+    command: ["node", "dist/src/telegram/main.js"]
+    environment:
+      API_INTERNAL_URL: http://api:3000
+      REDIS_URL: redis://redis:6379
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_OWNER_USER_ID: ${TELEGRAM_OWNER_USER_ID:-}
+      TELEGRAM_CLIENT_CREDENTIAL: ${TELEGRAM_CLIENT_CREDENTIAL:-local-telegram-development-credential}
+      TELEGRAM_CLIENT_INSTANCE_ID: ${TELEGRAM_CLIENT_INSTANCE_ID:-local-telegram-1}
+      TELEGRAM_API_BASE_URL: ${TELEGRAM_API_BASE_URL:-https://api.telegram.org}
+      TELEGRAM_LOCAL_API_URL: ${TELEGRAM_LOCAL_API_URL:-http://127.0.0.1:3000}
+      TELEGRAM_POLL_TIMEOUT_SECONDS: ${TELEGRAM_POLL_TIMEOUT_SECONDS:-30}
+    depends_on:
+      api:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  hermes:
+    <<: *app
+    stdin_open: true
+    command: ["node", "dist/src/hermes/main.js"]
+    environment:
+      API_INTERNAL_URL: http://api:3000
+      HERMES_CLIENT_CREDENTIAL: ${HERMES_CLIENT_CREDENTIAL:-local-hermes-development-credential}
+      HERMES_CLIENT_INSTANCE_ID: ${HERMES_CLIENT_INSTANCE_ID:-local-hermes-1}
+    depends_on:
+      api:
+        condition: service_healthy
+
+  acceptance:
+    <<: *app
+    profiles: ["test"]
+    restart: "no"
+    command: ["node", "--test", "dist/tests/acceptance/local-platform.acceptance.js"]
+    environment:
+      TELEGRAM_CLIENT_CREDENTIAL: ${TELEGRAM_CLIENT_CREDENTIAL:-local-telegram-development-credential}
+      TELEGRAM_CLIENT_INSTANCE_ID: ${TELEGRAM_CLIENT_INSTANCE_ID:-local-telegram-1}
+      HERMES_CLIENT_CREDENTIAL: ${HERMES_CLIENT_CREDENTIAL:-local-hermes-development-credential}
+      HERMES_CLIENT_INSTANCE_ID: ${HERMES_CLIENT_INSTANCE_ID:-local-hermes-1}
+      ACCEPTANCE_BASE_URL: http://web:8080
+      API_INTERNAL_URL: http://api:3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-platform}:${POSTGRES_PASSWORD:-local-development-only}@postgres:5432/${POSTGRES_DB:-personal_platform}
+      REDIS_URL: redis://redis:6379
+      PAYLOAD_STORAGE_ROOT: /var/lib/personal-platform/payloads
+      BACKUP_STORAGE_ROOT: /var/lib/personal-platform/backups
+      QDRANT_URL: http://qdrant:6333
+    volumes:
+      - payload-data:/var/lib/personal-platform/payloads
+      - backup-data:/var/lib/personal-platform/backups
+    depends_on:
+      web:
+        condition: service_healthy
+      worker:
+        condition: service_started
+      qdrant:
+        condition: service_healthy
+
+volumes:
+  redis-data:
+  postgres-data:
+  payload-data:
+  backup-data:
+  qdrant-data:

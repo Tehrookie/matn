@@ -1,0 +1,1582 @@
+{
+  "revision": "independent-120-v1",
+  "provenance": "Agent-authored public synthetic records, no private data or external factual claims. Entire set authored before inference; different domains/styles from consumed technical templates. Labels span-backed but not independent human gold.",
+  "thresholdDerivation": false,
+  "rulesRetuningAllowed": false,
+  "documents": [
+    {
+      "id": "ar-library",
+      "text": "دليل مكتبة الحي: يحق للزائر استعارة كتابين في الزيارة. تعاد الكتب خلال أربعة عشر يومًا. تُسلّم الكتب المعادة إلى مكتب الاستقبال. الكتب المرجعية تقرأ داخل القاعة فقط. إذا فُقد كتاب، يتوقف حساب الاستعارة حتى مراجعة الموظف.",
+      "domain": "ar-library",
+      "style": "public synthetic operating record",
+      "role": "evaluation-source"
+    },
+    {
+      "id": "ar-workshop",
+      "text": "ورشة ترميم الأثاث تستقبل القطع الخشبية الصغيرة. يتولى خالد فحص القطعة قبل قبولها. تبدأ المعالجة بعد توقيع نموذج الموافقة. تحفظ القطع المنتهية على رف التسليم أسبوعًا. الأدوات الحادة تعاد إلى الخزانة المقفلة بعد نهاية الجلسة.",
+      "domain": "ar-workshop",
+      "style": "public synthetic operating record",
+      "role": "evaluation-source"
+    },
+    {
+      "id": "ar-garden",
+      "text": "سجل الحديقة التعليمية: تنمو الشتلات في الحوض الشرقي. تُفحص رطوبة التربة صباح الأحد والأربعاء. توضع الأوراق الجافة في صندوق السماد. النباتات ذات الملصق الأحمر لا تُنقل إلى الخارج. يدوّن المتطوع نتيجة الفحص في دفتر قرب المدخل.",
+      "domain": "ar-garden",
+      "style": "public synthetic operating record",
+      "role": "evaluation-source"
+    },
+    {
+      "id": "ar-event",
+      "text": "تعليمات لقاء التصوير: التسجيل عبر مكتب النادي. تبدأ الجولة عند التاسعة صباحًا وتنتهي عند الظهر. يحمل المشاركون بطاقة زرقاء. يتجمع الفريق عند البوابة الجنوبية قبل الانطلاق. تُراجع الصور جماعيًا في غرفة العرض بعد الجولة؛ لا توجد مسابقة ضمن اللقاء.",
+      "domain": "ar-event",
+      "style": "public synthetic operating record",
+      "role": "evaluation-source"
+    },
+    {
+      "id": "en-museum",
+      "text": "Museum loan card. The bronze compass remains in case C. Visitors inspect it without touching the glass. A curator signs each movement slip. After a loan ends, the condition photographs go into the conservation folder. A cracked display cover closes the case until replacement; the object is not discarded.",
+      "domain": "en-museum",
+      "style": "public synthetic operating record",
+      "role": "evaluation-source"
+    },
+    {
+      "id": "en-bicycle",
+      "text": "Bicycle lending instructions: collect a bicycle at the east desk and return it to the same desk by 18:00. The borrower records the frame number on the paper slip. A bicycle with a loose brake is placed on the repair rack rather than lent out. A helmet is included with each loan. Payment information is handled by a separate team, outside this instruction sheet.",
+      "domain": "en-bicycle",
+      "style": "public synthetic operating record",
+      "role": "evaluation-source"
+    },
+    {
+      "id": "en-aquarium",
+      "text": "Tank observation log. The small observation tank contains freshwater snails. Water temperature is checked at 08:00 and 16:00. Results are entered on the laminated card beside the tank. The lid stays closed between checks. If the pump stops, staff switch to the spare pump stored below the bench. This log does not name the pump vendor.",
+      "domain": "en-aquarium",
+      "style": "public synthetic operating record",
+      "role": "evaluation-source"
+    },
+    {
+      "id": "en-archive",
+      "text": "Oral-history archive note. Recordings arrive as WAV files. Staff make a listening copy in MP3 format; the original WAV is kept. The listening copy receives the interview date in its filename. A consent form accompanies each recording. Access remains restricted until the consent form has been checked. Missing consent means the file stays restricted, not deleted.",
+      "domain": "en-archive",
+      "style": "public synthetic operating record",
+      "role": "evaluation-source"
+    },
+    {
+      "id": "mix-ceramics",
+      "text": "Ceramics studio note: تُترك القطع فوق drying shelf حتى تفحصها المشرفة. Oven batch uses program R2. توضع القطع المتشققة في صندوق الفحص، ولا تدخل دفعة الحرق. The batch log is signed by the supervisor after cooling. رقم دفعة الحرق مكتوب على بطاقة الرف.",
+      "domain": "mix-ceramics",
+      "style": "public synthetic operating record",
+      "role": "evaluation-source"
+    },
+    {
+      "id": "mix-cafe",
+      "text": "Community cafe rota: تتولى ريم فتح باب المخزن. Breakfast service يبدأ الساعة السابعة. تحفظ بطاقات الموردين في الدرج الأيسر. Reusable cups تعاد إلى محطة الغسيل، ولا تُرمى مع النفايات. At closing time تُراجع ريم قائمة المفاتيح وتسلمها للمشرف.",
+      "domain": "mix-cafe",
+      "style": "public synthetic operating record",
+      "role": "evaluation-source"
+    },
+    {
+      "id": "mix-theatre",
+      "text": "Backstage handbook: يدخل فريق الإضاءة من stage door. Props are checked against the list قبل فتح الستار. توضع الحقائب بعيدًا عن الممر الخلفي. If a prop is missing, يُبلّغ مدير الخشبة قبل البداية. بعد العرض تُعاد الملابس إلى wardrobe room مع بطاقات أسمائها.",
+      "domain": "mix-theatre",
+      "style": "public synthetic operating record",
+      "role": "evaluation-source"
+    },
+    {
+      "id": "mix-train",
+      "text": "Training timetable: briefing يقام في القاعة الشرقية. يحضر المتدرب notebook وقلمًا. The trainer collects attendance قبل توزيع أوراق التمرين. تُسلم completed sheets إلى صندوق عند الباب. Next session تبدأ بمراجعة الأخطاء السابقة، ولا تبدأ باختبار درجات.",
+      "domain": "mix-train",
+      "style": "public synthetic operating record",
+      "role": "evaluation-source"
+    },
+    {
+      "id": "background-0-0",
+      "text": "stationery record 1. Blue pencils are stored in a drawer. Damaged rulers go to the repair tray. Shelf marker: A.",
+      "domain": "stationery",
+      "role": "background"
+    },
+    {
+      "id": "background-0-1",
+      "text": "stationery record 2. Blue pencils are stored in a drawer. Damaged rulers go to the repair tray. Shelf marker: B.",
+      "domain": "stationery",
+      "role": "background"
+    },
+    {
+      "id": "background-0-2",
+      "text": "stationery record 3. Blue pencils are stored in a drawer. Damaged rulers go to the repair tray. Shelf marker: C.",
+      "domain": "stationery",
+      "role": "background"
+    },
+    {
+      "id": "background-0-3",
+      "text": "stationery record 4. Blue pencils are stored in a drawer. Damaged rulers go to the repair tray. Shelf marker: D.",
+      "domain": "stationery",
+      "role": "background"
+    },
+    {
+      "id": "background-1-0",
+      "text": "walking record 1. The walking group meets near a stone marker. Its route follows the river path. Shelf marker: A.",
+      "domain": "walking",
+      "role": "background"
+    },
+    {
+      "id": "background-1-1",
+      "text": "walking record 2. The walking group meets near a stone marker. Its route follows the river path. Shelf marker: B.",
+      "domain": "walking",
+      "role": "background"
+    },
+    {
+      "id": "background-1-2",
+      "text": "walking record 3. The walking group meets near a stone marker. Its route follows the river path. Shelf marker: C.",
+      "domain": "walking",
+      "role": "background"
+    },
+    {
+      "id": "background-1-3",
+      "text": "walking record 4. The walking group meets near a stone marker. Its route follows the river path. Shelf marker: D.",
+      "domain": "walking",
+      "role": "background"
+    },
+    {
+      "id": "background-2-0",
+      "text": "posters record 1. Old posters are archived flat. Each sleeve carries a short description. Shelf marker: A.",
+      "domain": "posters",
+      "role": "background"
+    },
+    {
+      "id": "background-2-1",
+      "text": "posters record 2. Old posters are archived flat. Each sleeve carries a short description. Shelf marker: B.",
+      "domain": "posters",
+      "role": "background"
+    },
+    {
+      "id": "background-2-2",
+      "text": "posters record 3. Old posters are archived flat. Each sleeve carries a short description. Shelf marker: C.",
+      "domain": "posters",
+      "role": "background"
+    },
+    {
+      "id": "background-2-3",
+      "text": "posters record 4. Old posters are archived flat. Each sleeve carries a short description. Shelf marker: D.",
+      "domain": "posters",
+      "role": "background"
+    },
+    {
+      "id": "background-3-0",
+      "text": "sewing record 1. Fabric offcuts are sorted by colour. Borrowed scissors are returned after use. Shelf marker: A.",
+      "domain": "sewing",
+      "role": "background"
+    },
+    {
+      "id": "background-3-1",
+      "text": "sewing record 2. Fabric offcuts are sorted by colour. Borrowed scissors are returned after use. Shelf marker: B.",
+      "domain": "sewing",
+      "role": "background"
+    },
+    {
+      "id": "background-3-2",
+      "text": "sewing record 3. Fabric offcuts are sorted by colour. Borrowed scissors are returned after use. Shelf marker: C.",
+      "domain": "sewing",
+      "role": "background"
+    },
+    {
+      "id": "background-3-3",
+      "text": "sewing record 4. Fabric offcuts are sorted by colour. Borrowed scissors are returned after use. Shelf marker: D.",
+      "domain": "sewing",
+      "role": "background"
+    },
+    {
+      "id": "background-4-0",
+      "text": "chess record 1. Players record moves in a notebook. Completed games are reviewed together. Shelf marker: A.",
+      "domain": "chess",
+      "role": "background"
+    },
+    {
+      "id": "background-4-1",
+      "text": "chess record 2. Players record moves in a notebook. Completed games are reviewed together. Shelf marker: B.",
+      "domain": "chess",
+      "role": "background"
+    },
+    {
+      "id": "background-4-2",
+      "text": "chess record 3. Players record moves in a notebook. Completed games are reviewed together. Shelf marker: C.",
+      "domain": "chess",
+      "role": "background"
+    },
+    {
+      "id": "background-4-3",
+      "text": "chess record 4. Players record moves in a notebook. Completed games are reviewed together. Shelf marker: D.",
+      "domain": "chess",
+      "role": "background"
+    },
+    {
+      "id": "background-5-0",
+      "text": "music record 1. Instrument cases stay closed during transport. The stand folds before storage. Shelf marker: A.",
+      "domain": "music",
+      "role": "background"
+    },
+    {
+      "id": "background-5-1",
+      "text": "music record 2. Instrument cases stay closed during transport. The stand folds before storage. Shelf marker: B.",
+      "domain": "music",
+      "role": "background"
+    },
+    {
+      "id": "background-5-2",
+      "text": "music record 3. Instrument cases stay closed during transport. The stand folds before storage. Shelf marker: C.",
+      "domain": "music",
+      "role": "background"
+    },
+    {
+      "id": "background-5-3",
+      "text": "music record 4. Instrument cases stay closed during transport. The stand folds before storage. Shelf marker: D.",
+      "domain": "music",
+      "role": "background"
+    },
+    {
+      "id": "background-6-0",
+      "text": "maps record 1. Paper maps are indexed by region. Torn copies receive a protective sleeve. Shelf marker: A.",
+      "domain": "maps",
+      "role": "background"
+    },
+    {
+      "id": "background-6-1",
+      "text": "maps record 2. Paper maps are indexed by region. Torn copies receive a protective sleeve. Shelf marker: B.",
+      "domain": "maps",
+      "role": "background"
+    },
+    {
+      "id": "background-6-2",
+      "text": "maps record 3. Paper maps are indexed by region. Torn copies receive a protective sleeve. Shelf marker: C.",
+      "domain": "maps",
+      "role": "background"
+    },
+    {
+      "id": "background-6-3",
+      "text": "maps record 4. Paper maps are indexed by region. Torn copies receive a protective sleeve. Shelf marker: D.",
+      "domain": "maps",
+      "role": "background"
+    },
+    {
+      "id": "background-7-0",
+      "text": "seeds record 1. Seed envelopes carry the collection month. Open envelopes stay in the small box. Shelf marker: A.",
+      "domain": "seeds",
+      "role": "background"
+    },
+    {
+      "id": "background-7-1",
+      "text": "seeds record 2. Seed envelopes carry the collection month. Open envelopes stay in the small box. Shelf marker: B.",
+      "domain": "seeds",
+      "role": "background"
+    },
+    {
+      "id": "background-7-2",
+      "text": "seeds record 3. Seed envelopes carry the collection month. Open envelopes stay in the small box. Shelf marker: C.",
+      "domain": "seeds",
+      "role": "background"
+    },
+    {
+      "id": "background-7-3",
+      "text": "seeds record 4. Seed envelopes carry the collection month. Open envelopes stay in the small box. Shelf marker: D.",
+      "domain": "seeds",
+      "role": "background"
+    },
+    {
+      "id": "background-8-0",
+      "text": "حياكة record 1. تحفظ الخيوط في سلال منفصلة حسب اللون. تعاد الإبر إلى صندوق الأدوات بعد اللقاء. Shelf marker: A.",
+      "domain": "حياكة",
+      "role": "background"
+    },
+    {
+      "id": "background-8-1",
+      "text": "حياكة record 2. تحفظ الخيوط في سلال منفصلة حسب اللون. تعاد الإبر إلى صندوق الأدوات بعد اللقاء. Shelf marker: B.",
+      "domain": "حياكة",
+      "role": "background"
+    },
+    {
+      "id": "background-8-2",
+      "text": "حياكة record 3. تحفظ الخيوط في سلال منفصلة حسب اللون. تعاد الإبر إلى صندوق الأدوات بعد اللقاء. Shelf marker: C.",
+      "domain": "حياكة",
+      "role": "background"
+    },
+    {
+      "id": "background-8-3",
+      "text": "حياكة record 4. تحفظ الخيوط في سلال منفصلة حسب اللون. تعاد الإبر إلى صندوق الأدوات بعد اللقاء. Shelf marker: D.",
+      "domain": "حياكة",
+      "role": "background"
+    },
+    {
+      "id": "background-9-0",
+      "text": "خرائط record 1. تفرز الخرائط الورقية حسب المنطقة. توضع الخريطة الممزقة في غلاف واق. Shelf marker: A.",
+      "domain": "خرائط",
+      "role": "background"
+    },
+    {
+      "id": "background-9-1",
+      "text": "خرائط record 2. تفرز الخرائط الورقية حسب المنطقة. توضع الخريطة الممزقة في غلاف واق. Shelf marker: B.",
+      "domain": "خرائط",
+      "role": "background"
+    },
+    {
+      "id": "background-9-2",
+      "text": "خرائط record 3. تفرز الخرائط الورقية حسب المنطقة. توضع الخريطة الممزقة في غلاف واق. Shelf marker: C.",
+      "domain": "خرائط",
+      "role": "background"
+    },
+    {
+      "id": "background-9-3",
+      "text": "خرائط record 4. تفرز الخرائط الورقية حسب المنطقة. توضع الخريطة الممزقة في غلاف واق. Shelf marker: D.",
+      "domain": "خرائط",
+      "role": "background"
+    },
+    {
+      "id": "background-10-0",
+      "text": "صور record 1. تحفظ الصور القديمة في أغلفة. يكتب وصف قصير على الغلاف دون تعديل الصورة. Shelf marker: A.",
+      "domain": "صور",
+      "role": "background"
+    },
+    {
+      "id": "background-10-1",
+      "text": "صور record 2. تحفظ الصور القديمة في أغلفة. يكتب وصف قصير على الغلاف دون تعديل الصورة. Shelf marker: B.",
+      "domain": "صور",
+      "role": "background"
+    },
+    {
+      "id": "background-10-2",
+      "text": "صور record 3. تحفظ الصور القديمة في أغلفة. يكتب وصف قصير على الغلاف دون تعديل الصورة. Shelf marker: C.",
+      "domain": "صور",
+      "role": "background"
+    },
+    {
+      "id": "background-10-3",
+      "text": "صور record 4. تحفظ الصور القديمة في أغلفة. يكتب وصف قصير على الغلاف دون تعديل الصورة. Shelf marker: D.",
+      "domain": "صور",
+      "role": "background"
+    },
+    {
+      "id": "background-11-0",
+      "text": "رسم record 1. تغلق علب الألوان بعد الجلسة. تجفف الفرش على حامل بعيد عن الممر. Shelf marker: A.",
+      "domain": "رسم",
+      "role": "background"
+    },
+    {
+      "id": "background-11-1",
+      "text": "رسم record 2. تغلق علب الألوان بعد الجلسة. تجفف الفرش على حامل بعيد عن الممر. Shelf marker: B.",
+      "domain": "رسم",
+      "role": "background"
+    },
+    {
+      "id": "background-11-2",
+      "text": "رسم record 3. تغلق علب الألوان بعد الجلسة. تجفف الفرش على حامل بعيد عن الممر. Shelf marker: C.",
+      "domain": "رسم",
+      "role": "background"
+    },
+    {
+      "id": "background-11-3",
+      "text": "رسم record 4. تغلق علب الألوان بعد الجلسة. تجفف الفرش على حامل بعيد عن الممر. Shelf marker: D.",
+      "domain": "رسم",
+      "role": "background"
+    }
+  ],
+  "questions": [
+    {
+      "questionId": "ar-library-yes-0",
+      "query": "كم كتابًا يستطيع الزائر استعارته في الزيارة؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-library"
+      ],
+      "supportSpan": "كتابين",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-library-no-0",
+      "query": "كم تبلغ غرامة تأخير كتاب واحد؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-library-yes-1",
+      "query": "متى يجب إعادة الكتب المستعارة؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-library"
+      ],
+      "supportSpan": "أربعة عشر يومًا",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-library-no-1",
+      "query": "ما أقصى عدد مرات تجديد الاستعارة؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-library-yes-2",
+      "query": "إلى أين يسلم القارئ الكتب المعادة؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-library"
+      ],
+      "supportSpan": "مكتب الاستقبال",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-library-no-2",
+      "query": "من المسؤول عن شراء كتب المكتبة؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-library-yes-3",
+      "query": "هل يستطيع القارئ إخراج الكتب المرجعية من القاعة؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-library"
+      ],
+      "supportSpan": "داخل القاعة فقط",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-library-no-3",
+      "query": "متى افتتحت مكتبة الحي؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-library-yes-4",
+      "query": "ماذا يحدث لحساب الاستعارة عند فقد كتاب؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-library"
+      ],
+      "supportSpan": "يتوقف حساب الاستعارة",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-library-no-4",
+      "query": "كم عدد الكتب في الفهرس؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-workshop-yes-0",
+      "query": "ما نوع القطع التي تستقبلها ورشة الترميم؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-workshop"
+      ],
+      "supportSpan": "القطع الخشبية الصغيرة",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-workshop-no-0",
+      "query": "ما وزن أكبر قطعة يمكن قبولها؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-workshop-yes-1",
+      "query": "من يفحص القطعة قبل أن تقبلها الورشة؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-workshop"
+      ],
+      "supportSpan": "خالد",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-workshop-no-1",
+      "query": "كم سنة خبرة لدى فاحص القطع؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-workshop-yes-2",
+      "query": "ما الإجراء المطلوب قبل بدء المعالجة؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-workshop"
+      ],
+      "supportSpan": "توقيع نموذج الموافقة",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-workshop-no-2",
+      "query": "كم تكلفة ترميم قطعة واحدة؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-workshop-yes-3",
+      "query": "كم تبقى القطع المنتهية على رف التسليم؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-workshop"
+      ],
+      "supportSpan": "أسبوعًا",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-workshop-no-3",
+      "query": "كم قطعة تنهيها الورشة يوميًا؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-workshop-yes-4",
+      "query": "أين تحفظ الأدوات الحادة بعد الجلسة؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-workshop"
+      ],
+      "supportSpan": "الخزانة المقفلة",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-workshop-no-4",
+      "query": "ما رقم مفتاح خزانة الأدوات؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-garden-yes-0",
+      "query": "أين تنمو شتلات الحديقة التعليمية؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-garden"
+      ],
+      "supportSpan": "الحوض الشرقي",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-garden-no-0",
+      "query": "كم عمر أقدم شتلة في الحديقة؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-garden-yes-1",
+      "query": "في أي يومين تفحص رطوبة التربة؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-garden"
+      ],
+      "supportSpan": "الأحد والأربعاء",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-garden-no-1",
+      "query": "ما النسبة المطلوبة لرطوبة التربة؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-garden-yes-2",
+      "query": "أين توضع الأوراق الجافة؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-garden"
+      ],
+      "supportSpan": "صندوق السماد",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-garden-no-2",
+      "query": "كم سعة صندوق السماد؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-garden-yes-3",
+      "query": "أي نباتات يمنع نقلها إلى الخارج؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-garden"
+      ],
+      "supportSpan": "الملصق الأحمر",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-garden-no-3",
+      "query": "من يختار لون ملصق النباتات؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-garden-yes-4",
+      "query": "أين يسجل المتطوع نتيجة فحص التربة؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-garden"
+      ],
+      "supportSpan": "دفتر قرب المدخل",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-garden-no-4",
+      "query": "ما موعد استبدال دفتر الفحص؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-event-yes-0",
+      "query": "كيف يسجل الشخص في لقاء التصوير؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-event"
+      ],
+      "supportSpan": "مكتب النادي",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-event-no-0",
+      "query": "كم رسوم المشاركة في لقاء التصوير؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-event-yes-1",
+      "query": "متى تبدأ الجولة ومتى تنتهي؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-event"
+      ],
+      "supportSpan": "التاسعة صباحًا وتنتهي عند الظهر",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-event-no-1",
+      "query": "كم المسافة التي تقطعها الجولة؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-event-yes-2",
+      "query": "ما لون البطاقة التي يحملها المشاركون؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-event"
+      ],
+      "supportSpan": "زرقاء",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-event-no-2",
+      "query": "كم عدد المشاركين المسموح به؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-event-yes-3",
+      "query": "أين يتجمع الفريق قبل الجولة؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-event"
+      ],
+      "supportSpan": "البوابة الجنوبية",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-event-no-3",
+      "query": "من يقود الفريق أثناء الجولة؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "ar-event-yes-4",
+      "query": "هل يتضمن لقاء التصوير مسابقة؟",
+      "language": "Arabic",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "ar-event"
+      ],
+      "supportSpan": "لا توجد مسابقة",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "ar-event-no-4",
+      "query": "ما طراز الكاميرا المطلوبة للمشاركة؟",
+      "language": "Arabic",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-museum-yes-0",
+      "query": "Where is the bronze compass displayed?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-museum"
+      ],
+      "supportSpan": "case C",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-museum-no-0",
+      "query": "What year was the bronze compass made?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-museum-yes-1",
+      "query": "May visitors touch the glass while inspecting the compass?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-museum"
+      ],
+      "supportSpan": "without touching the glass",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-museum-no-1",
+      "query": "How many people visit the compass each month?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-museum-yes-2",
+      "query": "Who signs a slip before the object moves?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-museum"
+      ],
+      "supportSpan": "A curator",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-museum-no-2",
+      "query": "What is the name of the curator who signed the last slip?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-museum-yes-3",
+      "query": "Where do photographs go when the loan finishes?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-museum"
+      ],
+      "supportSpan": "conservation folder",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-museum-no-3",
+      "query": "What file resolution must the condition photographs use?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-museum-yes-4",
+      "query": "What happens if the display cover cracks?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-museum"
+      ],
+      "supportSpan": "closes the case until replacement",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-museum-no-4",
+      "query": "How much does replacing the cracked cover cost?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-bicycle-yes-0",
+      "query": "At which desk should a borrowed bicycle be returned?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-bicycle"
+      ],
+      "supportSpan": "east desk",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-bicycle-no-0",
+      "query": "Who leads the payment team for bicycle loans?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-bicycle-yes-1",
+      "query": "What is the deadline for returning a bicycle?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-bicycle"
+      ],
+      "supportSpan": "18:00",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-bicycle-no-1",
+      "query": "What fee is charged for a late bicycle return?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-bicycle-yes-2",
+      "query": "Which bicycle identifier does the borrower record?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-bicycle"
+      ],
+      "supportSpan": "frame number",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-bicycle-no-2",
+      "query": "How many bicycles can one person borrow simultaneously?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-bicycle-yes-3",
+      "query": "What should staff do with a bicycle whose brake is loose?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-bicycle"
+      ],
+      "supportSpan": "repair rack",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-bicycle-no-3",
+      "query": "How long does repairing a loose brake take?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-bicycle-yes-4",
+      "query": "Is protective headgear supplied with the bicycle loan?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-bicycle"
+      ],
+      "supportSpan": "A helmet is included",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-bicycle-no-4",
+      "query": "What is the helmet manufacturer?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-aquarium-yes-0",
+      "query": "What animals live in the small observation tank?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-aquarium"
+      ],
+      "supportSpan": "freshwater snails",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-aquarium-no-0",
+      "query": "How many snails live in the tank?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-aquarium-yes-1",
+      "query": "At what times is the tank water temperature checked?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-aquarium"
+      ],
+      "supportSpan": "08:00 and 16:00",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-aquarium-no-1",
+      "query": "What water temperature is the target?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-aquarium-yes-2",
+      "query": "Where are temperature readings written down?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-aquarium"
+      ],
+      "supportSpan": "laminated card beside the tank",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-aquarium-no-2",
+      "query": "Who approves the completed temperature card?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-aquarium-yes-3",
+      "query": "What position should the lid be in between checks?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-aquarium"
+      ],
+      "supportSpan": "stays closed",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-aquarium-no-3",
+      "query": "What material is the lid made from?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-aquarium-yes-4",
+      "query": "Where is the spare pump kept?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-aquarium"
+      ],
+      "supportSpan": "below the bench",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-aquarium-no-4",
+      "query": "Which company supplies the tank pump?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-archive-yes-0",
+      "query": "What format is used for the listening copy?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-archive"
+      ],
+      "supportSpan": "MP3",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-archive-no-0",
+      "query": "What bitrate is used for the listening copy?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-archive-yes-1",
+      "query": "Are original recording files retained after copying?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-archive"
+      ],
+      "supportSpan": "original WAV is kept",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-archive-no-1",
+      "query": "How many years are original recordings retained?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-archive-yes-2",
+      "query": "Which date is placed in a listening-copy filename?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-archive"
+      ],
+      "supportSpan": "interview date",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-archive-no-2",
+      "query": "Which filename separator is used around the date?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-archive-yes-3",
+      "query": "What document accompanies an interview recording?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-archive"
+      ],
+      "supportSpan": "consent form",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-archive-no-3",
+      "query": "Who designed the archive consent form?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "en-archive-yes-4",
+      "query": "What happens to access when a consent form is missing?",
+      "language": "English",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "en-archive"
+      ],
+      "supportSpan": "stays restricted",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "en-archive-no-4",
+      "query": "How long does checking a consent form usually take?",
+      "language": "English",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-ceramics-yes-0",
+      "query": "أين تنتظر القطع فحص المشرفة في ceramics studio؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-ceramics"
+      ],
+      "supportSpan": "drying shelf",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-ceramics-no-0",
+      "query": "كم ساعة تحتاج القطع على drying shelf؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-ceramics-yes-1",
+      "query": "Which oven program تستخدمه دفعة الحرق؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-ceramics"
+      ],
+      "supportSpan": "R2",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-ceramics-no-1",
+      "query": "What temperature يستخدمه oven program R2؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-ceramics-yes-2",
+      "query": "هل تدخل القطع المتشققة في oven batch؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-ceramics"
+      ],
+      "supportSpan": "ولا تدخل دفعة الحرق",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-ceramics-no-2",
+      "query": "من المورد المسؤول عن oven في الورشة؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-ceramics-yes-3",
+      "query": "When يوقع supervisor سجل الدفعة؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-ceramics"
+      ],
+      "supportSpan": "after cooling",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-ceramics-no-3",
+      "query": "كم يستغرق cooling للدفعة؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-ceramics-yes-4",
+      "query": "أين نجد رقم oven batch؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-ceramics"
+      ],
+      "supportSpan": "بطاقة الرف",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-ceramics-no-4",
+      "query": "How many pieces تسعها دفعة الحرق؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-cafe-yes-0",
+      "query": "Who يفتح مخزن community cafe؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-cafe"
+      ],
+      "supportSpan": "ريم",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-cafe-no-0",
+      "query": "ما راتب ريم في community cafe؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-cafe-yes-1",
+      "query": "متى يبدأ breakfast service؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-cafe"
+      ],
+      "supportSpan": "الساعة السابعة",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-cafe-no-1",
+      "query": "كم عدد العاملين في breakfast service؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-cafe-yes-2",
+      "query": "أين تحفظ supplier cards؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-cafe"
+      ],
+      "supportSpan": "الدرج الأيسر",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-cafe-no-2",
+      "query": "Who يحدّث supplier cards؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-cafe-yes-3",
+      "query": "Where تعاد reusable cups؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-cafe"
+      ],
+      "supportSpan": "محطة الغسيل",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-cafe-no-3",
+      "query": "ما حجم reusable cup المستخدم؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-cafe-yes-4",
+      "query": "ما الذي تراجعه ريم at closing time؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-cafe"
+      ],
+      "supportSpan": "قائمة المفاتيح",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-cafe-no-4",
+      "query": "متى ينتهي closing shift؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-theatre-yes-0",
+      "query": "من أي باب يدخل lighting crew؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-theatre"
+      ],
+      "supportSpan": "stage door",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-theatre-no-0",
+      "query": "Who يدير lighting crew؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-theatre-yes-1",
+      "query": "When تفحص props against the list؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-theatre"
+      ],
+      "supportSpan": "قبل فتح الستار",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-theatre-no-1",
+      "query": "كم قطعة props في العرض؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-theatre-yes-2",
+      "query": "أين يجب ألا توضع bags خلف الخشبة؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-theatre"
+      ],
+      "supportSpan": "الممر الخلفي",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-theatre-no-2",
+      "query": "ما عرض الممر الخلفي in metres؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-theatre-yes-3",
+      "query": "Who يُبلّغ عند فقد prop قبل العرض؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-theatre"
+      ],
+      "supportSpan": "مدير الخشبة",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-theatre-no-3",
+      "query": "كم يستغرق استبدال missing prop؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-theatre-yes-4",
+      "query": "Where تعاد costumes بعد العرض؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-theatre"
+      ],
+      "supportSpan": "wardrobe room",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-theatre-no-4",
+      "query": "ما درجة حرارة wardrobe room؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-train-yes-0",
+      "query": "أين يقام training briefing؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-train"
+      ],
+      "supportSpan": "القاعة الشرقية",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-train-no-0",
+      "query": "كم سعة القاعة الشرقية for trainees؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-train-yes-1",
+      "query": "What يحضر المتدرب للجلسة؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-train"
+      ],
+      "supportSpan": "notebook وقلمًا",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-train-no-1",
+      "query": "ما نوع notebook المطلوب؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-train-yes-2",
+      "query": "When يجمع trainer attendance؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-train"
+      ],
+      "supportSpan": "قبل توزيع أوراق التمرين",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-train-no-2",
+      "query": "Who صمم attendance form؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-train-yes-3",
+      "query": "أين تسلم completed exercise sheets؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-train"
+      ],
+      "supportSpan": "صندوق عند الباب",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-train-no-3",
+      "query": "متى يُفرغ completed sheets box؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    },
+    {
+      "questionId": "mix-train-yes-4",
+      "query": "هل next session تبدأ باختبار درجات؟",
+      "language": "Mixed",
+      "noAnswer": false,
+      "goldDocumentIds": [
+        "mix-train"
+      ],
+      "supportSpan": "ولا تبدأ باختبار درجات",
+      "labelRationale": "Supplied source explicitly contains the cited span; no external inference required."
+    },
+    {
+      "questionId": "mix-train-no-4",
+      "query": "كم مدة next session بالدقائق؟",
+      "language": "Mixed",
+      "noAnswer": true,
+      "goldDocumentIds": [],
+      "supportSpan": null,
+      "labelRationale": "Requested fact absent from all supplied documents; related fact/role/time/quantity is insufficient."
+    }
+  ]
+}

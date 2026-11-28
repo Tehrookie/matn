@@ -1,0 +1,71 @@
+{
+  "schema": "public-test-fixtures-v1",
+  "files": [
+    {
+      "path": "tests/acceptance/fixtures/t95-script-boundaries.json",
+      "kind": "synthetic-text-suite",
+      "bytes": 193000,
+      "sha256": "9a6972a9ef726e2e0b51b420530efc6fad0619f2e6df4866e04c08df93305fb2"
+    },
+    {
+      "path": "tests/fixtures/review-baselines/t101-contract-integration/owner-current-results-approval.json",
+      "kind": "synthetic-contract-fixture",
+      "bytes": 627,
+      "sha256": "6da3b41d7c8f2d0a4ed7bc75f58abf008ebb50a5898e88a58eebf95d2de3116a"
+    },
+    {
+      "path": "tests/fixtures/review-baselines/t101-contract-integration/owner-published-baselines.json.gz",
+      "kind": "synthetic-contract-fixture",
+      "bytes": 1306,
+      "sha256": "6dd40041ebca02eef7e1d2f0ffea55d9801720697eeea9b10382f13375ed7ebc"
+    },
+    {
+      "path": "tests/fixtures/review-baselines/t95-independent-120/minilm-rep-1.json.gz",
+      "kind": "ranking-replay-with-test-identifiers",
+      "bytes": 55129,
+      "sha256": "a786e70dfc3f5efba870f010a5696f7a2532f7819632085959d30ebff8ae879a"
+    },
+    {
+      "path": "tests/fixtures/review-baselines/t95-independent-120/minilm-rep-2.json.gz",
+      "kind": "ranking-replay-with-test-identifiers",
+      "bytes": 55129,
+      "sha256": "a786e70dfc3f5efba870f010a5696f7a2532f7819632085959d30ebff8ae879a"
+    },
+    {
+      "path": "tests/fixtures/review-baselines/t95-independent-120/minilm-rep-3.json.gz",
+      "kind": "ranking-replay-with-test-identifiers",
+      "bytes": 55129,
+      "sha256": "a786e70dfc3f5efba870f010a5696f7a2532f7819632085959d30ebff8ae879a"
+    },
+    {
+      "path": "tests/fixtures/review-baselines/t95-independent-120/suite.json",
+      "kind": "synthetic-text-suite",
+      "bytes": 63077,
+      "sha256": "616b6e51acb3c6b2a3587b86a0c3bf6df055be512f4493386a8e3f81e5c33b1d"
+    },
+    {
+      "path": "tests/fixtures/review-baselines/t95-minilm-v6/core-checks.json",
+      "kind": "ranking-replay-with-test-identifiers",
+      "bytes": 8677,
+      "sha256": "327f86f1aa8ffdf01d157b5a9ae94ecc9c240e870c666d5296ba0bd1b5b52fdd"
+    },
+    {
+      "path": "tests/fixtures/review-baselines/t95-minilm-v6/decisions.json",
+      "kind": "ranking-replay-with-test-identifiers",
+      "bytes": 264909,
+      "sha256": "4203acc60aed133adfaaf1a4abd2f11ee5b02c7de375979d9dfb4768083b8774"
+    },
+    {
+      "path": "tests/fixtures/review-baselines/t95-three-support-hypotheses/actual-inputs.json",
+      "kind": "ranking-replay-with-test-identifiers",
+      "bytes": 96185,
+      "sha256": "d7f13f3ee168c93fd06984b147f5f121209f35b4acd439b0154975c73d3a5025"
+    },
+    {
+      "path": "tests/fixtures/review-baselines/t95-three-support-hypotheses/minilm-run-1.json",
+      "kind": "ranking-replay-with-test-identifiers",
+      "bytes": 14737,
+      "sha256": "95b875ede2da58f1ad278d03fe41cdc284fd428457c421c7871f25d4b9108dcc"
+    }
+  ]
+}

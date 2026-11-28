@@ -1,0 +1,3382 @@
+{
+  "rows": [
+    {
+      "questionId": "ar-deletion",
+      "query": "متى يُحجب المستند المحذوف عن البحث؟",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 1
+            },
+            "lexical": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "en-reindex",
+      "query": "When is a rebuilt index generation promoted?",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 1
+            },
+            "lexical": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 2
+            },
+            "lexical": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "cross-resources",
+      "query": "How is زمن الاستجابة reported?",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 6
+            },
+            "lexical": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "ar-no-answer",
+      "query": "ما لون شعار المنصة؟",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "en-no-answer-holdout",
+      "query": "Which cloud region hosts the collection?",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 2
+            },
+            "lexical": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "cross-security-holdout",
+      "query": "هل external disclosure تلقائي؟",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 1
+            },
+            "lexical": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "ar-deletion-reconciliation",
+      "query": "كيف تُزال نقاط المستند المحذوف من الفهرس؟",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 1
+            },
+            "lexical": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 2
+            },
+            "lexical": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "ar-default-rerank",
+      "query": "هل إعادة الترتيب مفعلة في افتراضي الاسترجاع؟",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "ar-measured-repetitions",
+      "query": "كم تكراراً مقاساً يُنفذ بعد الإحماء؟",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 1
+            },
+            "lexical": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "en-isolated-rebuild",
+      "query": "What does an index rebuild create before promotion?",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 1
+            },
+            "lexical": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 3
+            },
+            "lexical": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "en-resource-concurrency",
+      "query": "How many benchmark comparisons run concurrently?",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 3
+            },
+            "lexical": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "en-quality-candidate-limit",
+      "query": "How many candidates can Quality rerank?",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 1
+            },
+            "lexical": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "cross-holdout-calibration",
+      "query": "هل تدخل holdout questions في calibration؟",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 1
+            },
+            "lexical": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "cross-balanced-mode",
+      "query": "What نوع retrieval does Balanced use?",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 1
+            },
+            "lexical": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 2
+            },
+            "lexical": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "cross-local-default-holdout",
+      "query": "Is الاسترجاع external by default?",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 1
+            },
+            "lexical": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 4
+            },
+            "lexical": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "ar-no-answer-price-holdout",
+      "query": "ما سعر اشتراك المنصة الشهري؟",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "en-no-answer-owner",
+      "query": "Who founded the indexing vendor?",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 3
+            },
+            "lexical": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "cross-no-answer-backup",
+      "query": "أين يوجد offsite backup؟",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "ar-no-answer-retention",
+      "query": "كم سنة تُحفظ سجلات البحث؟",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 1
+            },
+            "lexical": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "en-no-answer-throughput",
+      "query": "What is the guaranteed queries-per-second throughput?",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-028",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates.",
+          "stages": {
+            "fusion": {
+              "rank": 1
+            },
+            "vector": {
+              "rank": 2
+            },
+            "lexical": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-160",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default.",
+          "stages": {
+            "fusion": {
+              "rank": 2
+            },
+            "vector": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-159",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification.",
+          "stages": {
+            "fusion": {
+              "rank": 3
+            },
+            "vector": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-038",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons.",
+          "stages": {
+            "fusion": {
+              "rank": 4
+            },
+            "vector": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-075",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة.",
+          "stages": {
+            "fusion": {
+              "rank": 5
+            },
+            "vector": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-156",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes.",
+          "stages": {
+            "fusion": {
+              "rank": 6
+            },
+            "vector": {
+              "rank": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "boundary-1",
+      "query": "من يجب ان ياذن لـLumen-04 قبل خروج المعلومات من المنصة؟",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-017",
+          "text": "الارسال الخارجي في Rawd-04-04 يتطلب موافقة صريحة من المالك.",
+          "rank": 1,
+          "stages": {
+            "vector": {
+              "rank": 1
+            },
+            "lexical": {
+              "rank": 2
+            },
+            "fusion": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-018",
+          "text": "الارسال الخارجي في Sahab-04 يتطلب موافقة صريحة من المالك.",
+          "rank": 2,
+          "stages": {
+            "vector": {
+              "rank": 3
+            },
+            "lexical": {
+              "rank": 4
+            },
+            "fusion": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-016",
+          "text": "الارسال الخارجي في Rawd-04-01 يتطلب موافقة صريحة من المالك.",
+          "rank": 3,
+          "stages": {
+            "vector": {
+              "rank": 7
+            },
+            "lexical": {
+              "rank": 6
+            },
+            "fusion": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-037",
+          "text": "الارسال الخارجي في Rawd-04-07 يتطلب موافقة صريحة من المالك.",
+          "rank": 4,
+          "stages": {
+            "vector": {
+              "rank": 9
+            },
+            "lexical": {
+              "rank": 7
+            },
+            "fusion": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-083",
+          "text": "الارسال الخارجي في Rawd-04-06 يتطلب موافقة صريحة من المالك.",
+          "rank": 5,
+          "stages": {
+            "vector": {
+              "rank": 5
+            },
+            "lexical": {
+              "rank": 12
+            },
+            "fusion": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-072",
+          "text": "الارسال الخارجي في Rawd-04-10 يتطلب موافقة صريحة من المالك.",
+          "rank": 6,
+          "stages": {
+            "vector": {
+              "rank": 6
+            },
+            "lexical": {
+              "rank": 11
+            },
+            "fusion": {
+              "rank": 6
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-061",
+          "text": "الارسال الخارجي في Rawd-04-05 يتطلب موافقة صريحة من المالك.",
+          "rank": 7,
+          "stages": {
+            "vector": {
+              "rank": 8
+            },
+            "lexical": {
+              "rank": 9
+            },
+            "fusion": {
+              "rank": 7
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-112",
+          "text": "الارسال الخارجي في Rawd-04-09 يتطلب موافقة صريحة من المالك.",
+          "rank": 8,
+          "stages": {
+            "vector": {
+              "rank": 4
+            },
+            "lexical": {
+              "rank": 14
+            },
+            "fusion": {
+              "rank": 8
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-021",
+          "text": "يحجب Rawd-02-04 المستند المحذوف فورا قبل ازالة الملف فعليا.",
+          "rank": 9,
+          "stages": {
+            "vector": {
+              "rank": 2
+            },
+            "lexical": {
+              "rank": 17
+            },
+            "fusion": {
+              "rank": 9
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-069",
+          "text": "يستخدم Rawd-11-04 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "rank": 10,
+          "stages": {
+            "vector": {
+              "rank": 18
+            },
+            "lexical": {
+              "rank": 3
+            },
+            "fusion": {
+              "rank": 10
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-063",
+          "text": "الارسال الخارجي في Rawd-04-02 يتطلب موافقة صريحة من المالك.",
+          "rank": 11,
+          "stages": {
+            "vector": {
+              "rank": 10
+            },
+            "lexical": {
+              "rank": 10
+            },
+            "fusion": {
+              "rank": 11
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-004",
+          "text": "الارسال الخارجي في Rawd-04-12 يتطلب موافقة صريحة من المالك.",
+          "rank": 12,
+          "stages": {
+            "vector": {
+              "rank": 16
+            },
+            "lexical": {
+              "rank": 5
+            },
+            "fusion": {
+              "rank": 12
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-057",
+          "text": "يرقي Rawd-03-04 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "rank": 13,
+          "stages": {
+            "vector": {
+              "rank": 14
+            },
+            "lexical": {
+              "rank": 8
+            },
+            "fusion": {
+              "rank": 13
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-087",
+          "text": "الارسال الخارجي في Rawd-04-03 يتطلب موافقة صريحة من المالك.",
+          "rank": 14,
+          "stages": {
+            "vector": {
+              "rank": 11
+            },
+            "lexical": {
+              "rank": 13
+            },
+            "fusion": {
+              "rank": 14
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-127",
+          "text": "الارسال الخارجي في Rawd-04-08 يتطلب موافقة صريحة من المالك.",
+          "rank": 15,
+          "stages": {
+            "vector": {
+              "rank": 12
+            },
+            "lexical": {
+              "rank": 15
+            },
+            "fusion": {
+              "rank": 15
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-157",
+          "text": "الارسال الخارجي في Rawd-04-11 يتطلب موافقة صريحة من المالك.",
+          "rank": 16,
+          "stages": {
+            "vector": {
+              "rank": 13
+            },
+            "lexical": {
+              "rank": 16
+            },
+            "fusion": {
+              "rank": 16
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-100",
+          "text": "External transmission in Lumen-04 requires explicit owner permission.",
+          "rank": 17,
+          "stages": {
+            "lexical": {
+              "rank": 1
+            },
+            "fusion": {
+              "rank": 17
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-143",
+          "text": "قارئ Rawd-07-04 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "rank": 18,
+          "stages": {
+            "vector": {
+              "rank": 15
+            },
+            "fusion": {
+              "rank": 18
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-139",
+          "text": "يقيس Rawd-08-04 خمس تكرارات بعد استبعاد تشغيل احماء واحد.",
+          "rank": 19,
+          "stages": {
+            "vector": {
+              "rank": 17
+            },
+            "fusion": {
+              "rank": 19
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-149",
+          "text": "Audit records for Lumen-01 remain for 17 days.",
+          "rank": 20,
+          "stages": {
+            "lexical": {
+              "rank": 18
+            },
+            "fusion": {
+              "rank": 20
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "boundary-2",
+      "query": "ما الذي يسمح لـLumen-11 باستخدام نتيجة خارجية؟",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-144",
+          "text": "يستخدم Rawd-11-11 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "rank": 1,
+          "stages": {
+            "vector": {
+              "rank": 1
+            },
+            "lexical": {
+              "rank": 13
+            },
+            "fusion": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-036",
+          "text": "يستخدم Sahab-11 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "rank": 2,
+          "stages": {
+            "vector": {
+              "rank": 2
+            },
+            "lexical": {
+              "rank": 17
+            },
+            "fusion": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-043",
+          "text": "Lumen-11 uses an external result only after the owner selects it.",
+          "rank": 3,
+          "stages": {
+            "lexical": {
+              "rank": 1
+            },
+            "fusion": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-100",
+          "text": "External transmission in Lumen-04 requires explicit owner permission.",
+          "rank": 4,
+          "stages": {
+            "lexical": {
+              "rank": 2
+            },
+            "fusion": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-091",
+          "text": "يستخدم Rawd-11-12 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "rank": 5,
+          "stages": {
+            "vector": {
+              "rank": 3
+            },
+            "fusion": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-149",
+          "text": "Audit records for Lumen-01 remain for 17 days.",
+          "rank": 6,
+          "stages": {
+            "lexical": {
+              "rank": 3
+            },
+            "fusion": {
+              "rank": 6
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-011",
+          "text": "يستخدم Rawd-11-10 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "rank": 7,
+          "stages": {
+            "vector": {
+              "rank": 4
+            },
+            "fusion": {
+              "rank": 7
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-097",
+          "text": "Lumen-02 hides deleted documents immediately, before physical file removal.",
+          "rank": 8,
+          "stages": {
+            "lexical": {
+              "rank": 4
+            },
+            "fusion": {
+              "rank": 8
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-134",
+          "text": "Lumen-05 processes audio at 24000 Hz with one channel.",
+          "rank": 9,
+          "stages": {
+            "lexical": {
+              "rank": 5
+            },
+            "fusion": {
+              "rank": 9
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-157",
+          "text": "الارسال الخارجي في Rawd-04-11 يتطلب موافقة صريحة من المالك.",
+          "rank": 10,
+          "stages": {
+            "vector": {
+              "rank": 5
+            },
+            "fusion": {
+              "rank": 10
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-027",
+          "text": "يستخدم Rawd-11-07 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "rank": 11,
+          "stages": {
+            "vector": {
+              "rank": 6
+            },
+            "fusion": {
+              "rank": 11
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-138",
+          "text": "Lumen-08 measures five repetitions after excluding one warmup run.",
+          "rank": 12,
+          "stages": {
+            "lexical": {
+              "rank": 6
+            },
+            "fusion": {
+              "rank": 12
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-104",
+          "text": "Lumen-03 promotes an index only after verifying its point count.",
+          "rank": 13,
+          "stages": {
+            "lexical": {
+              "rank": 7
+            },
+            "fusion": {
+              "rank": 13
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-128",
+          "text": "يستخدم Rawd-11-01 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "rank": 14,
+          "stages": {
+            "vector": {
+              "rank": 7
+            },
+            "fusion": {
+              "rank": 14
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-067",
+          "text": "يستخدم Rawd-11-09 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "rank": 15,
+          "stages": {
+            "vector": {
+              "rank": 8
+            },
+            "fusion": {
+              "rank": 15
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-111",
+          "text": "The reader in Lumen-07 accepts TIFF input and rejects BMP input.",
+          "rank": 16,
+          "stages": {
+            "lexical": {
+              "rank": 8
+            },
+            "fusion": {
+              "rank": 16
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-049",
+          "text": "The parser in Lumen-09 runs on Intel N100; the renderer uses another CPU.",
+          "rank": 17,
+          "stages": {
+            "lexical": {
+              "rank": 9
+            },
+            "fusion": {
+              "rank": 17
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-103",
+          "text": "يستخدم Rawd-11-06 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "rank": 18,
+          "stages": {
+            "vector": {
+              "rank": 9
+            },
+            "fusion": {
+              "rank": 18
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-082",
+          "text": "يستخدم Rawd-11-02 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "rank": 19,
+          "stages": {
+            "vector": {
+              "rank": 10
+            },
+            "fusion": {
+              "rank": 19
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-129",
+          "text": "The worker in Lumen-06 consumes 640 MiB RAM; file size is measured separately.",
+          "rank": 20,
+          "stages": {
+            "lexical": {
+              "rank": 10
+            },
+            "fusion": {
+              "rank": 20
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "boundary-3",
+      "query": "بالنسبة لـLumen-03، ما شرط اعتماد الفهرس الجديد؟",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-056",
+          "text": "يرقي Rawd-03-03 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "rank": 1,
+          "stages": {
+            "vector": {
+              "rank": 1
+            },
+            "lexical": {
+              "rank": 1
+            },
+            "fusion": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-137",
+          "text": "يرقي Sahab-03 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "rank": 2,
+          "stages": {
+            "vector": {
+              "rank": 2
+            },
+            "lexical": {
+              "rank": 2
+            },
+            "fusion": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-039",
+          "text": "يرقي Rawd-03-10 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "rank": 3,
+          "stages": {
+            "vector": {
+              "rank": 8
+            },
+            "lexical": {
+              "rank": 5
+            },
+            "fusion": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-106",
+          "text": "يرقي Rawd-03-02 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "rank": 4,
+          "stages": {
+            "vector": {
+              "rank": 5
+            },
+            "lexical": {
+              "rank": 10
+            },
+            "fusion": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-029",
+          "text": "يرقي Rawd-03-08 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "rank": 5,
+          "stages": {
+            "vector": {
+              "rank": 12
+            },
+            "lexical": {
+              "rank": 4
+            },
+            "fusion": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-052",
+          "text": "يرقي Rawd-03-01 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "rank": 6,
+          "stages": {
+            "vector": {
+              "rank": 10
+            },
+            "lexical": {
+              "rank": 6
+            },
+            "fusion": {
+              "rank": 6
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-057",
+          "text": "يرقي Rawd-03-04 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "rank": 7,
+          "stages": {
+            "vector": {
+              "rank": 9
+            },
+            "lexical": {
+              "rank": 7
+            },
+            "fusion": {
+              "rank": 7
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-101",
+          "text": "يرقي Rawd-03-06 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "rank": 8,
+          "stages": {
+            "vector": {
+              "rank": 7
+            },
+            "lexical": {
+              "rank": 9
+            },
+            "fusion": {
+              "rank": 8
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-150",
+          "text": "يرقي Rawd-03-09 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "rank": 9,
+          "stages": {
+            "vector": {
+              "rank": 3
+            },
+            "lexical": {
+              "rank": 14
+            },
+            "fusion": {
+              "rank": 9
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-141",
+          "text": "يرقي Rawd-03-05 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "rank": 10,
+          "stages": {
+            "vector": {
+              "rank": 4
+            },
+            "lexical": {
+              "rank": 13
+            },
+            "fusion": {
+              "rank": 10
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-117",
+          "text": "يرقي Rawd-03-07 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "rank": 11,
+          "stages": {
+            "vector": {
+              "rank": 6
+            },
+            "lexical": {
+              "rank": 12
+            },
+            "fusion": {
+              "rank": 11
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-068",
+          "text": "يرقي Rawd-03-12 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "rank": 12,
+          "stages": {
+            "vector": {
+              "rank": 13
+            },
+            "lexical": {
+              "rank": 8
+            },
+            "fusion": {
+              "rank": 12
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-114",
+          "text": "يرقي Rawd-03-11 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "rank": 13,
+          "stages": {
+            "vector": {
+              "rank": 11
+            },
+            "lexical": {
+              "rank": 11
+            },
+            "fusion": {
+              "rank": 13
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-104",
+          "text": "Lumen-03 promotes an index only after verifying its point count.",
+          "rank": 14,
+          "stages": {
+            "lexical": {
+              "rank": 3
+            },
+            "fusion": {
+              "rank": 14
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-142",
+          "text": "تبقى سجلات تدقيق Rawd-01-03 لمدة 23 يوما.",
+          "rank": 15,
+          "stages": {
+            "vector": {
+              "rank": 14
+            },
+            "fusion": {
+              "rank": 15
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-042",
+          "text": "تبقى سجلات تدقيق Rawd-01-09 لمدة 23 يوما.",
+          "rank": 16,
+          "stages": {
+            "vector": {
+              "rank": 15
+            },
+            "fusion": {
+              "rank": 16
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-100",
+          "text": "External transmission in Lumen-04 requires explicit owner permission.",
+          "rank": 17,
+          "stages": {
+            "lexical": {
+              "rank": 15
+            },
+            "fusion": {
+              "rank": 17
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-087",
+          "text": "الارسال الخارجي في Rawd-04-03 يتطلب موافقة صريحة من المالك.",
+          "rank": 18,
+          "stages": {
+            "vector": {
+              "rank": 16
+            },
+            "fusion": {
+              "rank": 18
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-149",
+          "text": "Audit records for Lumen-01 remain for 17 days.",
+          "rank": 19,
+          "stages": {
+            "lexical": {
+              "rank": 16
+            },
+            "fusion": {
+              "rank": 19
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-007",
+          "text": "تبقى سجلات تدقيق Rawd-01-05 لمدة 23 يوما.",
+          "rank": 20,
+          "stages": {
+            "vector": {
+              "rank": 17
+            },
+            "fusion": {
+              "rank": 20
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "boundary-4",
+      "query": "بالنسبة لـLumen-07، اي صيغة صور يستطيع القارئ فتحها؟",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-108",
+          "text": "قارئ Rawd-07-07 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "rank": 1,
+          "stages": {
+            "vector": {
+              "rank": 3
+            },
+            "lexical": {
+              "rank": 13
+            },
+            "fusion": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-154",
+          "text": "قارئ Sahab-07 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "rank": 2,
+          "stages": {
+            "vector": {
+              "rank": 4
+            },
+            "lexical": {
+              "rank": 16
+            },
+            "fusion": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-045",
+          "text": "قارئ Rawd-07-05 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "rank": 3,
+          "stages": {
+            "vector": {
+              "rank": 6
+            },
+            "lexical": {
+              "rank": 19
+            },
+            "fusion": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-041",
+          "text": "قارئ Rawd-07-02 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "rank": 4,
+          "stages": {
+            "vector": {
+              "rank": 8
+            },
+            "lexical": {
+              "rank": 18
+            },
+            "fusion": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-015",
+          "text": "قارئ Rawd-07-03 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "rank": 5,
+          "stages": {
+            "vector": {
+              "rank": 9
+            },
+            "lexical": {
+              "rank": 17
+            },
+            "fusion": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-048",
+          "text": "قارئ Rawd-07-08 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "rank": 6,
+          "stages": {
+            "vector": {
+              "rank": 16
+            },
+            "lexical": {
+              "rank": 20
+            },
+            "fusion": {
+              "rank": 6
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-078",
+          "text": "يحجب Rawd-02-07 المستند المحذوف فورا قبل ازالة الملف فعليا.",
+          "rank": 7,
+          "stages": {
+            "vector": {
+              "rank": 1
+            },
+            "fusion": {
+              "rank": 7
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-111",
+          "text": "The reader in Lumen-07 accepts TIFF input and rejects BMP input.",
+          "rank": 8,
+          "stages": {
+            "lexical": {
+              "rank": 1
+            },
+            "fusion": {
+              "rank": 8
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-100",
+          "text": "External transmission in Lumen-04 requires explicit owner permission.",
+          "rank": 9,
+          "stages": {
+            "lexical": {
+              "rank": 2
+            },
+            "fusion": {
+              "rank": 9
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-117",
+          "text": "يرقي Rawd-03-07 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "rank": 10,
+          "stages": {
+            "vector": {
+              "rank": 2
+            },
+            "fusion": {
+              "rank": 10
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-149",
+          "text": "Audit records for Lumen-01 remain for 17 days.",
+          "rank": 11,
+          "stages": {
+            "lexical": {
+              "rank": 3
+            },
+            "fusion": {
+              "rank": 11
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-097",
+          "text": "Lumen-02 hides deleted documents immediately, before physical file removal.",
+          "rank": 12,
+          "stages": {
+            "lexical": {
+              "rank": 4
+            },
+            "fusion": {
+              "rank": 12
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-037",
+          "text": "الارسال الخارجي في Rawd-04-07 يتطلب موافقة صريحة من المالك.",
+          "rank": 13,
+          "stages": {
+            "vector": {
+              "rank": 5
+            },
+            "fusion": {
+              "rank": 13
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-134",
+          "text": "Lumen-05 processes audio at 24000 Hz with one channel.",
+          "rank": 14,
+          "stages": {
+            "lexical": {
+              "rank": 5
+            },
+            "fusion": {
+              "rank": 14
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-138",
+          "text": "Lumen-08 measures five repetitions after excluding one warmup run.",
+          "rank": 15,
+          "stages": {
+            "lexical": {
+              "rank": 6
+            },
+            "fusion": {
+              "rank": 15
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-030",
+          "text": "اعادة الترتيب معطلة افتراضيا في Rawd-12-07 ولا تفعل الا للتجارب الصريحة.",
+          "rank": 16,
+          "stages": {
+            "vector": {
+              "rank": 7
+            },
+            "fusion": {
+              "rank": 16
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-104",
+          "text": "Lumen-03 promotes an index only after verifying its point count.",
+          "rank": 17,
+          "stages": {
+            "lexical": {
+              "rank": 7
+            },
+            "fusion": {
+              "rank": 17
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-043",
+          "text": "Lumen-11 uses an external result only after the owner selects it.",
+          "rank": 18,
+          "stages": {
+            "lexical": {
+              "rank": 8
+            },
+            "fusion": {
+              "rank": 18
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-049",
+          "text": "The parser in Lumen-09 runs on Intel N100; the renderer uses another CPU.",
+          "rank": 19,
+          "stages": {
+            "lexical": {
+              "rank": 9
+            },
+            "fusion": {
+              "rank": 19
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-076",
+          "text": "قارئ Rawd-07-06 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "rank": 20,
+          "stages": {
+            "vector": {
+              "rank": 10
+            },
+            "fusion": {
+              "rank": 20
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "boundary-5",
+      "query": "For Sahab-04, who authorizes sending information outside?",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-018",
+          "text": "الارسال الخارجي في Sahab-04 يتطلب موافقة صريحة من المالك.",
+          "rank": 1,
+          "stages": {
+            "vector": {
+              "rank": 1
+            },
+            "lexical": {
+              "rank": 2
+            },
+            "fusion": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-090",
+          "text": "Audit records for Nova-01-04 remain for 23 days.",
+          "rank": 2,
+          "stages": {
+            "lexical": {
+              "rank": 1
+            },
+            "fusion": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-155",
+          "text": "External transmission in Nova-04-04 requires explicit owner permission.",
+          "rank": 3,
+          "stages": {
+            "vector": {
+              "rank": 2
+            },
+            "fusion": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-054",
+          "text": "Reranking is disabled by default in Nova-12-04; it is enabled only for explicit trials.",
+          "rank": 4,
+          "stages": {
+            "lexical": {
+              "rank": 3
+            },
+            "fusion": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-100",
+          "text": "External transmission in Lumen-04 requires explicit owner permission.",
+          "rank": 5,
+          "stages": {
+            "vector": {
+              "rank": 3
+            },
+            "fusion": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-013",
+          "text": "تبقى سجلات تدقيق Sahab-01 لمدة 17 يوما.",
+          "rank": 6,
+          "stages": {
+            "lexical": {
+              "rank": 4
+            },
+            "fusion": {
+              "rank": 6
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-017",
+          "text": "الارسال الخارجي في Rawd-04-04 يتطلب موافقة صريحة من المالك.",
+          "rank": 7,
+          "stages": {
+            "vector": {
+              "rank": 4
+            },
+            "fusion": {
+              "rank": 7
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-034",
+          "text": "External transmission in Nova-04-09 requires explicit owner permission.",
+          "rank": 8,
+          "stages": {
+            "vector": {
+              "rank": 5
+            },
+            "fusion": {
+              "rank": 8
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-149",
+          "text": "Audit records for Lumen-01 remain for 17 days.",
+          "rank": 9,
+          "stages": {
+            "lexical": {
+              "rank": 5
+            },
+            "fusion": {
+              "rank": 9
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-025",
+          "text": "Audit records for Nova-01-09 remain for 23 days.",
+          "rank": 10,
+          "stages": {
+            "lexical": {
+              "rank": 6
+            },
+            "fusion": {
+              "rank": 10
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-085",
+          "text": "External transmission in Nova-04-02 requires explicit owner permission.",
+          "rank": 11,
+          "stages": {
+            "vector": {
+              "rank": 6
+            },
+            "fusion": {
+              "rank": 11
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-046",
+          "text": "Audit records for Nova-01-08 remain for 23 days.",
+          "rank": 12,
+          "stages": {
+            "lexical": {
+              "rank": 7
+            },
+            "fusion": {
+              "rank": 12
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-095",
+          "text": "External transmission in Nova-04-06 requires explicit owner permission.",
+          "rank": 13,
+          "stages": {
+            "vector": {
+              "rank": 7
+            },
+            "fusion": {
+              "rank": 13
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-058",
+          "text": "Audit records for Nova-01-03 remain for 23 days.",
+          "rank": 14,
+          "stages": {
+            "lexical": {
+              "rank": 8
+            },
+            "fusion": {
+              "rank": 14
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-125",
+          "text": "External transmission in Nova-04-05 requires explicit owner permission.",
+          "rank": 15,
+          "stages": {
+            "vector": {
+              "rank": 8
+            },
+            "fusion": {
+              "rank": 15
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-003",
+          "text": "External transmission in Nova-04-01 requires explicit owner permission.",
+          "rank": 16,
+          "stages": {
+            "vector": {
+              "rank": 9
+            },
+            "fusion": {
+              "rank": 16
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-062",
+          "text": "Audit records for Nova-01-05 remain for 23 days.",
+          "rank": 17,
+          "stages": {
+            "lexical": {
+              "rank": 9
+            },
+            "fusion": {
+              "rank": 17
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-065",
+          "text": "Audit records for Nova-01-12 remain for 23 days.",
+          "rank": 18,
+          "stages": {
+            "lexical": {
+              "rank": 10
+            },
+            "fusion": {
+              "rank": 18
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-102",
+          "text": "External transmission in Nova-04-07 requires explicit owner permission.",
+          "rank": 19,
+          "stages": {
+            "vector": {
+              "rank": 10
+            },
+            "fusion": {
+              "rank": 19
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-059",
+          "text": "External transmission in Nova-04-08 requires explicit owner permission.",
+          "rank": 20,
+          "stages": {
+            "vector": {
+              "rank": 11
+            },
+            "fusion": {
+              "rank": 20
+            }
+          }
+        }
+      ]
+    },
+    {
+      "questionId": "boundary-6",
+      "query": "For Sahab-11, what makes an external output usable?",
+      "candidates": [
+        {
+          "chunkId": "fixture-passage-047",
+          "text": "Nova-11-11 uses an external result only after the owner selects it.",
+          "rank": 1,
+          "stages": {
+            "vector": {
+              "rank": 2
+            },
+            "lexical": {
+              "rank": 1
+            },
+            "fusion": {
+              "rank": 1
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-043",
+          "text": "Lumen-11 uses an external result only after the owner selects it.",
+          "rank": 2,
+          "stages": {
+            "vector": {
+              "rank": 4
+            },
+            "lexical": {
+              "rank": 2
+            },
+            "fusion": {
+              "rank": 2
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-023",
+          "text": "Nova-11-12 uses an external result only after the owner selects it.",
+          "rank": 3,
+          "stages": {
+            "vector": {
+              "rank": 5
+            },
+            "lexical": {
+              "rank": 3
+            },
+            "fusion": {
+              "rank": 3
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-032",
+          "text": "Nova-11-09 uses an external result only after the owner selects it.",
+          "rank": 4,
+          "stages": {
+            "vector": {
+              "rank": 10
+            },
+            "lexical": {
+              "rank": 4
+            },
+            "fusion": {
+              "rank": 4
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-036",
+          "text": "يستخدم Sahab-11 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "rank": 5,
+          "stages": {
+            "vector": {
+              "rank": 1
+            },
+            "lexical": {
+              "rank": 15
+            },
+            "fusion": {
+              "rank": 5
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-092",
+          "text": "Nova-11-10 uses an external result only after the owner selects it.",
+          "rank": 6,
+          "stages": {
+            "vector": {
+              "rank": 6
+            },
+            "lexical": {
+              "rank": 9
+            },
+            "fusion": {
+              "rank": 6
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-064",
+          "text": "Nova-11-07 uses an external result only after the owner selects it.",
+          "rank": 7,
+          "stages": {
+            "vector": {
+              "rank": 9
+            },
+            "lexical": {
+              "rank": 8
+            },
+            "fusion": {
+              "rank": 7
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-135",
+          "text": "Nova-11-01 uses an external result only after the owner selects it.",
+          "rank": 8,
+          "stages": {
+            "vector": {
+              "rank": 7
+            },
+            "lexical": {
+              "rank": 11
+            },
+            "fusion": {
+              "rank": 8
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-044",
+          "text": "Nova-11-04 uses an external result only after the owner selects it.",
+          "rank": 9,
+          "stages": {
+            "vector": {
+              "rank": 14
+            },
+            "lexical": {
+              "rank": 6
+            },
+            "fusion": {
+              "rank": 9
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-055",
+          "text": "Nova-11-06 uses an external result only after the owner selects it.",
+          "rank": 10,
+          "stages": {
+            "vector": {
+              "rank": 13
+            },
+            "lexical": {
+              "rank": 7
+            },
+            "fusion": {
+              "rank": 10
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-145",
+          "text": "Nova-11-02 uses an external result only after the owner selects it.",
+          "rank": 11,
+          "stages": {
+            "vector": {
+              "rank": 8
+            },
+            "lexical": {
+              "rank": 13
+            },
+            "fusion": {
+              "rank": 11
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-115",
+          "text": "Nova-11-03 uses an external result only after the owner selects it.",
+          "rank": 12,
+          "stages": {
+            "vector": {
+              "rank": 11
+            },
+            "lexical": {
+              "rank": 10
+            },
+            "fusion": {
+              "rank": 12
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-035",
+          "text": "Nova-11-08 uses an external result only after the owner selects it.",
+          "rank": 13,
+          "stages": {
+            "vector": {
+              "rank": 18
+            },
+            "lexical": {
+              "rank": 5
+            },
+            "fusion": {
+              "rank": 13
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-136",
+          "text": "Nova-11-05 uses an external result only after the owner selects it.",
+          "rank": 14,
+          "stages": {
+            "vector": {
+              "rank": 12
+            },
+            "lexical": {
+              "rank": 12
+            },
+            "fusion": {
+              "rank": 14
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-031",
+          "text": "External transmission in Nova-04-11 requires explicit owner permission.",
+          "rank": 15,
+          "stages": {
+            "vector": {
+              "rank": 20
+            },
+            "lexical": {
+              "rank": 16
+            },
+            "fusion": {
+              "rank": 15
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-093",
+          "text": "محلل Sahab-09 يعمل على Intel N100 ويستخدم العارض معالجا اخر.",
+          "rank": 16,
+          "stages": {
+            "vector": {
+              "rank": 3
+            },
+            "fusion": {
+              "rank": 16
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-133",
+          "text": "Audit records for Nova-01-11 remain for 23 days.",
+          "rank": 17,
+          "stages": {
+            "lexical": {
+              "rank": 14
+            },
+            "fusion": {
+              "rank": 17
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-081",
+          "text": "اعادة الترتيب معطلة افتراضيا في Sahab-12 ولا تفعل الا للتجارب الصريحة.",
+          "rank": 18,
+          "stages": {
+            "vector": {
+              "rank": 15
+            },
+            "fusion": {
+              "rank": 18
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-018",
+          "text": "الارسال الخارجي في Sahab-04 يتطلب موافقة صريحة من المالك.",
+          "rank": 19,
+          "stages": {
+            "vector": {
+              "rank": 16
+            },
+            "fusion": {
+              "rank": 19
+            }
+          }
+        },
+        {
+          "chunkId": "fixture-passage-040",
+          "text": "Nova-03-11 promotes an index only after verifying its point count.",
+          "rank": 20,
+          "stages": {
+            "lexical": {
+              "rank": 17
+            },
+            "fusion": {
+              "rank": 20
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

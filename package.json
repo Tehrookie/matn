@@ -1,0 +1,36 @@
+{
+  "name": "personal-processing-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/clean-build.mjs && tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "docker:check": "node scripts/docker-preflight.mjs",
+    "azure:encrypt-key": "node scripts/encrypt-azure-key.mjs",
+    "hermes:install": "node scripts/install-hermes-mcp.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test dist/tests/*.test.js tests/readiness-*.test.mjs tests/experiment-review-preview.test.mjs",
+    "test:review:browser": "node --test tests/experiment-review-browser.test.mjs",
+    "test:security-corpus": "npm run build && node --test --test-concurrency=1 dist/tests/security-corpus.test.js dist/tests/security-boundaries.test.js dist/tests/fetch-broker.test.js dist/tests/ingestion.test.js dist/tests/ingestion-api.test.js dist/tests/media-contracts.test.js dist/tests/security-access.test.js dist/tests/owner-session.test.js dist/tests/azure-di.test.js dist/tests/pdf-recovery.test.js dist/tests/artifact-download.test.js dist/tests/transcribe-contracts.test.js dist/tests/cloud-transcribe.test.js dist/tests/cloud-transcribe-api.test.js dist/tests/local-experiment.test.js",
+    "security:corpus": "npm run build && node scripts/run-security-corpus.mjs",
+    "test:acceptance": "node --test dist/tests/acceptance/local-platform.acceptance.js",
+    "test:acceptance:docker": "node scripts/docker-acceptance.mjs",
+    "start:api": "node dist/src/api/main.js",
+    "start:web": "node dist/src/web/main.js",
+    "migrate": "node dist/src/infrastructure/migrate.js",
+    "test:quality:docker": "node scripts/docker-acceptance.mjs --quality"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.31.0",
+    "pg": "8.16.3",
+    "redis": "5.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "24.3.1",
+    "@types/pg": "8.15.5",
+    "typescript": "5.9.2"
+  }
+}

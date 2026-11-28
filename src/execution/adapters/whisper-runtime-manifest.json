@@ -1,0 +1,15 @@
+{
+  "model": "large-v3",
+  "source": "openai/whisper-large-v3",
+  "revision": "06f233fe06e710322aca913c1bc4249a0d71fce1",
+  "computeType": "int8_float32",
+  "beamSize": 10,
+  "vad": true,
+  "files": {
+    "config.json": "a9306624f5ec14270a014b647e5c316b6e03a662c369758d1b90697a7b0655b9",
+    "model.bin": "848492c4812ccee4256ef8a954981dc2a15fad16b2c807056dff20548afe5e3c",
+    "preprocessor_config.json": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
+    "tokenizer.json": "6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca",
+    "vocabulary.json": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
+  }
+}

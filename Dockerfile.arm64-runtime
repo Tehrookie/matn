@@ -1,0 +1,50 @@
+# syntax=docker/dockerfile:1
+FROM node:22.19.0-trixie-slim@sha256:a174cf99ada4707fb5a81a9233af04db83911c68b6bf58199f956fbdf8389926 AS dependencies
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update \
+    && apt-get install --no-install-recommends -y \
+      ca-certificates ffmpeg=7:7.1.5-0+deb13u1 fontconfig fonts-dejavu-core \
+      ghostscript libgl1 libglib2.0-0t64 libgomp1 pngquant python3 python3-venv \
+      qpdf unpaper yt-dlp=2025.04.30-1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && python3 -m venv /opt/pypdf
+COPY ops/ampere-a1-python-constraints.txt /tmp/constraints.txt
+RUN /opt/pypdf/bin/pip install --no-cache-dir -c /tmp/constraints.txt \
+      pypdf==5.9.0 pdfplumber==0.11.7 pypdfium2==4.30.0 reportlab==4.4.3 pikepdf==9.11.0
+# The official aarch64 torchvision wheel omits the +cpu local version suffix.
+RUN /opt/pypdf/bin/pip install --no-cache-dir -c /tmp/constraints.txt \
+      'https://download-r2.pytorch.org/whl/cpu/torch-2.9.1%2Bcpu-cp313-cp313-manylinux_2_28_aarch64.whl#sha256=3e532e553b37ee859205a9b2d1c7977fd6922f53bbb1b9bfdd5bdc00d1a60ed4' \
+      'https://download-r2.pytorch.org/whl/cpu/torchvision-0.24.1-cp313-cp313-manylinux_2_28_aarch64.whl#sha256=59ddbe5779943af99a897fcd5894757ae7cffeb1c25a519b79cd9338188a8664'
+
+FROM dependencies AS inference
+RUN /opt/pypdf/bin/pip install --no-cache-dir -c /tmp/constraints.txt \
+      --timeout 30 --retries 2 \
+      'https://paddle-whl.cdn.bcebos.com/stable/cpu/paddlepaddle/paddlepaddle-3.3.0-cp313-cp313-linux_aarch64.whl#sha256=2df05553c4474435c000595f37adb77ce5093161854f90169ed293c8368b941e' \
+    && /opt/pypdf/bin/pip install --no-cache-dir -c /tmp/constraints.txt paddleocr==3.7.0 paddlex==3.7.2
+RUN /opt/pypdf/bin/pip install --no-cache-dir -c /tmp/constraints.txt \
+      docling==2.126.0 faster-whisper==1.2.1 ctranslate2==4.8.2 onnxruntime==1.30.0 av==18.1.0 \
+    && /opt/pypdf/bin/pip check
+COPY scripts/verify-whisper-audio-decoder.py /tmp/verify-whisper-audio-decoder.py
+RUN /opt/pypdf/bin/python /tmp/verify-whisper-audio-decoder.py
+
+FROM inference AS runtime
+COPY --chmod=u=rwX,go=rX --from=models / /opt/
+COPY src/execution/adapters/whisper-runtime-manifest.json /tmp/whisper-runtime-manifest.json
+RUN /opt/pypdf/bin/python - <<'VERIFY'
+import hashlib
+import json
+from pathlib import Path
+
+manifest = json.loads(Path("/tmp/whisper-runtime-manifest.json").read_text())
+model = Path("/opt/whisper-models/large-v3")
+assert (model / "REVISION").read_text().strip() == manifest["revision"]
+for filename, expected in manifest["files"].items():
+    with (model / filename).open("rb") as source:
+        assert hashlib.file_digest(source, "sha256").hexdigest() == expected, filename
+VERIFY
+WORKDIR /app
+RUN mkdir -p /var/lib/personal-platform/payloads /var/lib/personal-platform/backups \
+    && chown node:node /var/lib/personal-platform/payloads /var/lib/personal-platform/backups
+# Normalize shared model read permissions even when staging carries host ACLs.
+RUN chmod -R a+rX /opt/paddle-models
+USER node

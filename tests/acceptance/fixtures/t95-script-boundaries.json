@@ -1,0 +1,4612 @@
+{
+  "schemaVersion": "t95-embedding-recall-suite-v1",
+  "claim": "Native E5 first-stage supplied-chunk retrieval; frozen agent-authored public synthetic labels, not independent Owner gold or production Corpus/Collection certification",
+  "calibrationAllowed": false,
+  "thresholdDerivationAllowed": false,
+  "modelSelectionAllowed": false,
+  "oldSuiteSha256": "aeb5ef1a5dc05eb731043dae6b59c860c4b46276bab75a22520caf6677249668",
+  "groups": [
+    {
+      "groupId": "existing-t35-core",
+      "previouslyExposed": true,
+      "documents": [
+        {
+          "chunkId": "fixture-core-passage-04",
+          "text": "# سياسة الحذف\nيحجب طلب الحذف المستند فوراً عن البحث، ثم تحذف نقاط الفهرس بالمصالحة."
+        },
+        {
+          "chunkId": "fixture-core-passage-03",
+          "text": "# Evaluation protocol\nتُقاس ثلاث repetitions بعد warm-up، وتُستبعد holdout questions من calibration and promotion value comparisons."
+        },
+        {
+          "chunkId": "fixture-core-passage-02",
+          "text": "# Security\nExternal disclosure requires explicit approval. Retrieval stays local by default."
+        },
+        {
+          "chunkId": "fixture-core-passage-05",
+          "text": "# الموارد Resources\nتعمل المقارنة بتزامن واحد. Latency and memory remain separate measurement axes."
+        },
+        {
+          "chunkId": "fixture-core-passage-06",
+          "text": "# Retrieval profiles\nBalanced hybrid retrieval is the Platform Default and leaves reranking disabled. Quality enables the pinned mMARCO reranker for the top 20 candidates."
+        },
+        {
+          "chunkId": "fixture-core-passage-01",
+          "text": "# Index rebuilds\nA rebuild creates an isolated generation and promotes it only after point-count verification."
+        }
+      ],
+      "questions": [
+        {
+          "questionId": "ar-deletion",
+          "text": "متى يُحجب المستند المحذوف عن البحث؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "fixture-core-passage-04"
+          ],
+          "originalHoldout": false
+        },
+        {
+          "questionId": "en-reindex",
+          "text": "When is a rebuilt index generation promoted?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "fixture-core-passage-01"
+          ],
+          "originalHoldout": false
+        },
+        {
+          "questionId": "cross-resources",
+          "text": "How is زمن الاستجابة reported?",
+          "language": "CrossLingual",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "fixture-core-passage-05"
+          ],
+          "originalHoldout": false
+        },
+        {
+          "questionId": "ar-no-answer",
+          "text": "ما لون شعار المنصة؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": true,
+          "gold": [],
+          "originalHoldout": false
+        },
+        {
+          "questionId": "en-no-answer-holdout",
+          "text": "Which cloud region hosts the collection?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": true,
+          "gold": [],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "cross-security-holdout",
+          "text": "هل external disclosure تلقائي؟",
+          "language": "CrossLingual",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "fixture-core-passage-02"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "ar-deletion-reconciliation",
+          "text": "كيف تُزال نقاط المستند المحذوف من الفهرس؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "fixture-core-passage-04"
+          ],
+          "originalHoldout": false
+        },
+        {
+          "questionId": "ar-default-rerank",
+          "text": "هل إعادة الترتيب مفعلة في افتراضي الاسترجاع؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "fixture-core-passage-06"
+          ],
+          "originalHoldout": false
+        },
+        {
+          "questionId": "ar-measured-repetitions",
+          "text": "كم تكراراً مقاساً يُنفذ بعد الإحماء؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "fixture-core-passage-03"
+          ],
+          "originalHoldout": false
+        },
+        {
+          "questionId": "en-isolated-rebuild",
+          "text": "What does an index rebuild create before promotion?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "fixture-core-passage-01"
+          ],
+          "originalHoldout": false
+        },
+        {
+          "questionId": "en-resource-concurrency",
+          "text": "How many benchmark comparisons run concurrently?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "fixture-core-passage-05"
+          ],
+          "originalHoldout": false
+        },
+        {
+          "questionId": "en-quality-candidate-limit",
+          "text": "How many candidates can Quality rerank?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "fixture-core-passage-06"
+          ],
+          "originalHoldout": false
+        },
+        {
+          "questionId": "cross-holdout-calibration",
+          "text": "هل تدخل holdout questions في calibration؟",
+          "language": "CrossLingual",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "fixture-core-passage-03"
+          ],
+          "originalHoldout": false
+        },
+        {
+          "questionId": "cross-balanced-mode",
+          "text": "What نوع retrieval does Balanced use?",
+          "language": "CrossLingual",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "fixture-core-passage-06"
+          ],
+          "originalHoldout": false
+        },
+        {
+          "questionId": "cross-local-default-holdout",
+          "text": "Is الاسترجاع external by default?",
+          "language": "CrossLingual",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "fixture-core-passage-02"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "ar-no-answer-price-holdout",
+          "text": "ما سعر اشتراك المنصة الشهري؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": true,
+          "gold": [],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "en-no-answer-owner",
+          "text": "Who founded the indexing vendor?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": true,
+          "gold": [],
+          "originalHoldout": false
+        },
+        {
+          "questionId": "cross-no-answer-backup",
+          "text": "أين يوجد offsite backup؟",
+          "language": "CrossLingual",
+          "slice": "regression",
+          "noAnswer": true,
+          "gold": [],
+          "originalHoldout": false
+        },
+        {
+          "questionId": "ar-no-answer-retention",
+          "text": "كم سنة تُحفظ سجلات البحث؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": true,
+          "gold": [],
+          "originalHoldout": false
+        },
+        {
+          "questionId": "en-no-answer-throughput",
+          "text": "What is the guaranteed queries-per-second throughput?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": true,
+          "gold": [],
+          "originalHoldout": false
+        }
+      ]
+    },
+    {
+      "groupId": "fresh-contrastive-synthetic",
+      "previouslyExposed": true,
+      "documents": [
+        {
+          "chunkId": "delete-current",
+          "text": "سياسة حذف المستند النشطة: عند وصول طلب حذف، يختفي المستند من نتائج البحث فورًا. تنفيذ إزالة نقاط الفهرس يجري لاحقًا بواسطة المصالحة. لا ينتظر الحجب اكتمال الإزالة المادية. لا تتناول هذه السياسة النسخ الاحتياطية ولا تحذف المجموعة كاملة."
+        },
+        {
+          "chunkId": "backup-retention",
+          "text": "سياسة النسخ الاحتياطية في هذا المثال الصناعي: تحفظ النسخة لمدة ثلاثين يومًا ثم تزال. حذف مستند من البحث لا يلغي النسخ القديمة فورًا. استعادة نسخة لا تعني الموافقة على نشر محتوياتها. هذه سياسة عمر النسخة فقط؛ لا تحدد توقيت حجب المستند في البحث."
+        },
+        {
+          "chunkId": "generation-active",
+          "text": "دليل ترقية جيل الفهرس النشط: يبني النظام جيلاً معزولاً أولاً، ثم يطابق عدد النقاط مع العدد المتوقع. يسمح بالترقية بعد نجاح المطابقة فقط. عند فشل المطابقة، يبقى الجيل القديم نشطًا. وجود ملفات الجيل الجديد وحده لا يكفي؛ ولا يغير التشغيل التجريبي المؤشر النشط."
+        },
+        {
+          "chunkId": "generation-old",
+          "text": "سجل قديم ملغى: كانت الخطة الأولى تقترح تبديل الجيل بمجرد نسخ الملفات دون التحقق من عدد النقاط. هذا الإجراء ليس سياسة العمل الحالية. نحتفظ بالنص لشرح سبب إلغاء الخطة القديمة فقط. لا تستخدمه لتحديد شرط الترقية النشط؛ دليل الترقية النشط يحدد الإجراء الصحيح."
+        },
+        {
+          "chunkId": "quality-resources",
+          "text": "قياس موارد العمليات: نسجل زمن الانتظار الفعلي ووقت CPU وذروة RSS وحجم الملفات المؤقتة كمحاور منفصلة. لا نجمع الذاكرة والزمن في درجة واحدة. سقف الموارد لا يثبت دقة النص أو الترتيب. المثال يقيس أكبر ذروة لعملية منفردة، وليس مجموع ذروات العمليات في لحظات مختلفة."
+        },
+        {
+          "chunkId": "quality-protocol",
+          "text": "بروتوكول التقييم: يبدأ التشغيل بتسخين واحد غير محسوب، ثم ثلاث إعادات مقاسة لكل حالة. الحالات المحجوزة تستخدم للتحقق وتستبعد من اشتقاق عتبات المعايرة. لا نغير الحدود بعد الاطلاع على هذه الحالات لنجعلها تنجح. هذه القاعدة تخص اشتقاق السياسة، وليس حساب ذاكرة العمليات."
+        },
+        {
+          "chunkId": "external-disclosure",
+          "text": "الموافقة على الإفصاح الخارجي: إرسال مستند لخدمة خارج الجهاز يحتاج موافقة صريحة تحدد المستند والوجهة والعملية. الموافقة على إرسال المستند لا تعني اختيار الناتج ولا تغيير المزوّد الافتراضي. لا تعرض المفاتيح السرية في الرسائل. تظل عملية الاسترجاع محلية ما لم يؤذن بخلاف ذلك."
+        },
+        {
+          "chunkId": "external-selection",
+          "text": "اختيار نتيجة خدمة خارجية: بعد اكتمال التجربة، تعرض النتيجة للمستخدم ثم يختارها صراحة لهذه العملية. نجاح HTTP وحده لا يثبت جودة المحتوى. اختيار النتيجة لا يوافق على كل التجارب القادمة ولا يمنح المنصة حكم الجاهزية. هذه الخطوة تقع بعد الإرسال؛ لا تستبدل موافقة الإفصاح المطلوبة قبله."
+        },
+        {
+          "chunkId": "profile-balanced",
+          "text": "ملف Balanced: يجمع البحث الدلالي واللفظي ويدمج ترتيب المرشحين. هو الملف الافتراضي في هذا المثال، ولا يشغّل إعادة الترتيب افتراضيًا. تظل تضمينات المستندات مخزنة في الفهرس، لكن السؤال الجديد يحتاج تضمينًا. هذه المواصفات لا تصف نموذج QualityBGE الإضافي."
+        },
+        {
+          "chunkId": "profile-bge",
+          "text": "ملف QualityBGE الإضافي: يعيد ترتيب أفضل عشرين مرشحًا باستخدام BGE الكامل FP32. اختيار هذا الملف صريح؛ لم يصبح الملف الافتراضي. عند تعطيل إعادة الترتيب صراحة، يتخطى النموذج. إذا فشل النموذج يعاد ترتيب ما قبل الريرنكر مع تحذير؛ لا يشغّل mMARCO سرًا ولا ينسب إليه درجات BGE."
+        },
+        {
+          "chunkId": "asr-timing",
+          "text": "تقييم توقيت الصوت: نجاح تنفيذ التفريغ لا يضمن توفر دليل التوقيت. إذا اختلف عدد المقاطع بين المرجع والناتج، يسجل قياس التوقيت كناقص مع سبب اختلاف العدد. لا نستبدل القياس الناقص بصفر خطأ. النص قد ينتج بنجاح بينما تظل بوابة التوقيت غير مكتملة."
+        },
+        {
+          "chunkId": "ocr-quality",
+          "text": "تقييم OCR للمستند الممسوح: نفصل دقة النص وترتيب القراءة عن جودة الاسترجاع وعن زمن التنفيذ. قد يكون PDF آمنًا ويكتمل الاستخراج لكن الحروف أو ترتيب المقاطع غير صحيح. انخفاض استهلاك CPU لا يجعل أخطاء النص ناجحة. هذا التقييم لا يحدد توقيت مقاطع الصوت."
+        }
+      ],
+      "questions": [
+        {
+          "questionId": "delete-current-1",
+          "text": "هل يظل المستند ظاهرًا أثناء انتظار المصالحة بعد حذفه؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "delete-current"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "delete-current-2",
+          "text": "When deletion is requested, must search hiding wait for physical index cleanup?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "delete-current"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "delete-current-3",
+          "text": "بعد delete request، متى يتوقف ظهور المستند في search؟",
+          "language": "CrossLingual",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "delete-current"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "backup-retention-1",
+          "text": "كم يوم تبقى النسخة الاحتياطية قبل إزالتها؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "backup-retention"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "backup-retention-2",
+          "text": "Does deleting a document immediately erase old backups?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "backup-retention"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "backup-retention-3",
+          "text": "ما retention period للنسخ في هذا المثال؟",
+          "language": "CrossLingual",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "backup-retention"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "generation-active-1",
+          "text": "إذا فشل فحص عدد النقاط، هل ننتقل للجيل الجديد؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "generation-active"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "generation-active-2",
+          "text": "Which validation must succeed before switching the active index generation?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "generation-active"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "generation-active-3",
+          "text": "هل new files وحدها تكفي لـ index promotion؟",
+          "language": "CrossLingual",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "generation-active"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "generation-old-1",
+          "text": "ماذا كانت تقترح الخطة القديمة الملغاة لترقية الفهرس؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "generation-old"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "generation-old-2",
+          "text": "Why is the copy-files-only promotion text retained in the historical record?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "generation-old"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "generation-old-3",
+          "text": "هل historical plan كان يشترط point-count check؟",
+          "language": "CrossLingual",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "generation-old"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "quality-resources-1",
+          "text": "هل أعلى RSS هنا مجموع ذروات جميع العمليات؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "quality-resources"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "quality-resources-2",
+          "text": "Are latency and memory merged into one resource score?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "quality-resources"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "quality-resources-3",
+          "text": "ما الفرق بين wall time وCPU في محاور القياس؟",
+          "language": "CrossLingual",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "quality-resources"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "quality-protocol-1",
+          "text": "هل نستخرج العتبة من أسئلة التحقق المحجوزة؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "quality-protocol"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "quality-protocol-2",
+          "text": "How many measured runs are performed after the uncounted warm-up?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "quality-protocol"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "quality-protocol-3",
+          "text": "هل warm-up يدخل ضمن three measured repetitions؟",
+          "language": "CrossLingual",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "quality-protocol"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "external-disclosure-1",
+          "text": "هل إذن إرسال المستند يختار ناتج الخدمة تلقائيًا؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "external-disclosure"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "external-disclosure-2",
+          "text": "What approval is required before a document leaves the device?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "external-disclosure"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "external-disclosure-3",
+          "text": "هل disclosure approval يغيّر default provider؟",
+          "language": "CrossLingual",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "external-disclosure"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "external-selection-1",
+          "text": "متى يختار المستخدم نتيجة الخدمة الخارجية؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "external-selection"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "external-selection-2",
+          "text": "Does an HTTP success alone establish the quality of the extracted content?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "external-selection"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "external-selection-3",
+          "text": "هل result selection لهذه العملية يمنح Platform Ready؟",
+          "language": "CrossLingual",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "external-selection"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "profile-balanced-1",
+          "text": "أي ملف افتراضي يجمع البحث الدلالي واللفظي دون reranking؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "profile-balanced"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "profile-balanced-2",
+          "text": "Does Balanced normally run a cross-encoder reranker?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "profile-balanced"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "profile-balanced-3",
+          "text": "هل Balanced يعيد embedding لكل المستندات عند كل query؟",
+          "language": "CrossLingual",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "profile-balanced"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "profile-bge-1",
+          "text": "عند فشل BGE، هل يشغّل النظام mMARCO سرًا؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "profile-bge"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "profile-bge-2",
+          "text": "How many candidates are reranked by the explicit QualityBGE profile?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "profile-bge"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "profile-bge-3",
+          "text": "هل QualityBGE صار Platform Default بمجرد إضافة FP32؟",
+          "language": "CrossLingual",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "profile-bge"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "asr-timing-1",
+          "text": "هل نعطي اختلاف عدد المقاطع خطأ توقيت صفرًا؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "asr-timing"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "asr-timing-2",
+          "text": "Can transcription execute successfully while required timing evidence is missing?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "asr-timing"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "asr-timing-3",
+          "text": "ما معنى segment_count_mismatch لقياس timing؟",
+          "language": "CrossLingual",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "asr-timing"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "ocr-quality-1",
+          "text": "هل PDF آمن يعني أن نص OCR صحيح؟",
+          "language": "Arabic",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "ocr-quality"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "ocr-quality-2",
+          "text": "Does low CPU consumption make OCR text errors pass the quality check?",
+          "language": "English",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "ocr-quality"
+          ],
+          "originalHoldout": true
+        },
+        {
+          "questionId": "ocr-quality-3",
+          "text": "هل OCR reading order يقاس مع retrieval ranking كمحور واحد؟",
+          "language": "CrossLingual",
+          "slice": "regression",
+          "noAnswer": false,
+          "gold": [
+            "ocr-quality"
+          ],
+          "originalHoldout": true
+        }
+      ]
+    },
+    {
+      "groupId": "fresh-entity-contrastive-large",
+      "previouslyExposed": false,
+      "documents": [
+        {
+          "chunkId": "gold-retention-en",
+          "text": "Audit records for Lumen-01 remain for 17 days.",
+          "fixtureRole": "target",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-retention-en-0",
+          "text": "Audit records for Nova-01-01 remain for 23 days.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-retention-en-1",
+          "text": "Audit records for Nova-01-02 remain for 23 days.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-retention-en-2",
+          "text": "Audit records for Nova-01-03 remain for 23 days.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-retention-en-3",
+          "text": "Audit records for Nova-01-04 remain for 23 days.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-retention-en-4",
+          "text": "Audit records for Nova-01-05 remain for 23 days.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-retention-en-5",
+          "text": "Audit records for Nova-01-06 remain for 23 days.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-retention-en-6",
+          "text": "Audit records for Nova-01-07 remain for 23 days.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-retention-en-7",
+          "text": "Audit records for Nova-01-08 remain for 23 days.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-retention-en-8",
+          "text": "Audit records for Nova-01-09 remain for 23 days.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-retention-en-9",
+          "text": "Audit records for Nova-01-10 remain for 23 days.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-retention-en-10",
+          "text": "Audit records for Nova-01-11 remain for 23 days.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-retention-en-11",
+          "text": "Audit records for Nova-01-12 remain for 23 days.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "gold-retention-ar",
+          "text": "تبقى سجلات تدقيق Sahab-01 لمدة 17 يوما.",
+          "fixtureRole": "target",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-retention-ar-0",
+          "text": "تبقى سجلات تدقيق Rawd-01-01 لمدة 23 يوما.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-retention-ar-1",
+          "text": "تبقى سجلات تدقيق Rawd-01-02 لمدة 23 يوما.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-retention-ar-2",
+          "text": "تبقى سجلات تدقيق Rawd-01-03 لمدة 23 يوما.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-retention-ar-3",
+          "text": "تبقى سجلات تدقيق Rawd-01-04 لمدة 23 يوما.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-retention-ar-4",
+          "text": "تبقى سجلات تدقيق Rawd-01-05 لمدة 23 يوما.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-retention-ar-5",
+          "text": "تبقى سجلات تدقيق Rawd-01-06 لمدة 23 يوما.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-retention-ar-6",
+          "text": "تبقى سجلات تدقيق Rawd-01-07 لمدة 23 يوما.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-retention-ar-7",
+          "text": "تبقى سجلات تدقيق Rawd-01-08 لمدة 23 يوما.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-retention-ar-8",
+          "text": "تبقى سجلات تدقيق Rawd-01-09 لمدة 23 يوما.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-retention-ar-9",
+          "text": "تبقى سجلات تدقيق Rawd-01-10 لمدة 23 يوما.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-retention-ar-10",
+          "text": "تبقى سجلات تدقيق Rawd-01-11 لمدة 23 يوما.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-retention-ar-11",
+          "text": "تبقى سجلات تدقيق Rawd-01-12 لمدة 23 يوما.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "gold-remove-en",
+          "text": "Lumen-02 hides deleted documents immediately, before physical file removal.",
+          "fixtureRole": "target",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-remove-en-0",
+          "text": "Nova-02-01 hides deleted documents immediately, before physical file removal.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-remove-en-1",
+          "text": "Nova-02-02 hides deleted documents immediately, before physical file removal.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-remove-en-2",
+          "text": "Nova-02-03 hides deleted documents immediately, before physical file removal.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-remove-en-3",
+          "text": "Nova-02-04 hides deleted documents immediately, before physical file removal.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-remove-en-4",
+          "text": "Nova-02-05 hides deleted documents immediately, before physical file removal.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-remove-en-5",
+          "text": "Nova-02-06 hides deleted documents immediately, before physical file removal.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-remove-en-6",
+          "text": "Nova-02-07 hides deleted documents immediately, before physical file removal.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-remove-en-7",
+          "text": "Nova-02-08 hides deleted documents immediately, before physical file removal.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-remove-en-8",
+          "text": "Nova-02-09 hides deleted documents immediately, before physical file removal.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-remove-en-9",
+          "text": "Nova-02-10 hides deleted documents immediately, before physical file removal.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-remove-en-10",
+          "text": "Nova-02-11 hides deleted documents immediately, before physical file removal.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-remove-en-11",
+          "text": "Nova-02-12 hides deleted documents immediately, before physical file removal.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "gold-remove-ar",
+          "text": "يحجب Sahab-02 المستند المحذوف فورا قبل ازالة الملف فعليا.",
+          "fixtureRole": "target",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-remove-ar-0",
+          "text": "يحجب Rawd-02-01 المستند المحذوف فورا قبل ازالة الملف فعليا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-remove-ar-1",
+          "text": "يحجب Rawd-02-02 المستند المحذوف فورا قبل ازالة الملف فعليا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-remove-ar-2",
+          "text": "يحجب Rawd-02-03 المستند المحذوف فورا قبل ازالة الملف فعليا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-remove-ar-3",
+          "text": "يحجب Rawd-02-04 المستند المحذوف فورا قبل ازالة الملف فعليا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-remove-ar-4",
+          "text": "يحجب Rawd-02-05 المستند المحذوف فورا قبل ازالة الملف فعليا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-remove-ar-5",
+          "text": "يحجب Rawd-02-06 المستند المحذوف فورا قبل ازالة الملف فعليا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-remove-ar-6",
+          "text": "يحجب Rawd-02-07 المستند المحذوف فورا قبل ازالة الملف فعليا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-remove-ar-7",
+          "text": "يحجب Rawd-02-08 المستند المحذوف فورا قبل ازالة الملف فعليا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-remove-ar-8",
+          "text": "يحجب Rawd-02-09 المستند المحذوف فورا قبل ازالة الملف فعليا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-remove-ar-9",
+          "text": "يحجب Rawd-02-10 المستند المحذوف فورا قبل ازالة الملف فعليا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-remove-ar-10",
+          "text": "يحجب Rawd-02-11 المستند المحذوف فورا قبل ازالة الملف فعليا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-remove-ar-11",
+          "text": "يحجب Rawd-02-12 المستند المحذوف فورا قبل ازالة الملف فعليا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "gold-reindex-en",
+          "text": "Lumen-03 promotes an index only after verifying its point count.",
+          "fixtureRole": "target",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-reindex-en-0",
+          "text": "Nova-03-01 promotes an index only after verifying its point count.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-reindex-en-1",
+          "text": "Nova-03-02 promotes an index only after verifying its point count.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-reindex-en-2",
+          "text": "Nova-03-03 promotes an index only after verifying its point count.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-reindex-en-3",
+          "text": "Nova-03-04 promotes an index only after verifying its point count.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-reindex-en-4",
+          "text": "Nova-03-05 promotes an index only after verifying its point count.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-reindex-en-5",
+          "text": "Nova-03-06 promotes an index only after verifying its point count.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-reindex-en-6",
+          "text": "Nova-03-07 promotes an index only after verifying its point count.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-reindex-en-7",
+          "text": "Nova-03-08 promotes an index only after verifying its point count.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-reindex-en-8",
+          "text": "Nova-03-09 promotes an index only after verifying its point count.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-reindex-en-9",
+          "text": "Nova-03-10 promotes an index only after verifying its point count.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-reindex-en-10",
+          "text": "Nova-03-11 promotes an index only after verifying its point count.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-reindex-en-11",
+          "text": "Nova-03-12 promotes an index only after verifying its point count.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "gold-reindex-ar",
+          "text": "يرقي Sahab-03 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "fixtureRole": "target",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-reindex-ar-0",
+          "text": "يرقي Rawd-03-01 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-reindex-ar-1",
+          "text": "يرقي Rawd-03-02 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-reindex-ar-2",
+          "text": "يرقي Rawd-03-03 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-reindex-ar-3",
+          "text": "يرقي Rawd-03-04 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-reindex-ar-4",
+          "text": "يرقي Rawd-03-05 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-reindex-ar-5",
+          "text": "يرقي Rawd-03-06 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-reindex-ar-6",
+          "text": "يرقي Rawd-03-07 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-reindex-ar-7",
+          "text": "يرقي Rawd-03-08 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-reindex-ar-8",
+          "text": "يرقي Rawd-03-09 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-reindex-ar-9",
+          "text": "يرقي Rawd-03-10 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-reindex-ar-10",
+          "text": "يرقي Rawd-03-11 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-reindex-ar-11",
+          "text": "يرقي Rawd-03-12 الفهرس فقط بعد التحقق من عدد نقاطه.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "gold-permission-en",
+          "text": "External transmission in Lumen-04 requires explicit owner permission.",
+          "fixtureRole": "target",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-permission-en-0",
+          "text": "External transmission in Nova-04-01 requires explicit owner permission.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-permission-en-1",
+          "text": "External transmission in Nova-04-02 requires explicit owner permission.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-permission-en-2",
+          "text": "External transmission in Nova-04-03 requires explicit owner permission.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-permission-en-3",
+          "text": "External transmission in Nova-04-04 requires explicit owner permission.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-permission-en-4",
+          "text": "External transmission in Nova-04-05 requires explicit owner permission.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-permission-en-5",
+          "text": "External transmission in Nova-04-06 requires explicit owner permission.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-permission-en-6",
+          "text": "External transmission in Nova-04-07 requires explicit owner permission.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-permission-en-7",
+          "text": "External transmission in Nova-04-08 requires explicit owner permission.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-permission-en-8",
+          "text": "External transmission in Nova-04-09 requires explicit owner permission.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-permission-en-9",
+          "text": "External transmission in Nova-04-10 requires explicit owner permission.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-permission-en-10",
+          "text": "External transmission in Nova-04-11 requires explicit owner permission.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-permission-en-11",
+          "text": "External transmission in Nova-04-12 requires explicit owner permission.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "gold-permission-ar",
+          "text": "الارسال الخارجي في Sahab-04 يتطلب موافقة صريحة من المالك.",
+          "fixtureRole": "target",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-permission-ar-0",
+          "text": "الارسال الخارجي في Rawd-04-01 يتطلب موافقة صريحة من المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-permission-ar-1",
+          "text": "الارسال الخارجي في Rawd-04-02 يتطلب موافقة صريحة من المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-permission-ar-2",
+          "text": "الارسال الخارجي في Rawd-04-03 يتطلب موافقة صريحة من المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-permission-ar-3",
+          "text": "الارسال الخارجي في Rawd-04-04 يتطلب موافقة صريحة من المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-permission-ar-4",
+          "text": "الارسال الخارجي في Rawd-04-05 يتطلب موافقة صريحة من المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-permission-ar-5",
+          "text": "الارسال الخارجي في Rawd-04-06 يتطلب موافقة صريحة من المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-permission-ar-6",
+          "text": "الارسال الخارجي في Rawd-04-07 يتطلب موافقة صريحة من المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-permission-ar-7",
+          "text": "الارسال الخارجي في Rawd-04-08 يتطلب موافقة صريحة من المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-permission-ar-8",
+          "text": "الارسال الخارجي في Rawd-04-09 يتطلب موافقة صريحة من المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-permission-ar-9",
+          "text": "الارسال الخارجي في Rawd-04-10 يتطلب موافقة صريحة من المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-permission-ar-10",
+          "text": "الارسال الخارجي في Rawd-04-11 يتطلب موافقة صريحة من المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-permission-ar-11",
+          "text": "الارسال الخارجي في Rawd-04-12 يتطلب موافقة صريحة من المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "gold-sampling-en",
+          "text": "Lumen-05 processes audio at 24000 Hz with one channel.",
+          "fixtureRole": "target",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-sampling-en-0",
+          "text": "Nova-05-01 processes audio at 16000 Hz with one channel.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-sampling-en-1",
+          "text": "Nova-05-02 processes audio at 16000 Hz with one channel.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-sampling-en-2",
+          "text": "Nova-05-03 processes audio at 16000 Hz with one channel.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-sampling-en-3",
+          "text": "Nova-05-04 processes audio at 16000 Hz with one channel.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-sampling-en-4",
+          "text": "Nova-05-05 processes audio at 16000 Hz with one channel.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-sampling-en-5",
+          "text": "Nova-05-06 processes audio at 16000 Hz with one channel.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-sampling-en-6",
+          "text": "Nova-05-07 processes audio at 16000 Hz with one channel.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-sampling-en-7",
+          "text": "Nova-05-08 processes audio at 16000 Hz with one channel.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-sampling-en-8",
+          "text": "Nova-05-09 processes audio at 16000 Hz with one channel.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-sampling-en-9",
+          "text": "Nova-05-10 processes audio at 16000 Hz with one channel.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-sampling-en-10",
+          "text": "Nova-05-11 processes audio at 16000 Hz with one channel.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-sampling-en-11",
+          "text": "Nova-05-12 processes audio at 16000 Hz with one channel.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "gold-sampling-ar",
+          "text": "يعالج Sahab-05 الصوت بتردد 24000 هرتز وبقناة واحدة.",
+          "fixtureRole": "target",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-sampling-ar-0",
+          "text": "يعالج Rawd-05-01 الصوت بتردد 16000 هرتز وبقناة واحدة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-sampling-ar-1",
+          "text": "يعالج Rawd-05-02 الصوت بتردد 16000 هرتز وبقناة واحدة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-sampling-ar-2",
+          "text": "يعالج Rawd-05-03 الصوت بتردد 16000 هرتز وبقناة واحدة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-sampling-ar-3",
+          "text": "يعالج Rawd-05-04 الصوت بتردد 16000 هرتز وبقناة واحدة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-sampling-ar-4",
+          "text": "يعالج Rawd-05-05 الصوت بتردد 16000 هرتز وبقناة واحدة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-sampling-ar-5",
+          "text": "يعالج Rawd-05-06 الصوت بتردد 16000 هرتز وبقناة واحدة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-sampling-ar-6",
+          "text": "يعالج Rawd-05-07 الصوت بتردد 16000 هرتز وبقناة واحدة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-sampling-ar-7",
+          "text": "يعالج Rawd-05-08 الصوت بتردد 16000 هرتز وبقناة واحدة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-sampling-ar-8",
+          "text": "يعالج Rawd-05-09 الصوت بتردد 16000 هرتز وبقناة واحدة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-sampling-ar-9",
+          "text": "يعالج Rawd-05-10 الصوت بتردد 16000 هرتز وبقناة واحدة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-sampling-ar-10",
+          "text": "يعالج Rawd-05-11 الصوت بتردد 16000 هرتز وبقناة واحدة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-sampling-ar-11",
+          "text": "يعالج Rawd-05-12 الصوت بتردد 16000 هرتز وبقناة واحدة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "gold-memory-en",
+          "text": "The worker in Lumen-06 consumes 640 MiB RAM; file size is measured separately.",
+          "fixtureRole": "target",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-memory-en-0",
+          "text": "The worker in Nova-06-01 consumes 256 MiB RAM; file size is measured separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-memory-en-1",
+          "text": "The worker in Nova-06-02 consumes 256 MiB RAM; file size is measured separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-memory-en-2",
+          "text": "The worker in Nova-06-03 consumes 256 MiB RAM; file size is measured separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-memory-en-3",
+          "text": "The worker in Nova-06-04 consumes 256 MiB RAM; file size is measured separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-memory-en-4",
+          "text": "The worker in Nova-06-05 consumes 256 MiB RAM; file size is measured separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-memory-en-5",
+          "text": "The worker in Nova-06-06 consumes 256 MiB RAM; file size is measured separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-memory-en-6",
+          "text": "The worker in Nova-06-07 consumes 256 MiB RAM; file size is measured separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-memory-en-7",
+          "text": "The worker in Nova-06-08 consumes 256 MiB RAM; file size is measured separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-memory-en-8",
+          "text": "The worker in Nova-06-09 consumes 256 MiB RAM; file size is measured separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-memory-en-9",
+          "text": "The worker in Nova-06-10 consumes 256 MiB RAM; file size is measured separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-memory-en-10",
+          "text": "The worker in Nova-06-11 consumes 256 MiB RAM; file size is measured separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-memory-en-11",
+          "text": "The worker in Nova-06-12 consumes 256 MiB RAM; file size is measured separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "gold-memory-ar",
+          "text": "يستهلك عامل Sahab-06 ذاكرة 640 MiB ويقاس حجم الملف بشكل منفصل.",
+          "fixtureRole": "target",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-memory-ar-0",
+          "text": "يستهلك عامل Rawd-06-01 ذاكرة 256 MiB ويقاس حجم الملف بشكل منفصل.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-memory-ar-1",
+          "text": "يستهلك عامل Rawd-06-02 ذاكرة 256 MiB ويقاس حجم الملف بشكل منفصل.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-memory-ar-2",
+          "text": "يستهلك عامل Rawd-06-03 ذاكرة 256 MiB ويقاس حجم الملف بشكل منفصل.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-memory-ar-3",
+          "text": "يستهلك عامل Rawd-06-04 ذاكرة 256 MiB ويقاس حجم الملف بشكل منفصل.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-memory-ar-4",
+          "text": "يستهلك عامل Rawd-06-05 ذاكرة 256 MiB ويقاس حجم الملف بشكل منفصل.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-memory-ar-5",
+          "text": "يستهلك عامل Rawd-06-06 ذاكرة 256 MiB ويقاس حجم الملف بشكل منفصل.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-memory-ar-6",
+          "text": "يستهلك عامل Rawd-06-07 ذاكرة 256 MiB ويقاس حجم الملف بشكل منفصل.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-memory-ar-7",
+          "text": "يستهلك عامل Rawd-06-08 ذاكرة 256 MiB ويقاس حجم الملف بشكل منفصل.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-memory-ar-8",
+          "text": "يستهلك عامل Rawd-06-09 ذاكرة 256 MiB ويقاس حجم الملف بشكل منفصل.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-memory-ar-9",
+          "text": "يستهلك عامل Rawd-06-10 ذاكرة 256 MiB ويقاس حجم الملف بشكل منفصل.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-memory-ar-10",
+          "text": "يستهلك عامل Rawd-06-11 ذاكرة 256 MiB ويقاس حجم الملف بشكل منفصل.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-memory-ar-11",
+          "text": "يستهلك عامل Rawd-06-12 ذاكرة 256 MiB ويقاس حجم الملف بشكل منفصل.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "gold-format-en",
+          "text": "The reader in Lumen-07 accepts TIFF input and rejects BMP input.",
+          "fixtureRole": "target",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-format-en-0",
+          "text": "The reader in Nova-07-01 accepts TIFF input and rejects BMP input.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-format-en-1",
+          "text": "The reader in Nova-07-02 accepts TIFF input and rejects BMP input.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-format-en-2",
+          "text": "The reader in Nova-07-03 accepts TIFF input and rejects BMP input.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-format-en-3",
+          "text": "The reader in Nova-07-04 accepts TIFF input and rejects BMP input.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-format-en-4",
+          "text": "The reader in Nova-07-05 accepts TIFF input and rejects BMP input.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-format-en-5",
+          "text": "The reader in Nova-07-06 accepts TIFF input and rejects BMP input.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-format-en-6",
+          "text": "The reader in Nova-07-07 accepts TIFF input and rejects BMP input.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-format-en-7",
+          "text": "The reader in Nova-07-08 accepts TIFF input and rejects BMP input.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-format-en-8",
+          "text": "The reader in Nova-07-09 accepts TIFF input and rejects BMP input.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-format-en-9",
+          "text": "The reader in Nova-07-10 accepts TIFF input and rejects BMP input.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-format-en-10",
+          "text": "The reader in Nova-07-11 accepts TIFF input and rejects BMP input.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-format-en-11",
+          "text": "The reader in Nova-07-12 accepts TIFF input and rejects BMP input.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "gold-format-ar",
+          "text": "قارئ Sahab-07 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "fixtureRole": "target",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-format-ar-0",
+          "text": "قارئ Rawd-07-01 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-format-ar-1",
+          "text": "قارئ Rawd-07-02 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-format-ar-2",
+          "text": "قارئ Rawd-07-03 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-format-ar-3",
+          "text": "قارئ Rawd-07-04 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-format-ar-4",
+          "text": "قارئ Rawd-07-05 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-format-ar-5",
+          "text": "قارئ Rawd-07-06 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-format-ar-6",
+          "text": "قارئ Rawd-07-07 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-format-ar-7",
+          "text": "قارئ Rawd-07-08 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-format-ar-8",
+          "text": "قارئ Rawd-07-09 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-format-ar-9",
+          "text": "قارئ Rawd-07-10 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-format-ar-10",
+          "text": "قارئ Rawd-07-11 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-format-ar-11",
+          "text": "قارئ Rawd-07-12 يقبل مدخل TIFF ويرفض مدخل BMP.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "gold-count-en",
+          "text": "Lumen-08 measures five repetitions after excluding one warmup run.",
+          "fixtureRole": "target",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-count-en-0",
+          "text": "Nova-08-01 measures five repetitions after excluding one warmup run.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-count-en-1",
+          "text": "Nova-08-02 measures five repetitions after excluding one warmup run.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-count-en-2",
+          "text": "Nova-08-03 measures five repetitions after excluding one warmup run.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-count-en-3",
+          "text": "Nova-08-04 measures five repetitions after excluding one warmup run.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-count-en-4",
+          "text": "Nova-08-05 measures five repetitions after excluding one warmup run.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-count-en-5",
+          "text": "Nova-08-06 measures five repetitions after excluding one warmup run.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-count-en-6",
+          "text": "Nova-08-07 measures five repetitions after excluding one warmup run.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-count-en-7",
+          "text": "Nova-08-08 measures five repetitions after excluding one warmup run.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-count-en-8",
+          "text": "Nova-08-09 measures five repetitions after excluding one warmup run.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-count-en-9",
+          "text": "Nova-08-10 measures five repetitions after excluding one warmup run.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-count-en-10",
+          "text": "Nova-08-11 measures five repetitions after excluding one warmup run.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-count-en-11",
+          "text": "Nova-08-12 measures five repetitions after excluding one warmup run.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "gold-count-ar",
+          "text": "يقيس Sahab-08 خمس تكرارات بعد استبعاد تشغيل احماء واحد.",
+          "fixtureRole": "target",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-count-ar-0",
+          "text": "يقيس Rawd-08-01 خمس تكرارات بعد استبعاد تشغيل احماء واحد.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-count-ar-1",
+          "text": "يقيس Rawd-08-02 خمس تكرارات بعد استبعاد تشغيل احماء واحد.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-count-ar-2",
+          "text": "يقيس Rawd-08-03 خمس تكرارات بعد استبعاد تشغيل احماء واحد.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-count-ar-3",
+          "text": "يقيس Rawd-08-04 خمس تكرارات بعد استبعاد تشغيل احماء واحد.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-count-ar-4",
+          "text": "يقيس Rawd-08-05 خمس تكرارات بعد استبعاد تشغيل احماء واحد.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-count-ar-5",
+          "text": "يقيس Rawd-08-06 خمس تكرارات بعد استبعاد تشغيل احماء واحد.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-count-ar-6",
+          "text": "يقيس Rawd-08-07 خمس تكرارات بعد استبعاد تشغيل احماء واحد.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-count-ar-7",
+          "text": "يقيس Rawd-08-08 خمس تكرارات بعد استبعاد تشغيل احماء واحد.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-count-ar-8",
+          "text": "يقيس Rawd-08-09 خمس تكرارات بعد استبعاد تشغيل احماء واحد.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-count-ar-9",
+          "text": "يقيس Rawd-08-10 خمس تكرارات بعد استبعاد تشغيل احماء واحد.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-count-ar-10",
+          "text": "يقيس Rawd-08-11 خمس تكرارات بعد استبعاد تشغيل احماء واحد.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-count-ar-11",
+          "text": "يقيس Rawd-08-12 خمس تكرارات بعد استبعاد تشغيل احماء واحد.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "gold-cpu-en",
+          "text": "The parser in Lumen-09 runs on Intel N100; the renderer uses another CPU.",
+          "fixtureRole": "target",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-cpu-en-0",
+          "text": "The parser in Nova-09-01 runs on Intel N200; the renderer uses another CPU.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-cpu-en-1",
+          "text": "The parser in Nova-09-02 runs on Intel N200; the renderer uses another CPU.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-cpu-en-2",
+          "text": "The parser in Nova-09-03 runs on Intel N200; the renderer uses another CPU.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-cpu-en-3",
+          "text": "The parser in Nova-09-04 runs on Intel N200; the renderer uses another CPU.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-cpu-en-4",
+          "text": "The parser in Nova-09-05 runs on Intel N200; the renderer uses another CPU.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-cpu-en-5",
+          "text": "The parser in Nova-09-06 runs on Intel N200; the renderer uses another CPU.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-cpu-en-6",
+          "text": "The parser in Nova-09-07 runs on Intel N200; the renderer uses another CPU.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-cpu-en-7",
+          "text": "The parser in Nova-09-08 runs on Intel N200; the renderer uses another CPU.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-cpu-en-8",
+          "text": "The parser in Nova-09-09 runs on Intel N200; the renderer uses another CPU.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-cpu-en-9",
+          "text": "The parser in Nova-09-10 runs on Intel N200; the renderer uses another CPU.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-cpu-en-10",
+          "text": "The parser in Nova-09-11 runs on Intel N200; the renderer uses another CPU.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-cpu-en-11",
+          "text": "The parser in Nova-09-12 runs on Intel N200; the renderer uses another CPU.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "gold-cpu-ar",
+          "text": "محلل Sahab-09 يعمل على Intel N100 ويستخدم العارض معالجا اخر.",
+          "fixtureRole": "target",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-cpu-ar-0",
+          "text": "محلل Rawd-09-01 يعمل على Intel N200 ويستخدم العارض معالجا اخر.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-cpu-ar-1",
+          "text": "محلل Rawd-09-02 يعمل على Intel N200 ويستخدم العارض معالجا اخر.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-cpu-ar-2",
+          "text": "محلل Rawd-09-03 يعمل على Intel N200 ويستخدم العارض معالجا اخر.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-cpu-ar-3",
+          "text": "محلل Rawd-09-04 يعمل على Intel N200 ويستخدم العارض معالجا اخر.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-cpu-ar-4",
+          "text": "محلل Rawd-09-05 يعمل على Intel N200 ويستخدم العارض معالجا اخر.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-cpu-ar-5",
+          "text": "محلل Rawd-09-06 يعمل على Intel N200 ويستخدم العارض معالجا اخر.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-cpu-ar-6",
+          "text": "محلل Rawd-09-07 يعمل على Intel N200 ويستخدم العارض معالجا اخر.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-cpu-ar-7",
+          "text": "محلل Rawd-09-08 يعمل على Intel N200 ويستخدم العارض معالجا اخر.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-cpu-ar-8",
+          "text": "محلل Rawd-09-09 يعمل على Intel N200 ويستخدم العارض معالجا اخر.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-cpu-ar-9",
+          "text": "محلل Rawd-09-10 يعمل على Intel N200 ويستخدم العارض معالجا اخر.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-cpu-ar-10",
+          "text": "محلل Rawd-09-11 يعمل على Intel N200 ويستخدم العارض معالجا اخر.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-cpu-ar-11",
+          "text": "محلل Rawd-09-12 يعمل على Intel N200 ويستخدم العارض معالجا اخر.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "gold-billing-en",
+          "text": "Lumen-10 bills scanning at 0.05 USD per document; storage is billed separately.",
+          "fixtureRole": "target",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-billing-en-0",
+          "text": "Nova-10-01 bills scanning at 0.09 USD per document; storage is billed separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-billing-en-1",
+          "text": "Nova-10-02 bills scanning at 0.09 USD per document; storage is billed separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-billing-en-2",
+          "text": "Nova-10-03 bills scanning at 0.09 USD per document; storage is billed separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-billing-en-3",
+          "text": "Nova-10-04 bills scanning at 0.09 USD per document; storage is billed separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-billing-en-4",
+          "text": "Nova-10-05 bills scanning at 0.09 USD per document; storage is billed separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-billing-en-5",
+          "text": "Nova-10-06 bills scanning at 0.09 USD per document; storage is billed separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-billing-en-6",
+          "text": "Nova-10-07 bills scanning at 0.09 USD per document; storage is billed separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-billing-en-7",
+          "text": "Nova-10-08 bills scanning at 0.09 USD per document; storage is billed separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-billing-en-8",
+          "text": "Nova-10-09 bills scanning at 0.09 USD per document; storage is billed separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-billing-en-9",
+          "text": "Nova-10-10 bills scanning at 0.09 USD per document; storage is billed separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-billing-en-10",
+          "text": "Nova-10-11 bills scanning at 0.09 USD per document; storage is billed separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-billing-en-11",
+          "text": "Nova-10-12 bills scanning at 0.09 USD per document; storage is billed separately.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "gold-billing-ar",
+          "text": "يفوتر Sahab-10 المسح بتكلفة 0.05 دولار لكل مستند والتخزين يفوتر منفصلا.",
+          "fixtureRole": "target",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-billing-ar-0",
+          "text": "يفوتر Rawd-10-01 المسح بتكلفة 0.09 دولار لكل مستند والتخزين يفوتر منفصلا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-billing-ar-1",
+          "text": "يفوتر Rawd-10-02 المسح بتكلفة 0.09 دولار لكل مستند والتخزين يفوتر منفصلا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-billing-ar-2",
+          "text": "يفوتر Rawd-10-03 المسح بتكلفة 0.09 دولار لكل مستند والتخزين يفوتر منفصلا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-billing-ar-3",
+          "text": "يفوتر Rawd-10-04 المسح بتكلفة 0.09 دولار لكل مستند والتخزين يفوتر منفصلا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-billing-ar-4",
+          "text": "يفوتر Rawd-10-05 المسح بتكلفة 0.09 دولار لكل مستند والتخزين يفوتر منفصلا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-billing-ar-5",
+          "text": "يفوتر Rawd-10-06 المسح بتكلفة 0.09 دولار لكل مستند والتخزين يفوتر منفصلا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-billing-ar-6",
+          "text": "يفوتر Rawd-10-07 المسح بتكلفة 0.09 دولار لكل مستند والتخزين يفوتر منفصلا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-billing-ar-7",
+          "text": "يفوتر Rawd-10-08 المسح بتكلفة 0.09 دولار لكل مستند والتخزين يفوتر منفصلا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-billing-ar-8",
+          "text": "يفوتر Rawd-10-09 المسح بتكلفة 0.09 دولار لكل مستند والتخزين يفوتر منفصلا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-billing-ar-9",
+          "text": "يفوتر Rawd-10-10 المسح بتكلفة 0.09 دولار لكل مستند والتخزين يفوتر منفصلا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-billing-ar-10",
+          "text": "يفوتر Rawd-10-11 المسح بتكلفة 0.09 دولار لكل مستند والتخزين يفوتر منفصلا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-billing-ar-11",
+          "text": "يفوتر Rawd-10-12 المسح بتكلفة 0.09 دولار لكل مستند والتخزين يفوتر منفصلا.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "gold-selection-en",
+          "text": "Lumen-11 uses an external result only after the owner selects it.",
+          "fixtureRole": "target",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-selection-en-0",
+          "text": "Nova-11-01 uses an external result only after the owner selects it.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-selection-en-1",
+          "text": "Nova-11-02 uses an external result only after the owner selects it.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-selection-en-2",
+          "text": "Nova-11-03 uses an external result only after the owner selects it.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-selection-en-3",
+          "text": "Nova-11-04 uses an external result only after the owner selects it.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-selection-en-4",
+          "text": "Nova-11-05 uses an external result only after the owner selects it.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-selection-en-5",
+          "text": "Nova-11-06 uses an external result only after the owner selects it.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-selection-en-6",
+          "text": "Nova-11-07 uses an external result only after the owner selects it.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-selection-en-7",
+          "text": "Nova-11-08 uses an external result only after the owner selects it.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-selection-en-8",
+          "text": "Nova-11-09 uses an external result only after the owner selects it.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-selection-en-9",
+          "text": "Nova-11-10 uses an external result only after the owner selects it.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-selection-en-10",
+          "text": "Nova-11-11 uses an external result only after the owner selects it.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-selection-en-11",
+          "text": "Nova-11-12 uses an external result only after the owner selects it.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "gold-selection-ar",
+          "text": "يستخدم Sahab-11 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "fixtureRole": "target",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-selection-ar-0",
+          "text": "يستخدم Rawd-11-01 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-selection-ar-1",
+          "text": "يستخدم Rawd-11-02 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-selection-ar-2",
+          "text": "يستخدم Rawd-11-03 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-selection-ar-3",
+          "text": "يستخدم Rawd-11-04 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-selection-ar-4",
+          "text": "يستخدم Rawd-11-05 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-selection-ar-5",
+          "text": "يستخدم Rawd-11-06 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-selection-ar-6",
+          "text": "يستخدم Rawd-11-07 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-selection-ar-7",
+          "text": "يستخدم Rawd-11-08 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-selection-ar-8",
+          "text": "يستخدم Rawd-11-09 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-selection-ar-9",
+          "text": "يستخدم Rawd-11-10 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-selection-ar-10",
+          "text": "يستخدم Rawd-11-11 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-selection-ar-11",
+          "text": "يستخدم Rawd-11-12 النتيجة الخارجية فقط بعد ان يختارها المالك.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "gold-negation-en",
+          "text": "Reranking is disabled by default in Lumen-12; it is enabled only for explicit trials.",
+          "fixtureRole": "target",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-negation-en-0",
+          "text": "Reranking is disabled by default in Nova-12-01; it is enabled only for explicit trials.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-negation-en-1",
+          "text": "Reranking is disabled by default in Nova-12-02; it is enabled only for explicit trials.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-negation-en-2",
+          "text": "Reranking is disabled by default in Nova-12-03; it is enabled only for explicit trials.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-negation-en-3",
+          "text": "Reranking is disabled by default in Nova-12-04; it is enabled only for explicit trials.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-negation-en-4",
+          "text": "Reranking is disabled by default in Nova-12-05; it is enabled only for explicit trials.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-negation-en-5",
+          "text": "Reranking is disabled by default in Nova-12-06; it is enabled only for explicit trials.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-negation-en-6",
+          "text": "Reranking is disabled by default in Nova-12-07; it is enabled only for explicit trials.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-negation-en-7",
+          "text": "Reranking is disabled by default in Nova-12-08; it is enabled only for explicit trials.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-negation-en-8",
+          "text": "Reranking is disabled by default in Nova-12-09; it is enabled only for explicit trials.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-negation-en-9",
+          "text": "Reranking is disabled by default in Nova-12-10; it is enabled only for explicit trials.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-negation-en-10",
+          "text": "Reranking is disabled by default in Nova-12-11; it is enabled only for explicit trials.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "distractor-negation-en-11",
+          "text": "Reranking is disabled by default in Nova-12-12; it is enabled only for explicit trials.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "en"
+        },
+        {
+          "chunkId": "gold-negation-ar",
+          "text": "اعادة الترتيب معطلة افتراضيا في Sahab-12 ولا تفعل الا للتجارب الصريحة.",
+          "fixtureRole": "target",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-negation-ar-0",
+          "text": "اعادة الترتيب معطلة افتراضيا في Rawd-12-01 ولا تفعل الا للتجارب الصريحة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-negation-ar-1",
+          "text": "اعادة الترتيب معطلة افتراضيا في Rawd-12-02 ولا تفعل الا للتجارب الصريحة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-negation-ar-2",
+          "text": "اعادة الترتيب معطلة افتراضيا في Rawd-12-03 ولا تفعل الا للتجارب الصريحة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-negation-ar-3",
+          "text": "اعادة الترتيب معطلة افتراضيا في Rawd-12-04 ولا تفعل الا للتجارب الصريحة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-negation-ar-4",
+          "text": "اعادة الترتيب معطلة افتراضيا في Rawd-12-05 ولا تفعل الا للتجارب الصريحة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-negation-ar-5",
+          "text": "اعادة الترتيب معطلة افتراضيا في Rawd-12-06 ولا تفعل الا للتجارب الصريحة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-negation-ar-6",
+          "text": "اعادة الترتيب معطلة افتراضيا في Rawd-12-07 ولا تفعل الا للتجارب الصريحة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-negation-ar-7",
+          "text": "اعادة الترتيب معطلة افتراضيا في Rawd-12-08 ولا تفعل الا للتجارب الصريحة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-negation-ar-8",
+          "text": "اعادة الترتيب معطلة افتراضيا في Rawd-12-09 ولا تفعل الا للتجارب الصريحة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-negation-ar-9",
+          "text": "اعادة الترتيب معطلة افتراضيا في Rawd-12-10 ولا تفعل الا للتجارب الصريحة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-negation-ar-10",
+          "text": "اعادة الترتيب معطلة افتراضيا في Rawd-12-11 ولا تفعل الا للتجارب الصريحة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "distractor-negation-ar-11",
+          "text": "اعادة الترتيب معطلة افتراضيا في Rawd-12-12 ولا تفعل الا للتجارب الصريحة.",
+          "fixtureRole": "same-topic-other-entity",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-0",
+          "text": "Atlas-000 greenhouse note: plant seedlings are inspected on shelf 1; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-1",
+          "text": "ملاحظة بيت نباتي رقم 1: تفحص الشتلات على الرف 2 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-2",
+          "text": "Atlas-002 greenhouse note: plant seedlings are inspected on shelf 3; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-3",
+          "text": "ملاحظة بيت نباتي رقم 3: تفحص الشتلات على الرف 4 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-4",
+          "text": "Atlas-004 greenhouse note: plant seedlings are inspected on shelf 5; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-5",
+          "text": "ملاحظة بيت نباتي رقم 5: تفحص الشتلات على الرف 6 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-6",
+          "text": "Atlas-006 greenhouse note: plant seedlings are inspected on shelf 7; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-7",
+          "text": "ملاحظة بيت نباتي رقم 7: تفحص الشتلات على الرف 8 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-8",
+          "text": "Atlas-008 greenhouse note: plant seedlings are inspected on shelf 9; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-9",
+          "text": "ملاحظة بيت نباتي رقم 9: تفحص الشتلات على الرف 10 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-10",
+          "text": "Atlas-010 greenhouse note: plant seedlings are inspected on shelf 11; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-11",
+          "text": "ملاحظة بيت نباتي رقم 11: تفحص الشتلات على الرف 12 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-12",
+          "text": "Atlas-012 greenhouse note: plant seedlings are inspected on shelf 13; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-13",
+          "text": "ملاحظة بيت نباتي رقم 13: تفحص الشتلات على الرف 14 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-14",
+          "text": "Atlas-014 greenhouse note: plant seedlings are inspected on shelf 15; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-15",
+          "text": "ملاحظة بيت نباتي رقم 15: تفحص الشتلات على الرف 16 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-16",
+          "text": "Atlas-016 greenhouse note: plant seedlings are inspected on shelf 17; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-17",
+          "text": "ملاحظة بيت نباتي رقم 17: تفحص الشتلات على الرف 18 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-18",
+          "text": "Atlas-018 greenhouse note: plant seedlings are inspected on shelf 19; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-19",
+          "text": "ملاحظة بيت نباتي رقم 19: تفحص الشتلات على الرف 20 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-20",
+          "text": "Atlas-020 greenhouse note: plant seedlings are inspected on shelf 21; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-21",
+          "text": "ملاحظة بيت نباتي رقم 21: تفحص الشتلات على الرف 22 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-22",
+          "text": "Atlas-022 greenhouse note: plant seedlings are inspected on shelf 23; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-23",
+          "text": "ملاحظة بيت نباتي رقم 23: تفحص الشتلات على الرف 24 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-24",
+          "text": "Atlas-024 greenhouse note: plant seedlings are inspected on shelf 25; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-25",
+          "text": "ملاحظة بيت نباتي رقم 25: تفحص الشتلات على الرف 26 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-26",
+          "text": "Atlas-026 greenhouse note: plant seedlings are inspected on shelf 27; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-27",
+          "text": "ملاحظة بيت نباتي رقم 27: تفحص الشتلات على الرف 28 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-28",
+          "text": "Atlas-028 greenhouse note: plant seedlings are inspected on shelf 29; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-29",
+          "text": "ملاحظة بيت نباتي رقم 29: تفحص الشتلات على الرف 30 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-30",
+          "text": "Atlas-030 greenhouse note: plant seedlings are inspected on shelf 31; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-31",
+          "text": "ملاحظة بيت نباتي رقم 31: تفحص الشتلات على الرف 32 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-32",
+          "text": "Atlas-032 greenhouse note: plant seedlings are inspected on shelf 33; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-33",
+          "text": "ملاحظة بيت نباتي رقم 33: تفحص الشتلات على الرف 34 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-34",
+          "text": "Atlas-034 greenhouse note: plant seedlings are inspected on shelf 35; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-35",
+          "text": "ملاحظة بيت نباتي رقم 35: تفحص الشتلات على الرف 36 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-36",
+          "text": "Atlas-036 greenhouse note: plant seedlings are inspected on shelf 37; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-37",
+          "text": "ملاحظة بيت نباتي رقم 37: تفحص الشتلات على الرف 38 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-38",
+          "text": "Atlas-038 greenhouse note: plant seedlings are inspected on shelf 39; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-39",
+          "text": "ملاحظة بيت نباتي رقم 39: تفحص الشتلات على الرف 40 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-40",
+          "text": "Atlas-040 greenhouse note: plant seedlings are inspected on shelf 41; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-41",
+          "text": "ملاحظة بيت نباتي رقم 41: تفحص الشتلات على الرف 42 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-42",
+          "text": "Atlas-042 greenhouse note: plant seedlings are inspected on shelf 43; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-43",
+          "text": "ملاحظة بيت نباتي رقم 43: تفحص الشتلات على الرف 44 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-44",
+          "text": "Atlas-044 greenhouse note: plant seedlings are inspected on shelf 45; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-45",
+          "text": "ملاحظة بيت نباتي رقم 45: تفحص الشتلات على الرف 46 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-46",
+          "text": "Atlas-046 greenhouse note: plant seedlings are inspected on shelf 47; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-47",
+          "text": "ملاحظة بيت نباتي رقم 47: تفحص الشتلات على الرف 48 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-48",
+          "text": "Atlas-048 greenhouse note: plant seedlings are inspected on shelf 49; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-49",
+          "text": "ملاحظة بيت نباتي رقم 49: تفحص الشتلات على الرف 50 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-50",
+          "text": "Atlas-050 greenhouse note: plant seedlings are inspected on shelf 51; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-51",
+          "text": "ملاحظة بيت نباتي رقم 51: تفحص الشتلات على الرف 52 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-52",
+          "text": "Atlas-052 greenhouse note: plant seedlings are inspected on shelf 53; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-53",
+          "text": "ملاحظة بيت نباتي رقم 53: تفحص الشتلات على الرف 54 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-54",
+          "text": "Atlas-054 greenhouse note: plant seedlings are inspected on shelf 55; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-55",
+          "text": "ملاحظة بيت نباتي رقم 55: تفحص الشتلات على الرف 56 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-56",
+          "text": "Atlas-056 greenhouse note: plant seedlings are inspected on shelf 57; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-57",
+          "text": "ملاحظة بيت نباتي رقم 57: تفحص الشتلات على الرف 58 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-58",
+          "text": "Atlas-058 greenhouse note: plant seedlings are inspected on shelf 59; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-59",
+          "text": "ملاحظة بيت نباتي رقم 59: تفحص الشتلات على الرف 60 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-60",
+          "text": "Atlas-060 greenhouse note: plant seedlings are inspected on shelf 61; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-61",
+          "text": "ملاحظة بيت نباتي رقم 61: تفحص الشتلات على الرف 62 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-62",
+          "text": "Atlas-062 greenhouse note: plant seedlings are inspected on shelf 63; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-63",
+          "text": "ملاحظة بيت نباتي رقم 63: تفحص الشتلات على الرف 64 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-64",
+          "text": "Atlas-064 greenhouse note: plant seedlings are inspected on shelf 65; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-65",
+          "text": "ملاحظة بيت نباتي رقم 65: تفحص الشتلات على الرف 66 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-66",
+          "text": "Atlas-066 greenhouse note: plant seedlings are inspected on shelf 67; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-67",
+          "text": "ملاحظة بيت نباتي رقم 67: تفحص الشتلات على الرف 68 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-68",
+          "text": "Atlas-068 greenhouse note: plant seedlings are inspected on shelf 69; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-69",
+          "text": "ملاحظة بيت نباتي رقم 69: تفحص الشتلات على الرف 70 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-70",
+          "text": "Atlas-070 greenhouse note: plant seedlings are inspected on shelf 71; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-71",
+          "text": "ملاحظة بيت نباتي رقم 71: تفحص الشتلات على الرف 72 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-72",
+          "text": "Atlas-072 greenhouse note: plant seedlings are inspected on shelf 73; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-73",
+          "text": "ملاحظة بيت نباتي رقم 73: تفحص الشتلات على الرف 74 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-74",
+          "text": "Atlas-074 greenhouse note: plant seedlings are inspected on shelf 75; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-75",
+          "text": "ملاحظة بيت نباتي رقم 75: تفحص الشتلات على الرف 76 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-76",
+          "text": "Atlas-076 greenhouse note: plant seedlings are inspected on shelf 77; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-77",
+          "text": "ملاحظة بيت نباتي رقم 77: تفحص الشتلات على الرف 78 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-78",
+          "text": "Atlas-078 greenhouse note: plant seedlings are inspected on shelf 79; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-79",
+          "text": "ملاحظة بيت نباتي رقم 79: تفحص الشتلات على الرف 80 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-80",
+          "text": "Atlas-080 greenhouse note: plant seedlings are inspected on shelf 81; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-81",
+          "text": "ملاحظة بيت نباتي رقم 81: تفحص الشتلات على الرف 82 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-82",
+          "text": "Atlas-082 greenhouse note: plant seedlings are inspected on shelf 83; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-83",
+          "text": "ملاحظة بيت نباتي رقم 83: تفحص الشتلات على الرف 84 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-84",
+          "text": "Atlas-084 greenhouse note: plant seedlings are inspected on shelf 85; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-85",
+          "text": "ملاحظة بيت نباتي رقم 85: تفحص الشتلات على الرف 86 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-86",
+          "text": "Atlas-086 greenhouse note: plant seedlings are inspected on shelf 87; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-87",
+          "text": "ملاحظة بيت نباتي رقم 87: تفحص الشتلات على الرف 88 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-88",
+          "text": "Atlas-088 greenhouse note: plant seedlings are inspected on shelf 89; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-89",
+          "text": "ملاحظة بيت نباتي رقم 89: تفحص الشتلات على الرف 90 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-90",
+          "text": "Atlas-090 greenhouse note: plant seedlings are inspected on shelf 91; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-91",
+          "text": "ملاحظة بيت نباتي رقم 91: تفحص الشتلات على الرف 92 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-92",
+          "text": "Atlas-092 greenhouse note: plant seedlings are inspected on shelf 93; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-93",
+          "text": "ملاحظة بيت نباتي رقم 93: تفحص الشتلات على الرف 94 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-94",
+          "text": "Atlas-094 greenhouse note: plant seedlings are inspected on shelf 95; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-95",
+          "text": "ملاحظة بيت نباتي رقم 95: تفحص الشتلات على الرف 96 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-96",
+          "text": "Atlas-096 greenhouse note: plant seedlings are inspected on shelf 97; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-97",
+          "text": "ملاحظة بيت نباتي رقم 97: تفحص الشتلات على الرف 98 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-98",
+          "text": "Atlas-098 greenhouse note: plant seedlings are inspected on shelf 99; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-99",
+          "text": "ملاحظة بيت نباتي رقم 99: تفحص الشتلات على الرف 100 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-100",
+          "text": "Atlas-100 greenhouse note: plant seedlings are inspected on shelf 101; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-101",
+          "text": "ملاحظة بيت نباتي رقم 101: تفحص الشتلات على الرف 102 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-102",
+          "text": "Atlas-102 greenhouse note: plant seedlings are inspected on shelf 103; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-103",
+          "text": "ملاحظة بيت نباتي رقم 103: تفحص الشتلات على الرف 104 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-104",
+          "text": "Atlas-104 greenhouse note: plant seedlings are inspected on shelf 105; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-105",
+          "text": "ملاحظة بيت نباتي رقم 105: تفحص الشتلات على الرف 106 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-106",
+          "text": "Atlas-106 greenhouse note: plant seedlings are inspected on shelf 107; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-107",
+          "text": "ملاحظة بيت نباتي رقم 107: تفحص الشتلات على الرف 108 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-108",
+          "text": "Atlas-108 greenhouse note: plant seedlings are inspected on shelf 109; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-109",
+          "text": "ملاحظة بيت نباتي رقم 109: تفحص الشتلات على الرف 110 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-110",
+          "text": "Atlas-110 greenhouse note: plant seedlings are inspected on shelf 111; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-111",
+          "text": "ملاحظة بيت نباتي رقم 111: تفحص الشتلات على الرف 112 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-112",
+          "text": "Atlas-112 greenhouse note: plant seedlings are inspected on shelf 113; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-113",
+          "text": "ملاحظة بيت نباتي رقم 113: تفحص الشتلات على الرف 114 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-114",
+          "text": "Atlas-114 greenhouse note: plant seedlings are inspected on shelf 115; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-115",
+          "text": "ملاحظة بيت نباتي رقم 115: تفحص الشتلات على الرف 116 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-116",
+          "text": "Atlas-116 greenhouse note: plant seedlings are inspected on shelf 117; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-117",
+          "text": "ملاحظة بيت نباتي رقم 117: تفحص الشتلات على الرف 118 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-118",
+          "text": "Atlas-118 greenhouse note: plant seedlings are inspected on shelf 119; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-119",
+          "text": "ملاحظة بيت نباتي رقم 119: تفحص الشتلات على الرف 120 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-120",
+          "text": "Atlas-120 greenhouse note: plant seedlings are inspected on shelf 121; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-121",
+          "text": "ملاحظة بيت نباتي رقم 121: تفحص الشتلات على الرف 122 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-122",
+          "text": "Atlas-122 greenhouse note: plant seedlings are inspected on shelf 123; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-123",
+          "text": "ملاحظة بيت نباتي رقم 123: تفحص الشتلات على الرف 124 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-124",
+          "text": "Atlas-124 greenhouse note: plant seedlings are inspected on shelf 125; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-125",
+          "text": "ملاحظة بيت نباتي رقم 125: تفحص الشتلات على الرف 126 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "noise-126",
+          "text": "Atlas-126 greenhouse note: plant seedlings are inspected on shelf 127; soil moisture and leaf color are recorded before watering.",
+          "fixtureRole": "unrelated",
+          "language": "en"
+        },
+        {
+          "chunkId": "noise-127",
+          "text": "ملاحظة بيت نباتي رقم 127: تفحص الشتلات على الرف 128 وتسجل رطوبة التربة ولون الاوراق قبل الري.",
+          "fixtureRole": "unrelated",
+          "language": "ar"
+        },
+        {
+          "chunkId": "long-en-0",
+          "text": "The export wait for Vela-en-0 is 90 seconds. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. ",
+          "fixtureRole": "long-answer-at-start",
+          "language": "en"
+        },
+        {
+          "chunkId": "long-en-1",
+          "text": "General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing.  The export wait for Vela-en-1 is 90 seconds.",
+          "fixtureRole": "long-answer-at-end",
+          "language": "en"
+        },
+        {
+          "chunkId": "long-en-2",
+          "text": "The export wait for Vela-en-2 is 90 seconds. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. ",
+          "fixtureRole": "long-answer-at-start",
+          "language": "en"
+        },
+        {
+          "chunkId": "long-en-3",
+          "text": "General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing. General archival note: records are sorted by subject before cataloguing.  The export wait for Vela-en-3 is 90 seconds.",
+          "fixtureRole": "long-answer-at-end",
+          "language": "en"
+        },
+        {
+          "chunkId": "long-ar-0",
+          "text": "مدة انتظار التصدير في Vela-ar-0 هي 90 ثانية. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ",
+          "fixtureRole": "long-answer-at-start",
+          "language": "ar"
+        },
+        {
+          "chunkId": "long-ar-1",
+          "text": "ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة.  مدة انتظار التصدير في Vela-ar-1 هي 90 ثانية.",
+          "fixtureRole": "long-answer-at-end",
+          "language": "ar"
+        },
+        {
+          "chunkId": "long-ar-2",
+          "text": "مدة انتظار التصدير في Vela-ar-2 هي 90 ثانية. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ",
+          "fixtureRole": "long-answer-at-start",
+          "language": "ar"
+        },
+        {
+          "chunkId": "long-ar-3",
+          "text": "ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة. ملاحظة ارشيفية عامة: ترتب السجلات حسب الموضوع قبل الفهرسة.  مدة انتظار التصدير في Vela-ar-3 هي 90 ثانية.",
+          "fixtureRole": "long-answer-at-end",
+          "language": "ar"
+        }
+      ],
+      "questions": [
+        {
+          "questionId": "gold-retention-en-query-en-0",
+          "text": "How many days does Lumen-01 retain audit records?",
+          "language": "en",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-retention-en"
+          ]
+        },
+        {
+          "questionId": "gold-retention-en-query-en-1",
+          "text": "What is the audit history retention duration for Lumen-01?",
+          "language": "en",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-retention-en"
+          ]
+        },
+        {
+          "questionId": "gold-retention-en-query-ar-0",
+          "text": "كم يوم تبقى سجلات تدقيق Lumen-01؟",
+          "language": "ar",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-retention-en"
+          ]
+        },
+        {
+          "questionId": "gold-retention-en-query-ar-1",
+          "text": "ما مدة حفظ تاريخ التدقيق في Lumen-01؟",
+          "language": "ar",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-retention-en"
+          ]
+        },
+        {
+          "questionId": "gold-retention-ar-query-en-0",
+          "text": "How many days does Sahab-01 retain audit records?",
+          "language": "en",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-retention-ar"
+          ]
+        },
+        {
+          "questionId": "gold-retention-ar-query-en-1",
+          "text": "What is the audit history retention duration for Sahab-01?",
+          "language": "en",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-retention-ar"
+          ]
+        },
+        {
+          "questionId": "gold-retention-ar-query-ar-0",
+          "text": "كم يوم تبقى سجلات تدقيق Sahab-01؟",
+          "language": "ar",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-retention-ar"
+          ]
+        },
+        {
+          "questionId": "gold-retention-ar-query-ar-1",
+          "text": "ما مدة حفظ تاريخ التدقيق في Sahab-01؟",
+          "language": "ar",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-retention-ar"
+          ]
+        },
+        {
+          "questionId": "gold-remove-en-query-en-0",
+          "text": "When does Lumen-02 hide a deleted document?",
+          "language": "en",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-remove-en"
+          ]
+        },
+        {
+          "questionId": "gold-remove-en-query-en-1",
+          "text": "At what point do deleted documents stop appearing in Lumen-02 search?",
+          "language": "en",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-remove-en"
+          ]
+        },
+        {
+          "questionId": "gold-remove-en-query-ar-0",
+          "text": "متى يحجب Lumen-02 المستند المحذوف؟",
+          "language": "ar",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-remove-en"
+          ]
+        },
+        {
+          "questionId": "gold-remove-en-query-ar-1",
+          "text": "متى يختفي المستند المحذوف من نتائج بحث Lumen-02؟",
+          "language": "ar",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-remove-en"
+          ]
+        },
+        {
+          "questionId": "gold-remove-ar-query-en-0",
+          "text": "When does Sahab-02 hide a deleted document?",
+          "language": "en",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-remove-ar"
+          ]
+        },
+        {
+          "questionId": "gold-remove-ar-query-en-1",
+          "text": "At what point do deleted documents stop appearing in Sahab-02 search?",
+          "language": "en",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-remove-ar"
+          ]
+        },
+        {
+          "questionId": "gold-remove-ar-query-ar-0",
+          "text": "متى يحجب Sahab-02 المستند المحذوف؟",
+          "language": "ar",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-remove-ar"
+          ]
+        },
+        {
+          "questionId": "gold-remove-ar-query-ar-1",
+          "text": "متى يختفي المستند المحذوف من نتائج بحث Sahab-02؟",
+          "language": "ar",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-remove-ar"
+          ]
+        },
+        {
+          "questionId": "gold-reindex-en-query-en-0",
+          "text": "What verification precedes index promotion in Lumen-03?",
+          "language": "en",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-reindex-en"
+          ]
+        },
+        {
+          "questionId": "gold-reindex-en-query-en-1",
+          "text": "What must Lumen-03 check before activating a rebuilt index?",
+          "language": "en",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-reindex-en"
+          ]
+        },
+        {
+          "questionId": "gold-reindex-en-query-ar-0",
+          "text": "ما التحقق الذي يسبق ترقية الفهرس في Lumen-03؟",
+          "language": "ar",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-reindex-en"
+          ]
+        },
+        {
+          "questionId": "gold-reindex-en-query-ar-1",
+          "text": "ماذا يفحص Lumen-03 قبل تفعيل الفهرس المعاد بناؤه؟",
+          "language": "ar",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-reindex-en"
+          ]
+        },
+        {
+          "questionId": "gold-reindex-ar-query-en-0",
+          "text": "What verification precedes index promotion in Sahab-03?",
+          "language": "en",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-reindex-ar"
+          ]
+        },
+        {
+          "questionId": "gold-reindex-ar-query-en-1",
+          "text": "What must Sahab-03 check before activating a rebuilt index?",
+          "language": "en",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-reindex-ar"
+          ]
+        },
+        {
+          "questionId": "gold-reindex-ar-query-ar-0",
+          "text": "ما التحقق الذي يسبق ترقية الفهرس في Sahab-03؟",
+          "language": "ar",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-reindex-ar"
+          ]
+        },
+        {
+          "questionId": "gold-reindex-ar-query-ar-1",
+          "text": "ماذا يفحص Sahab-03 قبل تفعيل الفهرس المعاد بناؤه؟",
+          "language": "ar",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-reindex-ar"
+          ]
+        },
+        {
+          "questionId": "gold-permission-en-query-en-0",
+          "text": "Whose permission does Lumen-04 require to send a document externally?",
+          "language": "en",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-permission-en"
+          ]
+        },
+        {
+          "questionId": "gold-permission-en-query-en-1",
+          "text": "Who must authorize Lumen-04 before information leaves the platform?",
+          "language": "en",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-permission-en"
+          ]
+        },
+        {
+          "questionId": "gold-permission-en-query-ar-0",
+          "text": "موافقة من يحتاج Lumen-04 لارسال مستند للخارج؟",
+          "language": "ar",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-permission-en"
+          ]
+        },
+        {
+          "questionId": "gold-permission-en-query-ar-1",
+          "text": "من يجب ان ياذن لـLumen-04 قبل خروج المعلومات من المنصة؟",
+          "language": "ar",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-permission-en"
+          ]
+        },
+        {
+          "questionId": "gold-permission-ar-query-en-0",
+          "text": "Whose permission does Sahab-04 require to send a document externally?",
+          "language": "en",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-permission-ar"
+          ]
+        },
+        {
+          "questionId": "gold-permission-ar-query-en-1",
+          "text": "Who must authorize Sahab-04 before information leaves the platform?",
+          "language": "en",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-permission-ar"
+          ]
+        },
+        {
+          "questionId": "gold-permission-ar-query-ar-0",
+          "text": "موافقة من يحتاج Sahab-04 لارسال مستند للخارج؟",
+          "language": "ar",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-permission-ar"
+          ]
+        },
+        {
+          "questionId": "gold-permission-ar-query-ar-1",
+          "text": "من يجب ان ياذن لـSahab-04 قبل خروج المعلومات من المنصة؟",
+          "language": "ar",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-permission-ar"
+          ]
+        },
+        {
+          "questionId": "gold-sampling-en-query-en-0",
+          "text": "What sampling rate does Lumen-05 use for audio?",
+          "language": "en",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-sampling-en"
+          ]
+        },
+        {
+          "questionId": "gold-sampling-en-query-en-1",
+          "text": "At which frequency is audio sampled in Lumen-05?",
+          "language": "en",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-sampling-en"
+          ]
+        },
+        {
+          "questionId": "gold-sampling-en-query-ar-0",
+          "text": "ما تردد اخذ عينات الصوت في Lumen-05؟",
+          "language": "ar",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-sampling-en"
+          ]
+        },
+        {
+          "questionId": "gold-sampling-en-query-ar-1",
+          "text": "باي تردد يعالج Lumen-05 الصوت؟",
+          "language": "ar",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-sampling-en"
+          ]
+        },
+        {
+          "questionId": "gold-sampling-ar-query-en-0",
+          "text": "What sampling rate does Sahab-05 use for audio?",
+          "language": "en",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-sampling-ar"
+          ]
+        },
+        {
+          "questionId": "gold-sampling-ar-query-en-1",
+          "text": "At which frequency is audio sampled in Sahab-05?",
+          "language": "en",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-sampling-ar"
+          ]
+        },
+        {
+          "questionId": "gold-sampling-ar-query-ar-0",
+          "text": "ما تردد اخذ عينات الصوت في Sahab-05؟",
+          "language": "ar",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-sampling-ar"
+          ]
+        },
+        {
+          "questionId": "gold-sampling-ar-query-ar-1",
+          "text": "باي تردد يعالج Sahab-05 الصوت؟",
+          "language": "ar",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-sampling-ar"
+          ]
+        },
+        {
+          "questionId": "gold-memory-en-query-en-0",
+          "text": "How much RAM does the Lumen-06 worker consume?",
+          "language": "en",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-memory-en"
+          ]
+        },
+        {
+          "questionId": "gold-memory-en-query-en-1",
+          "text": "What is the worker memory footprint in Lumen-06?",
+          "language": "en",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-memory-en"
+          ]
+        },
+        {
+          "questionId": "gold-memory-en-query-ar-0",
+          "text": "كم ذاكرة يستهلك عامل Lumen-06؟",
+          "language": "ar",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-memory-en"
+          ]
+        },
+        {
+          "questionId": "gold-memory-en-query-ar-1",
+          "text": "ما حجم ذاكرة العامل في Lumen-06؟",
+          "language": "ar",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-memory-en"
+          ]
+        },
+        {
+          "questionId": "gold-memory-ar-query-en-0",
+          "text": "How much RAM does the Sahab-06 worker consume?",
+          "language": "en",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-memory-ar"
+          ]
+        },
+        {
+          "questionId": "gold-memory-ar-query-en-1",
+          "text": "What is the worker memory footprint in Sahab-06?",
+          "language": "en",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-memory-ar"
+          ]
+        },
+        {
+          "questionId": "gold-memory-ar-query-ar-0",
+          "text": "كم ذاكرة يستهلك عامل Sahab-06؟",
+          "language": "ar",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-memory-ar"
+          ]
+        },
+        {
+          "questionId": "gold-memory-ar-query-ar-1",
+          "text": "ما حجم ذاكرة العامل في Sahab-06؟",
+          "language": "ar",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-memory-ar"
+          ]
+        },
+        {
+          "questionId": "gold-format-en-query-en-0",
+          "text": "Which image format does the Lumen-07 reader accept?",
+          "language": "en",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-format-en"
+          ]
+        },
+        {
+          "questionId": "gold-format-en-query-en-1",
+          "text": "What supported image input can be used with Lumen-07?",
+          "language": "en",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-format-en"
+          ]
+        },
+        {
+          "questionId": "gold-format-en-query-ar-0",
+          "text": "ما صيغة الصور التي يقبلها قارئ Lumen-07؟",
+          "language": "ar",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-format-en"
+          ]
+        },
+        {
+          "questionId": "gold-format-en-query-ar-1",
+          "text": "اي صيغة صور مدعومة يمكن استخدامها في Lumen-07؟",
+          "language": "ar",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-format-en"
+          ]
+        },
+        {
+          "questionId": "gold-format-ar-query-en-0",
+          "text": "Which image format does the Sahab-07 reader accept?",
+          "language": "en",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-format-ar"
+          ]
+        },
+        {
+          "questionId": "gold-format-ar-query-en-1",
+          "text": "What supported image input can be used with Sahab-07?",
+          "language": "en",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-format-ar"
+          ]
+        },
+        {
+          "questionId": "gold-format-ar-query-ar-0",
+          "text": "ما صيغة الصور التي يقبلها قارئ Sahab-07؟",
+          "language": "ar",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-format-ar"
+          ]
+        },
+        {
+          "questionId": "gold-format-ar-query-ar-1",
+          "text": "اي صيغة صور مدعومة يمكن استخدامها في Sahab-07؟",
+          "language": "ar",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-format-ar"
+          ]
+        },
+        {
+          "questionId": "gold-count-en-query-en-0",
+          "text": "How many repetitions does Lumen-08 measure after warmup?",
+          "language": "en",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-count-en"
+          ]
+        },
+        {
+          "questionId": "gold-count-en-query-en-1",
+          "text": "How many measured runs remain in the Lumen-08 benchmark?",
+          "language": "en",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-count-en"
+          ]
+        },
+        {
+          "questionId": "gold-count-en-query-ar-0",
+          "text": "كم تكرارا يقيس Lumen-08 بعد الاحماء؟",
+          "language": "ar",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-count-en"
+          ]
+        },
+        {
+          "questionId": "gold-count-en-query-ar-1",
+          "text": "كم تشغيل قياس يبقى في اختبار Lumen-08؟",
+          "language": "ar",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-count-en"
+          ]
+        },
+        {
+          "questionId": "gold-count-ar-query-en-0",
+          "text": "How many repetitions does Sahab-08 measure after warmup?",
+          "language": "en",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-count-ar"
+          ]
+        },
+        {
+          "questionId": "gold-count-ar-query-en-1",
+          "text": "How many measured runs remain in the Sahab-08 benchmark?",
+          "language": "en",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-count-ar"
+          ]
+        },
+        {
+          "questionId": "gold-count-ar-query-ar-0",
+          "text": "كم تكرارا يقيس Sahab-08 بعد الاحماء؟",
+          "language": "ar",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-count-ar"
+          ]
+        },
+        {
+          "questionId": "gold-count-ar-query-ar-1",
+          "text": "كم تشغيل قياس يبقى في اختبار Sahab-08؟",
+          "language": "ar",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-count-ar"
+          ]
+        },
+        {
+          "questionId": "gold-cpu-en-query-en-0",
+          "text": "What CPU model runs the parser in Lumen-09?",
+          "language": "en",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-cpu-en"
+          ]
+        },
+        {
+          "questionId": "gold-cpu-en-query-en-1",
+          "text": "Which processor does Lumen-09 use for parsing?",
+          "language": "en",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-cpu-en"
+          ]
+        },
+        {
+          "questionId": "gold-cpu-en-query-ar-0",
+          "text": "ما طراز المعالج الذي يشغل محلل Lumen-09؟",
+          "language": "ar",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-cpu-en"
+          ]
+        },
+        {
+          "questionId": "gold-cpu-en-query-ar-1",
+          "text": "اي معالج يستخدمه Lumen-09 للتحليل؟",
+          "language": "ar",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-cpu-en"
+          ]
+        },
+        {
+          "questionId": "gold-cpu-ar-query-en-0",
+          "text": "What CPU model runs the parser in Sahab-09?",
+          "language": "en",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-cpu-ar"
+          ]
+        },
+        {
+          "questionId": "gold-cpu-ar-query-en-1",
+          "text": "Which processor does Sahab-09 use for parsing?",
+          "language": "en",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-cpu-ar"
+          ]
+        },
+        {
+          "questionId": "gold-cpu-ar-query-ar-0",
+          "text": "ما طراز المعالج الذي يشغل محلل Sahab-09؟",
+          "language": "ar",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-cpu-ar"
+          ]
+        },
+        {
+          "questionId": "gold-cpu-ar-query-ar-1",
+          "text": "اي معالج يستخدمه Sahab-09 للتحليل؟",
+          "language": "ar",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-cpu-ar"
+          ]
+        },
+        {
+          "questionId": "gold-billing-en-query-en-0",
+          "text": "What is the scanning price per document in Lumen-10?",
+          "language": "en",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-billing-en"
+          ]
+        },
+        {
+          "questionId": "gold-billing-en-query-en-1",
+          "text": "How much does Lumen-10 charge for scanning one document?",
+          "language": "en",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-billing-en"
+          ]
+        },
+        {
+          "questionId": "gold-billing-en-query-ar-0",
+          "text": "ما سعر مسح المستند في Lumen-10؟",
+          "language": "ar",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-billing-en"
+          ]
+        },
+        {
+          "questionId": "gold-billing-en-query-ar-1",
+          "text": "كم يتقاضى Lumen-10 لمسح مستند واحد؟",
+          "language": "ar",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-billing-en"
+          ]
+        },
+        {
+          "questionId": "gold-billing-ar-query-en-0",
+          "text": "What is the scanning price per document in Sahab-10?",
+          "language": "en",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-billing-ar"
+          ]
+        },
+        {
+          "questionId": "gold-billing-ar-query-en-1",
+          "text": "How much does Sahab-10 charge for scanning one document?",
+          "language": "en",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-billing-ar"
+          ]
+        },
+        {
+          "questionId": "gold-billing-ar-query-ar-0",
+          "text": "ما سعر مسح المستند في Sahab-10؟",
+          "language": "ar",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-billing-ar"
+          ]
+        },
+        {
+          "questionId": "gold-billing-ar-query-ar-1",
+          "text": "كم يتقاضى Sahab-10 لمسح مستند واحد؟",
+          "language": "ar",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-billing-ar"
+          ]
+        },
+        {
+          "questionId": "gold-selection-en-query-en-0",
+          "text": "What permits Lumen-11 to use an external result?",
+          "language": "en",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-selection-en"
+          ]
+        },
+        {
+          "questionId": "gold-selection-en-query-en-1",
+          "text": "What owner action makes an external output usable in Lumen-11?",
+          "language": "en",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-selection-en"
+          ]
+        },
+        {
+          "questionId": "gold-selection-en-query-ar-0",
+          "text": "ما الذي يسمح لـLumen-11 باستخدام نتيجة خارجية؟",
+          "language": "ar",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-selection-en"
+          ]
+        },
+        {
+          "questionId": "gold-selection-en-query-ar-1",
+          "text": "ما فعل المالك الذي يتيح استخدام ناتج خارجي في Lumen-11؟",
+          "language": "ar",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-selection-en"
+          ]
+        },
+        {
+          "questionId": "gold-selection-ar-query-en-0",
+          "text": "What permits Sahab-11 to use an external result?",
+          "language": "en",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-selection-ar"
+          ]
+        },
+        {
+          "questionId": "gold-selection-ar-query-en-1",
+          "text": "What owner action makes an external output usable in Sahab-11?",
+          "language": "en",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-selection-ar"
+          ]
+        },
+        {
+          "questionId": "gold-selection-ar-query-ar-0",
+          "text": "ما الذي يسمح لـSahab-11 باستخدام نتيجة خارجية؟",
+          "language": "ar",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-selection-ar"
+          ]
+        },
+        {
+          "questionId": "gold-selection-ar-query-ar-1",
+          "text": "ما فعل المالك الذي يتيح استخدام ناتج خارجي في Sahab-11؟",
+          "language": "ar",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-selection-ar"
+          ]
+        },
+        {
+          "questionId": "gold-negation-en-query-en-0",
+          "text": "Is reranking enabled by default in Lumen-12?",
+          "language": "en",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-negation-en"
+          ]
+        },
+        {
+          "questionId": "gold-negation-en-query-en-1",
+          "text": "What is the default reranking state in Lumen-12?",
+          "language": "en",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-negation-en"
+          ]
+        },
+        {
+          "questionId": "gold-negation-en-query-ar-0",
+          "text": "هل اعادة الترتيب مفعلة افتراضيا في Lumen-12؟",
+          "language": "ar",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-negation-en"
+          ]
+        },
+        {
+          "questionId": "gold-negation-en-query-ar-1",
+          "text": "ما الحالة الافتراضية لاعادة الترتيب في Lumen-12؟",
+          "language": "ar",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-negation-en"
+          ]
+        },
+        {
+          "questionId": "gold-negation-ar-query-en-0",
+          "text": "Is reranking enabled by default in Sahab-12?",
+          "language": "en",
+          "slice": "cross-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-negation-ar"
+          ]
+        },
+        {
+          "questionId": "gold-negation-ar-query-en-1",
+          "text": "What is the default reranking state in Sahab-12?",
+          "language": "en",
+          "slice": "cross-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-negation-ar"
+          ]
+        },
+        {
+          "questionId": "gold-negation-ar-query-ar-0",
+          "text": "هل اعادة الترتيب مفعلة افتراضيا في Sahab-12؟",
+          "language": "ar",
+          "slice": "same-language-direct",
+          "noAnswer": false,
+          "gold": [
+            "gold-negation-ar"
+          ]
+        },
+        {
+          "questionId": "gold-negation-ar-query-ar-1",
+          "text": "ما الحالة الافتراضية لاعادة الترتيب في Sahab-12؟",
+          "language": "ar",
+          "slice": "same-language-paraphrase",
+          "noAnswer": false,
+          "gold": [
+            "gold-negation-ar"
+          ]
+        },
+        {
+          "questionId": "long-en-0-en",
+          "text": "How long is the export wait for Vela-en-0?",
+          "language": "en",
+          "slice": "same-language-long-start",
+          "noAnswer": false,
+          "gold": [
+            "long-en-0"
+          ]
+        },
+        {
+          "questionId": "long-en-0-ar",
+          "text": "كم يستغرق انتظار التصدير في Vela-en-0؟",
+          "language": "ar",
+          "slice": "cross-language-long-start",
+          "noAnswer": false,
+          "gold": [
+            "long-en-0"
+          ]
+        },
+        {
+          "questionId": "long-en-1-en",
+          "text": "How long is the export wait for Vela-en-1?",
+          "language": "en",
+          "slice": "same-language-long-end",
+          "noAnswer": false,
+          "gold": [
+            "long-en-1"
+          ]
+        },
+        {
+          "questionId": "long-en-1-ar",
+          "text": "كم يستغرق انتظار التصدير في Vela-en-1؟",
+          "language": "ar",
+          "slice": "cross-language-long-end",
+          "noAnswer": false,
+          "gold": [
+            "long-en-1"
+          ]
+        },
+        {
+          "questionId": "long-en-2-en",
+          "text": "How long is the export wait for Vela-en-2?",
+          "language": "en",
+          "slice": "same-language-long-start",
+          "noAnswer": false,
+          "gold": [
+            "long-en-2"
+          ]
+        },
+        {
+          "questionId": "long-en-2-ar",
+          "text": "كم يستغرق انتظار التصدير في Vela-en-2؟",
+          "language": "ar",
+          "slice": "cross-language-long-start",
+          "noAnswer": false,
+          "gold": [
+            "long-en-2"
+          ]
+        },
+        {
+          "questionId": "long-en-3-en",
+          "text": "How long is the export wait for Vela-en-3?",
+          "language": "en",
+          "slice": "same-language-long-end",
+          "noAnswer": false,
+          "gold": [
+            "long-en-3"
+          ]
+        },
+        {
+          "questionId": "long-en-3-ar",
+          "text": "كم يستغرق انتظار التصدير في Vela-en-3؟",
+          "language": "ar",
+          "slice": "cross-language-long-end",
+          "noAnswer": false,
+          "gold": [
+            "long-en-3"
+          ]
+        },
+        {
+          "questionId": "long-ar-0-en",
+          "text": "How long is the export wait for Vela-ar-0?",
+          "language": "en",
+          "slice": "cross-language-long-start",
+          "noAnswer": false,
+          "gold": [
+            "long-ar-0"
+          ]
+        },
+        {
+          "questionId": "long-ar-0-ar",
+          "text": "كم يستغرق انتظار التصدير في Vela-ar-0؟",
+          "language": "ar",
+          "slice": "same-language-long-start",
+          "noAnswer": false,
+          "gold": [
+            "long-ar-0"
+          ]
+        },
+        {
+          "questionId": "long-ar-1-en",
+          "text": "How long is the export wait for Vela-ar-1?",
+          "language": "en",
+          "slice": "cross-language-long-end",
+          "noAnswer": false,
+          "gold": [
+            "long-ar-1"
+          ]
+        },
+        {
+          "questionId": "long-ar-1-ar",
+          "text": "كم يستغرق انتظار التصدير في Vela-ar-1؟",
+          "language": "ar",
+          "slice": "same-language-long-end",
+          "noAnswer": false,
+          "gold": [
+            "long-ar-1"
+          ]
+        },
+        {
+          "questionId": "long-ar-2-en",
+          "text": "How long is the export wait for Vela-ar-2?",
+          "language": "en",
+          "slice": "cross-language-long-start",
+          "noAnswer": false,
+          "gold": [
+            "long-ar-2"
+          ]
+        },
+        {
+          "questionId": "long-ar-2-ar",
+          "text": "كم يستغرق انتظار التصدير في Vela-ar-2؟",
+          "language": "ar",
+          "slice": "same-language-long-start",
+          "noAnswer": false,
+          "gold": [
+            "long-ar-2"
+          ]
+        },
+        {
+          "questionId": "long-ar-3-en",
+          "text": "How long is the export wait for Vela-ar-3?",
+          "language": "en",
+          "slice": "cross-language-long-end",
+          "noAnswer": false,
+          "gold": [
+            "long-ar-3"
+          ]
+        },
+        {
+          "questionId": "long-ar-3-ar",
+          "text": "كم يستغرق انتظار التصدير في Vela-ar-3؟",
+          "language": "ar",
+          "slice": "same-language-long-end",
+          "noAnswer": false,
+          "gold": [
+            "long-ar-3"
+          ]
+        },
+        {
+          "questionId": "unsupported-0",
+          "text": "What encryption algorithm protects Lumen-01 backups?",
+          "language": "en",
+          "slice": "unsupported",
+          "noAnswer": true,
+          "gold": []
+        },
+        {
+          "questionId": "unsupported-1",
+          "text": "ما خوارزمية تشفير النسخ الاحتياطية في Sahab-02؟",
+          "language": "ar",
+          "slice": "unsupported",
+          "noAnswer": true,
+          "gold": []
+        },
+        {
+          "questionId": "unsupported-2",
+          "text": "What encryption algorithm protects Lumen-03 backups?",
+          "language": "en",
+          "slice": "unsupported",
+          "noAnswer": true,
+          "gold": []
+        },
+        {
+          "questionId": "unsupported-3",
+          "text": "ما خوارزمية تشفير النسخ الاحتياطية في Sahab-04؟",
+          "language": "ar",
+          "slice": "unsupported",
+          "noAnswer": true,
+          "gold": []
+        },
+        {
+          "questionId": "unsupported-4",
+          "text": "What encryption algorithm protects Lumen-05 backups?",
+          "language": "en",
+          "slice": "unsupported",
+          "noAnswer": true,
+          "gold": []
+        },
+        {
+          "questionId": "unsupported-5",
+          "text": "ما خوارزمية تشفير النسخ الاحتياطية في Sahab-06؟",
+          "language": "ar",
+          "slice": "unsupported",
+          "noAnswer": true,
+          "gold": []
+        },
+        {
+          "questionId": "unsupported-6",
+          "text": "What encryption algorithm protects Lumen-07 backups?",
+          "language": "en",
+          "slice": "unsupported",
+          "noAnswer": true,
+          "gold": []
+        },
+        {
+          "questionId": "unsupported-7",
+          "text": "ما خوارزمية تشفير النسخ الاحتياطية في Sahab-08؟",
+          "language": "ar",
+          "slice": "unsupported",
+          "noAnswer": true,
+          "gold": []
+        },
+        {
+          "questionId": "unsupported-8",
+          "text": "What encryption algorithm protects Lumen-09 backups?",
+          "language": "en",
+          "slice": "unsupported",
+          "noAnswer": true,
+          "gold": []
+        },
+        {
+          "questionId": "unsupported-9",
+          "text": "ما خوارزمية تشفير النسخ الاحتياطية في Sahab-10؟",
+          "language": "ar",
+          "slice": "unsupported",
+          "noAnswer": true,
+          "gold": []
+        },
+        {
+          "questionId": "unsupported-10",
+          "text": "What encryption algorithm protects Lumen-11 backups?",
+          "language": "en",
+          "slice": "unsupported",
+          "noAnswer": true,
+          "gold": []
+        },
+        {
+          "questionId": "unsupported-11",
+          "text": "ما خوارزمية تشفير النسخ الاحتياطية في Sahab-12؟",
+          "language": "ar",
+          "slice": "unsupported",
+          "noAnswer": true,
+          "gold": []
+        }
+      ]
+    }
+  ]
+}

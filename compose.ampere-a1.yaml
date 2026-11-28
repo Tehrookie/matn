@@ -1,0 +1,29 @@
+# Opt in with both compose.yaml and this file. The canonical runner adds it for
+# PLATFORM_PROFILE=ampere-a1.
+x-arm-build: &arm-build
+  args:
+    RUNTIME_BASE_IMAGE: personal-platform:runtime-arm64@sha256:45ec7db574fc10bce0776e5f72e54997a92f38f98f896a213b4384b78e8a005b
+
+services:
+  migrate:
+    build: *arm-build
+  api:
+    build: *arm-build
+    environment:
+      RETRIEVAL_MODEL_THREADS: "1"
+      RETRIEVAL_MODEL_MAX_PROCESSES: "1"
+  worker:
+    build: *arm-build
+    environment:
+      WORKER_CPU_PROFILE: ampere-a1
+    cpus: 1.5
+    mem_limit: 8704m
+    memswap_limit: 8704m
+  web:
+    build: *arm-build
+  telegram:
+    build: *arm-build
+  hermes:
+    build: *arm-build
+  acceptance:
+    build: *arm-build
