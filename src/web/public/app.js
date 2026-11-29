@@ -1,6 +1,8 @@
 import { fetchListPages } from "./list-pages.js";
 import { followOperationEvents } from "./operation-events.js";
-import { createPdfUpload, uploadPdf } from "./pdf-ingestion.js";
+import { createUpload, uploadArtifact } from "./pdf-ingestion.js";
+import { ensureSession, makeDownloadControls, reviewRequest } from "./experiment-client.js";
+import { readAppearance, saveAppearance } from "./appearance.js";
 
 function showPanel() {
   const panels = [...document.querySelectorAll("[data-panel]")];
@@ -16,20 +18,31 @@ showPanel();
 window.addEventListener("hashchange", showPanel);
 
 const themeButton = document.querySelector("#theme-button");
-themeButton.addEventListener("click", () => {
-  const dark = document.body.classList.toggle("dark-theme");
-  themeButton.setAttribute("aria-pressed", String(dark));
-});
 const fontButton = document.querySelector("#font-button");
+
+function applyAppearance(button, cssClass, selected) {
+  document.body.classList.toggle(cssClass, selected);
+  button.setAttribute("aria-pressed", String(selected));
+}
+
+applyAppearance(themeButton, "dark-theme", readAppearance("theme", "light") === "dark");
+themeButton.addEventListener("click", () => {
+  const dark = !document.body.classList.contains("dark-theme");
+  applyAppearance(themeButton, "dark-theme", dark);
+  saveAppearance("theme", dark ? "dark" : "light");
+});
+
 const localFont = new FontFace("MatnThmanyah", 'local("thmanyahsans-Regular")');
 localFont.load().then(face => {
   document.fonts.add(face);
   fontButton.disabled = false;
   fontButton.removeAttribute("title");
+  applyAppearance(fontButton, "local-font", readAppearance("font", "system") === "thmanyah");
 }).catch(() => {});
 fontButton.addEventListener("click", () => {
-  const selected = document.body.classList.toggle("local-font");
-  fontButton.setAttribute("aria-pressed", String(selected));
+  const selected = !document.body.classList.contains("local-font");
+  applyAppearance(fontButton, "local-font", selected);
+  saveAppearance("font", selected ? "thmanyah" : "system");
 });
 
 const summary = document.querySelector("#summary");
@@ -70,6 +83,7 @@ try {
 const inspectionForm = document.querySelector("#pdf-inspection-form");
 const operationStatus = document.querySelector("#operation-status");
 const operationDetails = document.querySelector("#operation-details");
+const operationDownloads = document.querySelector("#operation-downloads");
 const cancellationForm = document.querySelector("#operation-cancellation");
 const approvalForm = document.querySelector("#disclosure-approval");
 let currentOperationRunId;
@@ -87,6 +101,16 @@ function renderOperation(operationRun) {
   operationStatus.dataset.state = operationRun.status === "Succeeded" ? "ready"
     : operationRun.status === "Failed" ? "not_ready" : "";
   operationDetails.hidden = false;
+  operationDownloads.replaceChildren();
+  operationDownloads.hidden = true;
+  if (operationRun.status === "Succeeded" && ["media-fetch-v1", "transcribe-v1"].includes(operationRun.result?.schemaVersion)) {
+    const outputs = Object.entries(operationRun.outputManifest?.outputs ?? {})
+      .flatMap(([port, ids]) => ids.map(artifactId => ({ port, artifactId })));
+    if (outputs.length) {
+      operationDownloads.append(makeDownloadControls(outputs));
+      operationDownloads.hidden = false;
+    }
+  }
   currentOperationRunId = operationRun.id;
   currentOperationVersion = operationRun.resourceVersion;
   currentDisclosurePlan = operationRun.disclosurePlan;
@@ -143,6 +167,7 @@ async function getOperation(operationRunId) {
 }
 
 async function followOperation(operationRunId) {
+  let latest;
   await followOperationEvents({
     operationRunId,
     readOperation: getOperation,
@@ -150,35 +175,97 @@ async function followOperation(operationRunId) {
       cache: "no-store",
       headers: { accept: "text/event-stream", "last-event-id": String(cursor) },
     }),
-    onOperation: renderOperation,
+    onOperation: operation => { latest = operation; renderOperation(operation); },
+  });
+  return latest;
+}
+
+const artifactUploads = new WeakMap();
+const pendingProcessing = new Map();
+const mediaTypes = new Map([
+  ["wav", "audio/wav"], ["mp3", "audio/mpeg"], ["mp4", "video/mp4"],
+]);
+
+function mediaUploadType(file) {
+  const mediaType = mediaTypes.get(file.name.split(".").at(-1).toLowerCase());
+  if (!mediaType) throw new Error("اختر ملفًا بصيغة WAV أو MP3 أو MP4.");
+  return mediaType;
+}
+
+async function processingInput(form, getMediaType) {
+  const file = form.elements.sourceFile.files[0];
+  const existing = form.elements.artifactId.value.trim();
+  if (Boolean(file) === Boolean(existing)) throw new Error("اختر ملفًا أو أدخل معرّف ملف موجود.");
+  if (existing) return existing;
+  const mediaType = getMediaType(file);
+  let attempt = artifactUploads.get(form);
+  if (attempt?.file !== file) {
+    attempt = createUpload(file, mediaType);
+    artifactUploads.set(form, attempt);
+  }
+  operationStatus.textContent = "جارٍ رفع الملف…";
+  attempt.artifactId ??= await uploadArtifact(attempt);
+  return attempt.artifactId;
+}
+
+async function processingCommand(path, payload) {
+  const body = JSON.stringify(payload);
+  const request = `${path}:${body}`;
+  const key = pendingProcessing.get(request) ?? crypto.randomUUID();
+  pendingProcessing.set(request, key);
+  try {
+    const result = await reviewRequest(path, {
+      method: "POST", headers: { "content-type": "application/json", "idempotency-key": key }, body,
+    });
+    pendingProcessing.delete(request);
+    return result;
+  } catch (error) {
+    if (error.status >= 400 && error.status < 500) pendingProcessing.delete(request);
+    throw error;
+  }
+}
+
+async function runProcessing(payload) {
+  const run = await processingCommand("operation-runs", payload);
+  renderOperation(run);
+  return ["Succeeded", "Failed", "Cancelled"].includes(run.status)
+    ? run : followOperation(run.id);
+}
+
+function outputFor(operation, name) {
+  const artifactId = operation?.outputManifest?.outputs?.[name]?.[0];
+  if (operation?.status !== "Succeeded" || !artifactId) {
+    throw new Error(operation?.error?.message ?? "لم تنتج هذه الخطوة ملفًا صالحًا للمتابعة.");
+  }
+  return artifactId;
+}
+
+function bindProcessingSubmit(form, run) {
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    if (button.disabled) return;
+    button.disabled = true;
+    operationDetails.hidden = true;
+    operationDownloads.hidden = true;
+    operationStatus.textContent = "جارٍ تجهيز المعالجة…";
+    try {
+      await ensureSession();
+      await run();
+    } catch (error) {
+      operationStatus.textContent = error.message;
+      operationStatus.dataset.state = "not_ready";
+    } finally {
+      button.disabled = false;
+    }
   });
 }
 
-inspectionForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const button = inspectionForm.querySelector("button");
-  button.disabled = true;
-  operationDetails.hidden = true;
-  operationStatus.textContent = "جارٍ إنشاء Operation Run…";
-  try {
-    const response = await fetch("/api/operation-runs", {
-      method: "POST",
-      headers: { "content-type": "application/json", "idempotency-key": crypto.randomUUID() },
-      body: JSON.stringify({
-        capability: "InspectPdf",
-        artifactId: inspectionForm.elements.artifactId.value.trim(),
-      }),
-    });
-    const body = await response.json();
-    if (!response.ok) throw new Error(body.error?.message ?? "Operation Run unavailable");
-    renderOperation(body);
-    await followOperation(body.id);
-  } catch (error) {
-    operationStatus.textContent = error instanceof Error ? error.message : "تعذر تشغيل الفحص";
-    operationStatus.dataset.state = "not_ready";
-  } finally {
-    button.disabled = false;
-  }
+const pdfMediaType = () => "application/pdf";
+
+bindProcessingSubmit(inspectionForm, async () => {
+  const artifactId = await processingInput(inspectionForm, pdfMediaType);
+  await runProcessing({ capability: "InspectPdf", artifactId });
 });
 
 const transcribeForm = document.querySelector("#transcribe-form");
@@ -248,26 +335,10 @@ easyModeForm.addEventListener("submit", async (event) => {
 refreshEasyModeGrants().catch((error) => {
   easyModeStatus.textContent = error instanceof Error ? error.message : "تعذر عرض المنح";
 });
-azureForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const button = azureForm.querySelector("button");
-  button.disabled = true;
-  try {
-    const response = await fetch("/api/operation-runs", {
-      method: "POST",
-      headers: { "content-type": "application/json", "idempotency-key": crypto.randomUUID() },
-      body: JSON.stringify({ capability: "ExtractDigitalPdf",
-        artifactId: azureForm.elements.artifactId.value.trim(),
-        runOverride: { providerRevisionId: azureForm.elements.model.value } }),
-    });
-    const body = await response.json();
-    if (!response.ok) throw new Error(body.error?.message ?? "تعذر إنشاء خطة الإفصاح");
-    renderOperation(body);
-    await followOperation(body.id);
-  } catch (error) {
-    operationStatus.textContent = error instanceof Error ? error.message : "تعذر إنشاء خطة الإفصاح";
-    operationStatus.dataset.state = "not_ready";
-  } finally { button.disabled = false; }
+bindProcessingSubmit(azureForm, async () => {
+  const artifactId = await processingInput(azureForm, pdfMediaType);
+  await runProcessing({ capability: "ExtractDigitalPdf", artifactId,
+    runOverride: { providerRevisionId: azureForm.elements.model.value } });
 });
 
 approvalForm.addEventListener("submit", async (event) => {
@@ -323,37 +394,59 @@ if (transcribeForm) {
     showModelNote();
   });
   modelSelect.addEventListener("change", showModelNote);
-  transcribeForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const button = transcribeForm.querySelector("button");
-    button.disabled = true;
-    operationDetails.hidden = true;
-    operationStatus.textContent = "جارٍ إنشاء تفريغ صوتي…";
-    try {
-      const cloud = transcribeForm.elements.mode.value === "cloud";
-      if (cloud && !models) throw new Error("تعذر تحميل خيارات النماذج السحابية");
-      const payload = {
-        capability: "Transcribe",
-        artifactId: transcribeForm.elements.artifactId.value.trim(),
-        ...(cloud ? { transcription: { mode: "cloud", ...(modelSelect.value ? { modelId: modelSelect.value } : {}) } } : { transcription: { mode: "local" } }),
-      };
-      const response = await fetch("/api/operation-runs", {
-        method: "POST",
-        headers: { "content-type": "application/json", "idempotency-key": crypto.randomUUID() },
-        body: JSON.stringify(payload),
-      });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error?.message ?? "Operation Run unavailable");
-      renderOperation(body);
-      await followOperation(body.id);
-    } catch (error) {
-      operationStatus.textContent = error instanceof Error ? error.message : "تعذر تشغيل التفريغ الصوتي";
-      operationStatus.dataset.state = "not_ready";
-    } finally {
-      button.disabled = false;
-    }
+  bindProcessingSubmit(transcribeForm, async () => {
+    const cloud = transcribeForm.elements.mode.value === "cloud";
+    if (cloud && !models) throw new Error("تعذر تحميل خيارات النماذج السحابية");
+    const transcription = cloud
+      ? { mode: "cloud", ...(modelSelect.value ? { modelId: modelSelect.value } : {}) }
+      : { mode: "local" };
+    const uploaded = Boolean(transcribeForm.elements.sourceFile.files[0]);
+    const inputId = await processingInput(transcribeForm, mediaUploadType);
+    const artifactId = uploaded ? await normalizeForTranscription(inputId) : inputId;
+    await runProcessing({ capability: "Transcribe", artifactId, transcription });
   });
 }
+
+async function normalizeForTranscription(artifactId) {
+  operationStatus.textContent = "جارٍ تهيئة الصوت للتفريغ…";
+  return outputFor(await runProcessing({ capability: "MediaNormalize", artifactId }), "audio");
+}
+
+const linkForm = document.querySelector("#link-processing-form");
+let linkUpload;
+
+bindProcessingSubmit(linkForm, async () => {
+  const url = new URL(linkForm.elements.sourceUrl.value.trim());
+  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
+    throw new Error("أدخل رابط HTTP أو HTTPS عامًا دون بيانات تسجيل الدخول.");
+  }
+  const action = linkForm.elements.action.value;
+  if (action === "pdf") {
+    operationStatus.textContent = "جارٍ جلب ملف PDF…";
+    const response = await processingCommand("ingestion-fetches", {
+      sourceUrl: url.href, originalName: "linked-document.pdf", declaredMediaType: "application/pdf",
+    });
+    const request = response.ingestionRequest ?? response;
+    if (request.status !== "Accepted" || !request.artifactId) {
+      const reason = request.rejectionCode ?? response.error?.code;
+      throw new Error(reason ? `تعذر قبول ملف PDF (${reason}).` : "تعذر قبول ملف PDF من الرابط.");
+    }
+    await runProcessing({ capability: "InspectPdf", artifactId: request.artifactId });
+    return;
+  }
+
+  if (linkUpload?.url !== url.href) {
+    const file = new File([JSON.stringify({ url: url.href })], "media-source.json", { type: "application/json" });
+    linkUpload = { url: url.href, attempt: createUpload(file, "application/vnd.personal-platform.media-source-url+json") };
+  }
+  linkUpload.artifactId ??= await uploadArtifact(linkUpload.attempt);
+  operationStatus.textContent = "جارٍ جلب الوسائط من الرابط…";
+  const fetched = await runProcessing({ capability: "MediaFetch", artifactId: linkUpload.artifactId });
+  if (action === "transcribe") {
+    const artifactId = await normalizeForTranscription(outputFor(fetched, "media"));
+    await runProcessing({ capability: "Transcribe", artifactId, transcription: { mode: "local" } });
+  }
+});
 
 cancellationForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -490,6 +583,16 @@ if (backupForm) {
 
 
 const localOcrForm = document.querySelector("#local-ocr-form");
+for (const form of [localOcrForm, inspectionForm, azureForm, transcribeForm]) {
+  const { sourceFile, artifactId } = form.elements;
+  sourceFile.addEventListener("change", () => {
+    if (sourceFile.files.length) artifactId.value = "";
+  });
+  artifactId.addEventListener("input", () => {
+    if (artifactId.value.trim()) sourceFile.value = "";
+  });
+}
+
 async function ocrCommand(path, method, payload, key, contentType = "application/json") {
   const response = await fetch("/api/" + path, {
     method,
@@ -500,8 +603,6 @@ async function ocrCommand(path, method, payload, key, contentType = "application
   if (!response.ok) throw new Error(result.error?.message ?? `فشلت العملية (${response.status})`);
   return result;
 }
-
-let uploadAttempt;
 
 const pendingOcr = new Map();
 localOcrForm.addEventListener("submit", async (event) => {
@@ -518,13 +619,13 @@ localOcrForm.addEventListener("submit", async (event) => {
   }
   submit.disabled = true;
   try {
+    await ensureSession();
     if (file) {
       message.textContent = "جارٍ رفع الملف…";
-      if (uploadAttempt?.file !== file) uploadAttempt = createPdfUpload(file);
-      artifactId = await uploadPdf(uploadAttempt);
+      artifactId = await processingInput(localOcrForm, pdfMediaType);
       localOcrForm.elements.artifactId.value = artifactId;
       fileInput.value = "";
-      uploadAttempt = undefined;
+      artifactUploads.delete(localOcrForm);
     }
     for (const profile of profiles) {
       const profileRevisionId = profile.value;

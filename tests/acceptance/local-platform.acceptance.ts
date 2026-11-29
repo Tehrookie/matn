@@ -4206,6 +4206,10 @@ test("PDF inspection runs through the real worker and rejects an invalid Candida
   const workspace = await workspaceResponse.text();
   assert.match(workspace, /تشغيل فحص PDF/);
   assert.match(workspace, /مراحل التنفيذ/);
+  assert.match(workspace, /id="inspection-file"[^>]*type="file"/);
+  assert.match(workspace, /id="transcribe-file"[^>]*type="file"/);
+  assert.match(workspace, /id="azure-file"[^>]*type="file"/);
+  assert.match(workspace, /id="link-processing-form"/);
 });
 
 test("cancellation and expired leases recover through PostgreSQL without adopting stale results", async () => {

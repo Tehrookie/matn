@@ -49,18 +49,13 @@
               <div class="landing-card">
                 <form id="local-ocr-form">
                   <h2>OCR محلي للملفات الخاصة</h2>
-                  <label for="local-ocr-artifact">معرّف PDF المقبول</label>
-                  <input
-                    id="local-ocr-artifact"
-                    name="artifactId"
-                    autocomplete="off"
-                  />
-                  <label for="ocr-file">أو ارفع ملف PDF</label>
-                  <input
-                    id="ocr-file"
-                    type="file"
-                    accept="application/pdf,.pdf"
-                  />
+                  <label for="ocr-file">ملف PDF</label>
+                  <input id="ocr-file" name="sourceFile" type="file" accept="application/pdf,.pdf" />
+                  <details>
+                    <summary>استخدم معرّف ملف موجود</summary>
+                    <label for="local-ocr-artifact">معرّف PDF المقبول</label>
+                    <input id="local-ocr-artifact" name="artifactId" autocomplete="off" />
+                  </details>
                   <fieldset>
                     <legend>محركات القراءة</legend>
                     <label
@@ -92,28 +87,26 @@
               <div class="landing-card">
                 <form id="pdf-inspection-form">
                   <h2>تشغيل فحص PDF</h2>
-                  <label for="artifact-id">معرّف Artifact المقبولة</label>
-                  <input
-                    id="artifact-id"
-                    name="artifactId"
-                    required
-                    autocomplete="off"
-                  />
+                  <label for="inspection-file">ملف PDF</label>
+                  <input id="inspection-file" name="sourceFile" type="file" accept="application/pdf,.pdf" />
+                  <details>
+                    <summary>استخدم معرّف ملف موجود</summary>
+                    <label for="artifact-id">معرّف PDF المقبول</label>
+                    <input id="artifact-id" name="artifactId" autocomplete="off" />
+                  </details>
                   <button type="submit">ابدأ الفحص المحلي</button>
                 </form>
               </div>
               <div class="landing-card">
                 <form id="transcribe-form">
                   <h2>تشغيل تفريغ صوتي (Transcribe)</h2>
-                  <label for="transcribe-artifact-id"
-                    >معرّف صوت WAV المقبول</label
-                  >
-                  <input
-                    id="transcribe-artifact-id"
-                    name="artifactId"
-                    required
-                    autocomplete="off"
-                  />
+                  <label for="transcribe-file">ملف صوت أو فيديو (WAV، MP3، MP4)</label>
+                  <input id="transcribe-file" name="sourceFile" type="file" accept=".wav,.mp3,.mp4,audio/wav,audio/mpeg,video/mp4" />
+                  <details>
+                    <summary>استخدم معرّف ملف موجود</summary>
+                    <label for="transcribe-artifact-id">معرّف صوت WAV المهيّأ للتفريغ</label>
+                    <input id="transcribe-artifact-id" name="artifactId" autocomplete="off" />
+                  </details>
                   <label for="transcribe-mode">مكان المعالجة</label>
                   <select id="transcribe-mode" name="mode">
                     <option value="local" selected>
@@ -151,13 +144,13 @@
                     الموافقة. يتطلب موافقة إرسال أو منحة سابقة صالحة؛ لا يُرسل
                     الملف الخاص تلقائيًا.
                   </p>
-                  <label for="azure-artifact-id">معرّف PDF المقبول</label>
-                  <input
-                    id="azure-artifact-id"
-                    name="artifactId"
-                    required
-                    autocomplete="off"
-                  />
+                  <label for="azure-file">ملف PDF</label>
+                  <input id="azure-file" name="sourceFile" type="file" accept="application/pdf,.pdf" />
+                  <details>
+                    <summary>استخدم معرّف ملف موجود</summary>
+                    <label for="azure-artifact-id">معرّف PDF المقبول</label>
+                    <input id="azure-artifact-id" name="artifactId" autocomplete="off" />
+                  </details>
                   <label for="azure-model">نموذج Azure</label>
                   <select id="azure-model" name="model">
                     <option value="01990000-0000-7000-8000-0000000000c1">
@@ -174,12 +167,28 @@
                 </form>
               </div>
               <div class="landing-card">
+                <form id="link-processing-form">
+                  <h2>المعالجة من رابط</h2>
+                  <label for="source-url">رابط عام</label>
+                  <input id="source-url" name="sourceUrl" type="url" dir="ltr" required autocomplete="off" />
+                  <label for="link-action">الإجراء</label>
+                  <select id="link-action" name="action">
+                    <option value="media">جلب ملف صوت أو فيديو</option>
+                    <option value="transcribe">تفريغ الصوت محليًا</option>
+                    <option value="pdf">فحص رابط PDF مباشر</option>
+                  </select>
+                  <p>روابط الوسائط العامة مثل يوتيوب وX (تويتر) تُجلب عند توفرها للمزوّد.</p>
+                  <button type="submit">ابدأ معالجة الرابط</button>
+                </form>
+              </div>
+              <div class="landing-card">
                 <section aria-labelledby="operation-heading">
                   <h2 id="operation-heading">مراحل التنفيذ</h2>
                   <p id="operation-status" role="status" aria-live="polite">
                     لم يبدأ تشغيل بعد.
                   </p>
                   <div id="operation-details" hidden></div>
+                  <div id="operation-downloads" hidden></div>
                   <form id="operation-diagnostics-form">
                     <label for="diagnostics-operation-id"
                       >معرّف Operation Run للتشخيص</label

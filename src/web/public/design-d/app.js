@@ -2,6 +2,7 @@ import { comparisonManifest, ensureSession, makeDownloadControls, reviewRequest 
 import { renderDocumentIr } from "/document-ir-preview.js";
 import { fetchListPages } from "/list-pages.js";
 import { createPdfUpload } from "/pdf-ingestion.js";
+import { readAppearance, saveAppearance } from "/appearance.js";
 import { escapeHtml, renderSynthesis } from "./variant-d.js";
 
 const state = {
@@ -10,7 +11,7 @@ const state = {
   caseId: "",
   blind: true,
   randomOrder: true,
-  darkTheme: false,
+  darkTheme: readAppearance("theme", "light") === "dark",
   thmanyahFont: false,
   fontAvailable: false,
   mode: "",
@@ -438,8 +439,14 @@ app.addEventListener("click", event => {
       break;
     case "clear-selection": state.selected = null; break;
     case "toggle-blind": state.blind = !state.blind; break;
-    case "toggle-theme": state.darkTheme = !state.darkTheme; break;
-    case "toggle-font": state.thmanyahFont = !state.thmanyahFont; break;
+    case "toggle-theme":
+      state.darkTheme = !state.darkTheme;
+      saveAppearance("theme", state.darkTheme ? "dark" : "light");
+      break;
+    case "toggle-font":
+      state.thmanyahFont = !state.thmanyahFont;
+      saveAppearance("font", state.thmanyahFont ? "thmanyah" : "system");
+      break;
     case "toggle-random": state.randomOrder = !state.randomOrder; break;
   }
   render();
@@ -474,7 +481,7 @@ const font = new FontFace("ThmanyahLive", 'local("thmanyahsans-Regular")');
 void font.load().then(face => {
   document.fonts.add(face);
   state.fontAvailable = true;
-  state.thmanyahFont = true;
+  state.thmanyahFont = readAppearance("font", "thmanyah") === "thmanyah";
   render();
 }).catch(() => {});
 void (async () => {

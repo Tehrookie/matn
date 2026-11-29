@@ -67,6 +67,15 @@ const downloadLabels = {
   searchablePdf: ["PDF قابل للبحث", "pdf"],
   documentIr: ["بنية المستند", "json"],
   markdown: ["Markdown", "md"],
+  media: ["ملف الوسائط"],
+  transcript: ["التفريغ النصي", "txt"],
+  scoringView: ["النص المهيّأ للتقييم", "txt"],
+};
+
+const mediaExtensions = {
+  "audio/wav": "wav", "audio/mpeg": "mp3", "audio/ogg": "ogg", "audio/mp4": "m4a",
+  "audio/flac": "flac", "audio/webm": "webm", "video/mp4": "mp4", "video/webm": "webm",
+  "video/ogg": "ogv", "video/x-matroska": "mkv",
 };
 
 export function makeDownloadControls(outputs) {
@@ -76,7 +85,7 @@ export function makeDownloadControls(outputs) {
   status.setAttribute("role", "status");
   status.hidden = true;
   for (const output of outputs) {
-    const [label, extension] = downloadLabels[output.port] ?? [output.port, "bin"];
+    const [label, extension] = downloadLabels[output.port] ?? [output.port];
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = `نزّل ${label}`;
@@ -106,7 +115,7 @@ export function makeDownloadControls(outputs) {
         const url = URL.createObjectURL(new Blob([bytes], { type: contentDescriptor.mediaType }));
         const link = document.createElement("a");
         link.href = url;
-        link.download = `${output.port}-${output.artifactId}.${extension}`;
+        link.download = `${output.port}-${output.artifactId}.${extension ?? mediaExtensions[contentDescriptor.mediaType] ?? "bin"}`;
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         status.textContent = "تم التحقق من الملف وبدأ التنزيل.";

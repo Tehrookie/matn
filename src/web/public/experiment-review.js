@@ -2,6 +2,7 @@ import { collectListPages, fetchListPages } from "./list-pages.js";
 /** @file Experiment three-result review UI */
 import { renderDocumentIr } from "/document-ir-preview.js";
 import { createPdfUpload } from "./pdf-ingestion.js";
+import { readAppearance, saveAppearance } from "./appearance.js";
 import { ensureSession, reviewRequest, comparisonManifest, makeDownloadControls } from "./experiment-client.js";
 
 const statusMessage = document.querySelector("#status-message");
@@ -72,12 +73,23 @@ function renderMetricRow(parent, name, valueText, options = {}) {
 }
 
 // --- Appearance settings (independent of blinding/randomization) ---
-themeSelect.addEventListener("change", () => {
+function showReviewTheme() {
   document.body.classList.toggle("dark-theme", themeSelect.value === "dark");
-});
-fontSelect.addEventListener("change", () => {
+}
+function showReviewFont() {
   document.body.style.fontFamily = fontSelect.value === "thmanyah"
     ? '"ThmanyahLocalProbe", system-ui, sans-serif' : "system-ui, sans-serif";
+}
+
+themeSelect.value = readAppearance("theme", "light");
+showReviewTheme();
+themeSelect.addEventListener("change", () => {
+  showReviewTheme();
+  saveAppearance("theme", themeSelect.value);
+});
+fontSelect.addEventListener("change", () => {
+  showReviewFont();
+  saveAppearance("font", fontSelect.value === "thmanyah" ? "thmanyah" : "system");
 });
 async function detectLocalThmanyah() {
   const option = fontSelect.querySelector('option[value="thmanyah"]');
@@ -88,6 +100,10 @@ async function detectLocalThmanyah() {
     document.fonts.add(face);
     option.disabled = false;
     option.textContent = "خط ثمانية";
+    if (readAppearance("font", "system") === "thmanyah") {
+      fontSelect.value = "thmanyah";
+      showReviewFont();
+    }
     status.textContent = "خط ثمانية مثبت محليًا على هذا الجهاز ومتاح لهذه الصفحة.";
   } catch {
     option.textContent = "ثمانية (ثبّته محليًا أولًا)";
