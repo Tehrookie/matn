@@ -260,6 +260,12 @@ const experimentStatuses = {
 let pendingCreate;
 let requestRevision = 0;
 let pollTimer;
+let pollRevision = 0;
+
+function stopMonitoring() {
+  ++pollRevision;
+  clearTimeout(pollTimer);
+}
 
 function showRecentExperiment(id = null) {
   try {
@@ -303,15 +309,15 @@ function reportExperiment(exp) {
 }
 
 function monitorExperiment(id, includePlanned = false) {
-  clearTimeout(pollTimer);
-  const revision = requestRevision;
+  stopMonitoring();
+  const revision = pollRevision;
   const schedule = (delay) => { pollTimer = setTimeout(refresh, delay); };
 
   async function refresh() {
-    if (revision !== requestRevision) return;
+    if (revision !== pollRevision) return;
     try {
       const exp = await readExperiment(id);
-      if (revision !== requestRevision) return;
+      if (revision !== pollRevision) return;
       const before = currentExperiment;
       const changes = before.status !== exp.status || before.trials.some((trial, index) =>
         trial.status !== exp.trials[index]?.status || trial.operationRunId !== exp.trials[index]?.operationRunId);
@@ -324,7 +330,7 @@ function monitorExperiment(id, includePlanned = false) {
       }
       if (exp.status === "Running" || (includePlanned && startBtn.disabled && exp.status === "Planned")) schedule(3000);
     } catch (error) {
-      if (revision !== requestRevision) return;
+      if (revision !== pollRevision) return;
       if ([401, 403, 404].includes(error.status)) {
         statusMessage.textContent = "تعذر الوصول إلى حالة التجربة. أعد فتحها للمحاولة مجددًا.";
         return;
@@ -338,6 +344,7 @@ function monitorExperiment(id, includePlanned = false) {
 }
 
 function showExperiment(exp) {
+  stopMonitoring();
   resetReview();
   currentExperiment = exp;
   const url = new URL(location.href);
@@ -391,7 +398,7 @@ async function startExperiment(exp) {
     if (revision !== requestRevision) return;
     const view = await completeExperiment(started);
     if (revision !== requestRevision) return;
-    clearTimeout(pollTimer);
+    stopMonitoring();
     currentExperiment = view;
     renderCurrentExperiment();
     populateManualSample();
@@ -482,7 +489,6 @@ createForm.addEventListener("submit", async (event) => {
     fileInput.value = "";
     createStatus.textContent = "";
     ++requestRevision;
-    clearTimeout(pollTimer);
     showExperiment(exp);
     void startExperiment(exp);
   } catch (error) {
@@ -495,7 +501,7 @@ createForm.addEventListener("submit", async (event) => {
 async function loadExperiment(id) {
   if (!id || loadBtn.disabled) return;
   const revision = ++requestRevision;
-  clearTimeout(pollTimer);
+  stopMonitoring();
   loadBtn.disabled = createBtn.disabled = true;
   statusMessage.textContent = "جارٍ فتح التجربة…";
   statusMessage.className = "";

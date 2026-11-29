@@ -183,12 +183,12 @@ test("review shows and saves the same repetition without changing evaluation or 
         let body = ""; for await (const chunk of request) body += chunk;
         createdManifest = validateExperimentManifest(JSON.parse(body));
         return json({ id: "browser-upload", name: createdManifest.name, manifest: createdManifest,
-          status: "Planned", trials: [], selections: [] }, 201);
+          status: "Planned", trials: [], selections: [], paretoFront: [] }, 201);
       }
       if (url.pathname === "/api/experiments/browser-upload/start" && request.method === "POST") {
         startedExperimentId = url.pathname.split("/")[3];
         return json({ id: startedExperimentId, name: createdManifest.name, manifest: createdManifest,
-          status: "Completed", trials: [], selections: [] });
+          status: "Completed", trials: [], selections: [], paretoFront: [] });
       }
       if (url.pathname === "/test/grants-available") { grantsAvailable = true; return json({}); }
       if (url.pathname === "/api/easy-mode-grants") return grantsAvailable
