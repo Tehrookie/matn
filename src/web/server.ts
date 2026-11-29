@@ -158,6 +158,7 @@ export function createWebServer(options: {
       }
 
       const requestedPath = request.url === "/app.js" ? "app.js"
+        : request.url === "/platform.css" ? "platform.css"
         : request.url === "/list-pages.js" ? "list-pages.js"
         : request.url === "/operation-events.js" ? "operation-events.js"
         : request.url === "/experiment-review" ? "experiment-review.html"

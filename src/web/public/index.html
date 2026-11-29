@@ -4,38 +4,84 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>منصة المعالجة الشخصية</title>
-    <style>
-      :root { color-scheme: dark; font-family: system-ui, sans-serif; }
-      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0d1117; color: #e6edf3; }
-      main { width: min(38rem, calc(100% - 3rem)); padding: 2rem; border: 1px solid #30363d; border-radius: 1rem; background: #161b22; }
-      h1 { margin-top: 0; font-size: 1.5rem; }
-      [data-state="ready"] { color: #3fb950; }
-      [data-state="not_ready"] { color: #f85149; }
-      dl { display: grid; grid-template-columns: 1fr auto; gap: .75rem; }
-      dd { margin: 0; font-family: ui-monospace, monospace; }
-      form { display: grid; gap: .75rem; margin-top: 2rem; }
-      input, select, button { font: inherit; padding: .7rem; border-radius: .5rem; border: 1px solid #30363d; background: #0d1117; color: inherit; }
-      input { direction: ltr; }
-      select { background: #0d1117; color: inherit; }
-      button { cursor: pointer; background: #238636; color: white; }
-      button:disabled { cursor: wait; opacity: .65; }
-      #operation-cancellation { margin-top: 1rem; }
-      #operation-details, #comparison-details { margin-top: 1rem; padding: 1rem; background: #0d1117; border-radius: .5rem; white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 0.9rem; }
-    </style>
-  </head>
-  <body>
-    <nav><a href="/experiment-review">مراجعة نتائج Experiment</a></nav>
-    <main>
-      <h1>حالة المنصة</h1>
-      <p id="summary" role="status" aria-live="polite">جارٍ التحقق…</p>
-      <dl>
-        <dt>API</dt><dd id="api">—</dd>
-        <dt>PostgreSQL</dt><dd id="database">—</dd>
-        <dt>Redis</dt><dd id="cache">—</dd>
-        <dt>Migration</dt><dd id="migration">—</dd>
-        <dt>Client capabilities</dt><dd id="capabilities">—</dd>
-      </dl>
-      <section aria-labelledby="artifact-display-title">
+    <link rel="stylesheet" href="/platform.css" />
+  </head><body class="matn-home"><div class="app-shell"><nav class="rail" aria-label="التنقل الرئيسي"><a class="brand" href="/" aria-label="متن">مـ</a><a class="rail-item" href="/" aria-current="page"><span aria-hidden="true">⌂</span><small>الرئيسية</small></a>
+<a class="rail-item" href="/#processing"><span aria-hidden="true">↻</span><small>المعالجة</small></a>
+<a class="rail-item" href="/experiment-review"><span aria-hidden="true">◫</span><small>التجارب</small></a>
+<a class="rail-item" href="/#artifacts"><span aria-hidden="true">◇</span><small>الملفات</small></a>
+<a class="rail-item" href="/#settings"><span aria-hidden="true">⚙</span><small>الإعدادات</small></a></nav><div class="workspace"><header class="topbar"><strong>متن · منصة المعالجة</strong><span id="summary" role="status" aria-live="polite">جارٍ التحقق…</span></header>
+    <main class="matn-body"><h1 id="processing">معالجة المستندات والصوت</h1><div class="matn-grid"><div class="landing-card">      <form id="local-ocr-form">
+        <h2>OCR محلي للملفات الخاصة</h2>
+        <label for="local-ocr-artifact">معرّف PDF المقبول</label>
+        <input id="local-ocr-artifact" name="artifactId" autocomplete="off" />
+        <label for="ocr-file">أو ارفع ملف PDF</label>
+        <input id="ocr-file" type="file" accept="application/pdf,.pdf" />
+        <fieldset><legend>محركات القراءة</legend>
+          <label><input type="checkbox" name="profileRevisionId" value="019c0000-0000-7000-8000-000000000525" checked /> Surya · جودة عالية</label>
+          <label><input type="checkbox" name="profileRevisionId" value="019c0000-0000-7000-8000-000000000535" /> Paddle · سريع</label>
+        </fieldset>
+        <p id="local-ocr-warning" role="status">المعالجة محلية. راجع الأرقام والكلمات، خصوصًا عند استخدام Paddle السريع.</p>
+        <button type="submit">شغّل المحركات المحددة</button>
+      <ul id="ocr-runs" aria-live="polite"></ul>
+      </form></div>
+<div class="landing-card">      <form id="pdf-inspection-form">
+        <h2>تشغيل فحص PDF</h2>
+        <label for="artifact-id">معرّف Artifact المقبولة</label>
+        <input id="artifact-id" name="artifactId" required autocomplete="off" />
+        <button type="submit">ابدأ الفحص المحلي</button>
+      </form></div>
+<div class="landing-card">      <form id="transcribe-form">
+        <h2>تشغيل تفريغ صوتي (Transcribe)</h2>
+        <label for="transcribe-artifact-id">معرّف صوت WAV المقبول</label>
+        <input id="transcribe-artifact-id" name="artifactId" required autocomplete="off" />
+        <label for="transcribe-mode">مكان المعالجة</label>
+        <select id="transcribe-mode" name="mode">
+          <option value="local" selected>محلي — يبقى الصوت على المنصة</option>
+          <option value="cloud">سحابي — يتطلب موافقة على إرسال الصوت</option>
+        </select>
+        <fieldset id="transcribe-cloud-options" hidden disabled>
+          <legend>النموذج السحابي</legend>
+          <label for="transcribe-model">اختر النموذج</label>
+          <select id="transcribe-model" name="model"><option value="">تلقائي — MAI Transcribe 2</option></select>
+          <p id="transcribe-model-note" aria-live="polite"></p>
+        </fieldset>
+        <fieldset id="transcribe-local-options">
+          <legend>الموديل المحلي</legend>
+          <p>Whisper large-v3 — الجودة المعتمدة، يعمل محليًا دون رفع الصوت.</p>
+        </fieldset>
+        <button type="submit">ابدأ التفريغ الصوتي</button>
+      </form></div></div><div class="matn-grid"><div class="landing-card">      <form id="azure-form">
+        <h2>Azure للملفات المسموح بإرسالها خارجيًا</h2>
+        <p>PDF حتى 2000 صفحة للمورد المدفوع؛ راجع تقدير التكلفة قبل الموافقة. يتطلب موافقة إرسال أو منحة سابقة صالحة؛ لا يُرسل الملف الخاص تلقائيًا.</p>
+        <label for="azure-artifact-id">معرّف PDF المقبول</label>
+        <input id="azure-artifact-id" name="artifactId" required autocomplete="off" />
+        <label for="azure-model">نموذج Azure</label>
+        <select id="azure-model" name="model">
+          <option value="01990000-0000-7000-8000-0000000000c1">Read</option>
+          <option value="01990000-0000-7000-8000-0000000000c2" selected>Layout — الخيار السحابي الموصى به</option>
+        </select>
+        <button type="submit">ابدأ معالجة Azure</button>
+      </form></div>
+<div class="landing-card">      <section aria-labelledby="operation-heading">
+        <h2 id="operation-heading">مراحل التنفيذ</h2>
+        <p id="operation-status" role="status" aria-live="polite">لم يبدأ تشغيل بعد.</p>
+        <div id="operation-details" hidden></div>
+        <form id="operation-diagnostics-form">
+          <label for="diagnostics-operation-id">معرّف Operation Run للتشخيص</label>
+          <input id="diagnostics-operation-id" required autocomplete="off" />
+          <button type="submit">اطلب تشخيصًا آمنًا</button>
+        </form>
+        <pre id="operation-diagnostics" role="status" aria-live="polite" hidden></pre>
+        <form id="disclosure-approval" hidden>
+          <label><input type="checkbox" name="confirmed" required /> راجعت الغرض والوجهة والحمولة والتكلفة وأوافق على الإرسال الخارجي</label>
+          <button type="submit">وافق على خطة الإفصاح</button>
+        </form>
+        <form id="operation-cancellation" hidden>
+          <label for="cancellation-reason">سبب الإلغاء</label>
+          <input id="cancellation-reason" name="reason" required maxlength="500" />
+          <button type="submit">اطلب الإلغاء الآمن</button>
+        </form>
+      </section></div></div><h2 id="artifacts">الملفات</h2><div class="matn-grid"><div class="landing-card">      <section aria-labelledby="artifact-display-title">
         <h2 id="artifact-display-title">بيانات عرض Artifact</h2>
         <form id="artifact-display-load">
           <label for="display-artifact-id">معرّف Artifact</label>
@@ -54,38 +100,7 @@
           <button id="artifact-display-save" type="submit">حفظ بيانات العرض</button>
         </form>
         <p id="artifact-display-status" role="status" aria-live="polite"></p>
-      </section>
-      <form id="pdf-inspection-form">
-        <h2>تشغيل فحص PDF</h2>
-        <label for="artifact-id">معرّف Artifact المقبولة</label>
-        <input id="artifact-id" name="artifactId" required autocomplete="off" />
-        <button type="submit">ابدأ الفحص المحلي</button>
-      </form>
-      <form id="local-ocr-form">
-        <h2>OCR محلي للملفات الخاصة</h2>
-        <label for="local-ocr-artifact">معرّف PDF المقبول</label>
-        <input id="local-ocr-artifact" name="artifactId" required autocomplete="off" />
-        <label for="local-ocr-mode">المحرك</label>
-        <select id="local-ocr-mode" name="profileRevisionId">
-          <option value="019c0000-0000-7000-8000-000000000525" selected>جودة عالية — Surya (أبطأ)</option>
-          <option value="019c0000-0000-7000-8000-000000000535">سريع — Paddle</option>
-        </select>
-        <p id="local-ocr-warning" role="status">المعالجة محلية. راجع الأرقام والمعنى قبل الاعتماد على الناتج.</p>
-        <button type="submit">ابدأ OCR محليًا</button>
-      </form>
-      <form id="azure-form">
-        <h2>Azure للملفات المسموح بإرسالها خارجيًا</h2>
-        <p>PDF حتى 2000 صفحة للمورد المدفوع؛ راجع تقدير التكلفة قبل الموافقة. يتطلب موافقة إرسال أو منحة سابقة صالحة؛ لا يُرسل الملف الخاص تلقائيًا.</p>
-        <label for="azure-artifact-id">معرّف PDF المقبول</label>
-        <input id="azure-artifact-id" name="artifactId" required autocomplete="off" />
-        <label for="azure-model">نموذج Azure</label>
-        <select id="azure-model" name="model">
-          <option value="01990000-0000-7000-8000-0000000000c1">Read</option>
-          <option value="01990000-0000-7000-8000-0000000000c2" selected>Layout — الخيار السحابي الموصى به</option>
-        </select>
-        <button type="submit">ابدأ معالجة Azure</button>
-      </form>
-      <section aria-labelledby="easy-mode-heading">
+      </section></div></div><h2 id="settings">الإعدادات</h2><div class="matn-grid"><div class="landing-card">      <section aria-labelledby="easy-mode-heading">
         <h2 id="easy-mode-heading">منح Easy Mode</h2>
         <p>تسمح المنحة بإرسال PDF مسبقًا لمراجعة مزوّد واحدة ونطاق وجهة واحد. يمكن إلغاؤها في أي وقت.</p>
         <form id="easy-mode-form">
@@ -108,49 +123,8 @@
         </form>
         <p id="easy-mode-status" role="status" aria-live="polite"></p>
         <ul id="easy-mode-list"></ul>
-      </section>
-      <form id="transcribe-form">
-        <h2>تشغيل تفريغ صوتي (Transcribe)</h2>
-        <label for="transcribe-artifact-id">معرّف صوت WAV المقبول</label>
-        <input id="transcribe-artifact-id" name="artifactId" required autocomplete="off" />
-        <label for="transcribe-mode">مكان المعالجة</label>
-        <select id="transcribe-mode" name="mode">
-          <option value="local" selected>محلي — يبقى الصوت على المنصة</option>
-          <option value="cloud">سحابي — يتطلب موافقة على إرسال الصوت</option>
-        </select>
-        <fieldset id="transcribe-cloud-options" hidden disabled>
-          <legend>النموذج السحابي</legend>
-          <label for="transcribe-model">اختر النموذج</label>
-          <select id="transcribe-model" name="model"><option value="">تلقائي — MAI Transcribe 2</option></select>
-          <p id="transcribe-model-note" aria-live="polite"></p>
-        </fieldset>
-        <fieldset id="transcribe-local-options">
-          <legend>الموديل المحلي</legend>
-          <p>Whisper large-v3 — الجودة المعتمدة، يعمل محليًا دون رفع الصوت.</p>
-        </fieldset>
-        <button type="submit">ابدأ التفريغ الصوتي</button>
-      </form>
-      <section aria-labelledby="operation-heading">
-        <h2 id="operation-heading">مراحل التنفيذ</h2>
-        <p id="operation-status" role="status" aria-live="polite">لم يبدأ تشغيل بعد.</p>
-        <div id="operation-details" hidden></div>
-        <form id="operation-diagnostics-form">
-          <label for="diagnostics-operation-id">معرّف Operation Run للتشخيص</label>
-          <input id="diagnostics-operation-id" required autocomplete="off" />
-          <button type="submit">اطلب تشخيصًا آمنًا</button>
-        </form>
-        <pre id="operation-diagnostics" role="status" aria-live="polite" hidden></pre>
-        <form id="disclosure-approval" hidden>
-          <label><input type="checkbox" name="confirmed" required /> راجعت الغرض والوجهة والحمولة والتكلفة وأوافق على الإرسال الخارجي</label>
-          <button type="submit">وافق على خطة الإفصاح</button>
-        </form>
-        <form id="operation-cancellation" hidden>
-          <label for="cancellation-reason">سبب الإلغاء</label>
-          <input id="cancellation-reason" name="reason" required maxlength="500" />
-          <button type="submit">اطلب الإلغاء الآمن</button>
-        </form>
-      </section>
-      <section aria-labelledby="backup-heading">
+      </section></div>
+<div class="landing-card">      <section aria-labelledby="backup-heading">
         <h2 id="backup-heading">النسخ الاحتياطي والتحقق (Verified Backup)</h2>
         <form id="backup-form">
           <label for="backup-recovery-key">مفتاح الاستعادة (اختياري للتحقق من تشفير الأسرار)</label>
@@ -163,8 +137,11 @@
           <h3>النسخ الاحتياطية المسجلة</h3>
           <ul id="backup-list"></ul>
         </div>
-      </section>
-    </main>
-    <script type="module" src="/app.js"></script>
-  </body>
-</html>
+      </section></div>
+<div class="landing-card"><details><summary>حالة المنصة</summary><dl>
+        <dt>API</dt><dd id="api">—</dd>
+        <dt>PostgreSQL</dt><dd id="database">—</dd>
+        <dt>Redis</dt><dd id="cache">—</dd>
+        <dt>Migration</dt><dd id="migration">—</dd>
+        <dt>Client capabilities</dt><dd id="capabilities">—</dd>
+      </dl></details></div></div></main></div></div><script type="module" src="/app.js"></script></body></html>

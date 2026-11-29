@@ -459,28 +459,93 @@ if (backupForm) {
 
 
 const localOcrForm = document.querySelector("#local-ocr-form");
-localOcrForm.elements.profileRevisionId.addEventListener("change", () => {
-  document.querySelector("#local-ocr-warning").textContent = localOcrForm.elements.profileRevisionId.value.endsWith("535")
-    ? "تنبيه: Paddle السريع قد يفقد أرقامًا أو كلمات مهمة. راجعها من المصدر؛ لا توجد قراءة ثانية أو تصحيح تلقائي."
-    : "المعالجة محلية. Surya أبطأ، وراجع الأرقام والمعنى قبل الاعتماد على الناتج.";
-});
+async function ocrCommand(path, method, payload, key, contentType = "application/json") {
+  const response = await fetch("/api/" + path, {
+    method,
+    headers: { "content-type": contentType, "idempotency-key": key },
+    body: payload,
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error?.message ?? `فشلت العملية (${response.status})`);
+  return result;
+}
+
+let uploadAttempt;
+async function uploadPdf(file) {
+  if (file.size > 100 * 1024 * 1024 || !file.size) throw new Error("اختر ملفًا بحجم يصل إلى 100 MiB.");
+  if (uploadAttempt?.file !== file) {
+    uploadAttempt = { file, create: crypto.randomUUID(), upload: crypto.randomUUID(), finalize: crypto.randomUUID() };
+  }
+  const attempt = uploadAttempt;
+  const bytes = await file.arrayBuffer();
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  const session = await ocrCommand("ingestion-sessions", "POST", JSON.stringify({
+    originalName: file.name, declaredMediaType: "application/pdf", expectedSizeBytes: file.size,
+    expectedSha256: Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join(""),
+  }), attempt.create);
+  const path = `ingestion-requests/${session.id}`;
+  await ocrCommand(path + "/content", "PUT", bytes, attempt.upload, "application/pdf");
+  const accepted = await ocrCommand(path + "/finalize", "POST", undefined, attempt.finalize);
+  if (accepted.status !== "Accepted" || !accepted.artifactId) throw new Error("تعذر قبول ملف PDF.");
+  return accepted.artifactId;
+}
+
+const pendingOcr = new Map();
 localOcrForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  const submit = localOcrForm.querySelector('button[type="submit"]');
+  const fileInput = localOcrForm.querySelector('input[type="file"]');
+  const file = fileInput.files[0];
+  const profiles = [...localOcrForm.querySelectorAll('input[name="profileRevisionId"]:checked')];
+  const message = document.querySelector("#local-ocr-warning");
+  let artifactId = localOcrForm.elements.artifactId.value.trim();
+  if (!profiles.length || Boolean(file) === Boolean(artifactId)) {
+    message.textContent = "اختر محركًا واحدًا على الأقل، وحدد ملف PDF أو معرّف ملف موجود.";
+    return;
+  }
+  submit.disabled = true;
   try {
-    const response = await fetch("/api/operation-runs", { method: "POST",
-      headers: { "Content-Type": "application/json", "idempotency-key": crypto.randomUUID() },
-      body: JSON.stringify({ capability: "OcrScannedPdf", artifactId: localOcrForm.elements.artifactId.value.trim(),
-        profileRevisionId: localOcrForm.elements.profileRevisionId.value }),
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error?.message ?? "تعذر بدء OCR المحلي");
-    renderOperation(result);
-    await followOperation(result.id);
+    if (file) {
+      message.textContent = "جارٍ رفع الملف…";
+      artifactId = await uploadPdf(file);
+      localOcrForm.elements.artifactId.value = artifactId;
+      fileInput.value = "";
+      uploadAttempt = undefined;
+    }
+    for (const profile of profiles) {
+      const profileRevisionId = profile.value;
+      const payload = JSON.stringify({ capability: "OcrScannedPdf", artifactId, profileRevisionId });
+      if (!pendingOcr.has(payload)) pendingOcr.set(payload, crypto.randomUUID());
+      const run = await ocrCommand("operation-runs", "POST", payload, pendingOcr.get(payload));
+      pendingOcr.delete(payload);
+      const item = document.createElement("li");
+      const name = profile.parentElement.textContent.trim();
+      item.textContent = `${name} · ${run.id} · ${run.status}`;
+      document.querySelector("#ocr-runs").append(item);
+      profile.checked = false;
+      void followOperationEvents({
+        operationRunId: run.id, readOperation: getOperation,
+        readEvents: (id, cursor) => fetch(`/api/operation-runs/${id}/events`, {
+          headers: { accept: "text/event-stream", "last-event-id": String(cursor) },
+        }),
+        onOperation: current => {
+          item.textContent = `${name} · ${run.id} · ${current.status}`;
+          if (profiles.length === 1) renderOperation(current);
+          if (current.result) {
+            const details = document.createElement("pre");
+            details.textContent = JSON.stringify(current.result, null, 2);
+            item.append(details);
+          }
+        },
+      }).catch(() => { item.append(" · تعذر تحديث الحالة"); });
+    }
+    message.textContent = "أُرسلت طلبات التشغيل. راجع الأرقام والكلمات في النتائج.";
   } catch (error) {
-    operationStatus.textContent = error instanceof Error ? error.message : "تعذر بدء OCR المحلي";
+    message.textContent = error instanceof Error ? error.message : "تعذر بدء المعالجة.";
+  } finally {
+    submit.disabled = false;
   }
 });
-
 
 // Display values are plain text: assign value/textContent only, never innerHTML.
 const displayLoad = document.querySelector("#artifact-display-load");
