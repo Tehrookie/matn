@@ -161,7 +161,7 @@ export function createWebServer(options: {
       const requestedPath = pathname === "/" || pathname === "/experiment-review"
         ? "experiment-review.html"
         : pathname === "/workspace" ? "index.html"
-        : ["/app.js", "/platform.css", "/list-pages.js", "/operation-events.js", "/pdf-ingestion.js",
+        : ["/app.js", "/platform.css", "/design-d.css", "/list-pages.js", "/operation-events.js", "/pdf-ingestion.js",
           "/experiment-review.js", "/document-ir-preview.js"].includes(pathname) ? pathname.slice(1)
         : undefined;
       if (!requestedPath) {

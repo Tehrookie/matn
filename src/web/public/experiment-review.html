@@ -507,12 +507,38 @@
         <a class="rail-item" href="/workspace#artifacts"><span aria-hidden="true">◇</span><small>الملفات</small></a>
         <a class="rail-item" href="/workspace#settings"><span aria-hidden="true">⚙</span><small>الإعدادات</small></a>
       </nav>
-      <div class="workspace"><header class="topbar"><strong>متن · التجارب</strong></header><main class="matn-body">
-    <header class="page-heading">
-      <h1>مقارنة نتائج معالجة المستندات</h1>
+      <div class="workspace">
+        <header class="topbar">
+          <strong>متن · التجارب</strong>
+          <div class="top-actions">
+            <div id="security-state" class="security-state mode" role="status"><strong>جارٍ قراءة حالة التفويض…</strong><small></small></div>
+            <div class="topbar-appearance-controls" aria-label="المظهر">
+              <label>الخط
+                <select id="font-select" aria-describedby="font-status">
+                  <option value="system-ui, sans-serif">النظام</option>
+                  <option value="thmanyah" disabled>ثمانية</option>
+                </select>
+              </label>
+              <label>الثيم
+                <select id="theme-select">
+                  <option value="light">فاتح</option>
+                  <option value="dark">داكن</option>
+                </select>
+              </label>
+            </div>
+            <span id="font-status" hidden></span>
+          </div>
+        </header>
+        <main class="matn-body synthesis">
+    <header class="page-heading synthesis-heading">
+      <h1>قارن النتائج، اقرأ المستند، ثم وثّق قرارك</h1>
+      <div class="heading-actions">
+        <button type="button" id="open-existing" class="secondary">فتح تجربة محفوظة</button>
+        <button type="button" id="open-create" class="primary">مقارنة PDF جديدة</button>
+      </div>
     </header>
 
-    <ol id="review-progress" class="review-progress" aria-label="مراحل مراجعة التجربة">
+    <ol id="review-progress" class="review-progress synthesis-steps" aria-label="مراحل مراجعة التجربة">
       <li class="current"><span class="step-dot">1</span> إعداد التجربة</li>
       <li><span class="step-dot">2</span> موافقة الإرسال</li>
       <li><span class="step-dot">3</span> مقارنة النتائج</li>
@@ -550,44 +576,27 @@
       <button type="button" id="start-experiment" hidden>ابدأ تشغيل التجربة</button>
     </div>
 
-    <div class="toolbar">
-      <div class="controls" id="comparison-controls" hidden>
-        <label for="case-select">الحالة
-          <select id="case-select"></select>
+    <div class="evaluation-controls" id="comparison-controls" hidden>
+      <strong>خيارات التقييم</strong>
+      <label for="case-select">الحالة
+        <select id="case-select"></select>
+      </label>
+      <label for="variant-page">مجموعة النتائج
+        <select id="variant-page"></select>
+      </label>
+      <div class="evaluation-toggles">
+        <label class="evaluation-toggle">
+          <input type="checkbox" id="blinding-toggle" checked /><i aria-hidden="true"></i><span>إخفاء هوية المحركات</span>
         </label>
-        <label for="variant-page">مجموعة النتائج
-          <select id="variant-page"></select>
+        <label class="evaluation-toggle">
+          <input type="checkbox" id="randomize-toggle" checked /><i aria-hidden="true"></i><span>عشوائية الترتيب</span>
         </label>
-        <fieldset><legend>خيارات التقييم</legend><label>
-          <input type="checkbox" id="blinding-toggle" checked /> تعمية الأسماء
-        </label><label>
-          <input type="checkbox" id="randomize-toggle" checked /> عشوائية الترتيب
-        </label></fieldset>
-      </div>
-      <div class="controls appearance-controls">
-        <div id="security-state" class="security-state" role="status"><strong>جارٍ قراءة حالة التفويض…</strong><small></small></div>
-        <fieldset><legend>المظهر</legend>
-        <label>
-          الخط
-          <select id="font-select">
-            <option value="system-ui, sans-serif">النظام</option>
-            <option value="thmanyah" disabled>ثمانية (جارٍ التحقق…)</option>
-          </select>
-        </label>
-        <label>
-          الثيم
-          <select id="theme-select">
-            <option value="light">فاتح</option>
-            <option value="dark">داكن</option>
-          </select>
-        </label></fieldset>
-        <small id="font-status"></small>
       </div>
     </div>
 
     <!-- Step 1: security approval. Disclosure Approval is never mixed with a
          quality judgement, and an external Variant cannot start without it. -->
-    <section id="step-approval" class="review-step" hidden>
+    <section id="step-approval" class="review-step disclosure-banner" hidden>
       <h2><span class="step-number">2</span> موافقة Disclosure</h2>
       <p class="step-summary">
         كل Variant خارجي ينتظر موافقة مطابقة قبل أن يبدأ. هذه الخطوة موافقة أمنية فقط
@@ -601,7 +610,7 @@
       <h2><span class="step-number">3</span> النتائج</h2>
       <p class="step-summary">مراجعة محايدة للمحتوى والمقاييس والموارد والتكلفة والتحذيرات.</p>
 
-      <div id="results-container" class="results-grid" hidden></div>
+      <div id="results-container" class="results-grid synthesis-grid" hidden></div>
 
       <details id="review-steps-section" class="pareto-section" hidden>
           <summary>خطوات المراجعة</summary>
@@ -662,7 +671,7 @@
       <p class="step-summary">
         القرار هنا حكم على الجودة فقط. لا يغيّر الافتراضيات ولا يبدأ أي إرسال خارجي.
       </p>
-      <div class="selection-section" id="selection-section" hidden>
+      <div class="selection-section synthesis-decision" id="selection-section" hidden>
         <p id="selected-result-summary" role="status">اختر نتيجة مؤهلة من البطاقات أو القائمة، ثم وثّق القرار.</p>
         <form class="selection-form" id="selection-form">
           <label for="select-trial">Trial مؤهلة</label>

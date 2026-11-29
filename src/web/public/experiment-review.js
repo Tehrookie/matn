@@ -234,6 +234,16 @@ const createForm = document.querySelector("#create-experiment-form");
 const createStatus = document.querySelector("#create-status");
 const fileInput = document.querySelector("#experiment-file");
 const createBtn = createForm.querySelector('button[type="submit"]');
+const createPanel = document.querySelector("#create-experiment-panel");
+const loadPanel = document.querySelector("#load-experiment-panel");
+document.querySelector("#open-create").addEventListener("click", () => {
+  createPanel.open = true;
+  fileInput.focus();
+});
+document.querySelector("#open-existing").addEventListener("click", () => {
+  loadPanel.open = true;
+  experimentIdInput.focus();
+});
 const startBtn = document.querySelector("#start-experiment");
 const recentLink = document.querySelector("#recent-experiment");
 const recentKey = "matn.recentExperiment";
@@ -334,8 +344,8 @@ function showExperiment(exp) {
   url.searchParams.set("experiment", exp.id);
   history.replaceState(null, "", url);
   experimentIdInput.value = exp.id;
-  document.querySelector("#create-experiment-panel").open = false;
-  document.querySelector("#load-experiment-panel").open = false;
+  createPanel.open = false;
+  loadPanel.open = false;
   showRecentExperiment(exp.id);
   randomizedVariants = shuffle(exp.manifest.variants);
   caseSelect.replaceChildren(...exp.manifest.inputSet.cases.map((inputCase) => {
@@ -497,7 +507,7 @@ async function loadExperiment(id) {
     statusMessage.textContent = `تعذر فتح التجربة. ${error.message}`;
     statusMessage.className = "error";
     startBtn.disabled = false;
-    document.querySelector("#load-experiment-panel").open = true;
+    loadPanel.open = true;
   } finally {
     if (revision === requestRevision) loadBtn.disabled = createBtn.disabled = false;
   }
@@ -680,12 +690,12 @@ function renderCurrentExperiment() {
     const isRunning = !awaitingApproval && exp.status !== "Planned" && variantTrials.some((trial) => ["Pending", "Running"].includes(trial.status));
 
     const card = document.createElement("article");
-    card.className = `result-card${awaitingApproval || held || isRunning ? " waiting" : isIneligible ? " ineligible" : ""}`;
+    card.className = `result-card synthesis-card${awaitingApproval || held || isRunning ? " waiting" : isIneligible ? " ineligible" : ""}`;
     card.dataset.variantId = variant.variantId;
     card.classList.toggle("selected", Boolean(succeededTrial) && succeededTrial.id === chosenTrialId);
 
     // Header
-    const header = document.createElement("div");
+    const header = document.createElement("header");
     header.className = "card-header";
     const label = document.createElement("span");
     label.className = "variant-label";
@@ -707,7 +717,7 @@ function renderCurrentExperiment() {
     eligBadge.className = `eligibility-badge ${awaitingApproval || held || isRunning ? "waiting" : isIneligible ? "ineligible" : "eligible"}`;
     eligBadge.textContent = awaitingApproval ? "بانتظار موافقة Disclosure"
       : held ? "Workflow موقوفة بانتظار قرار Owner" : isRunning ? "جارٍ التنفيذ" : exp.status === "Planned" ? "لم يبدأ" : isIneligible ? "غير مؤهل" : "مؤهل";
-    eligSection.appendChild(eligBadge);
+    header.appendChild(eligBadge);
     if (isIneligible && !awaitingApproval && !held && !isRunning && ineligibleTrials.length > 0) {
       const firstFailed = succeededTrial?.eligibilityOutcome?.failedGates
         ?? ineligibleTrials[0]?.eligibilityOutcome?.failedGates;
@@ -722,13 +732,14 @@ function renderCurrentExperiment() {
     if (observedTrial?.workflowRunId) renderMetricRow(eligSection, "Workflow Run", observedTrial.workflowRunId);
     if (observedTrial?.waitingReason) renderMetricRow(eligSection, "سبب الانتظار", observedTrial.waitingReason.message);
     if (observedTrial?.executionOutcome?.partial) renderMetricRow(eligSection, "تنفيذ جزئي", "حُفظت مخرجات معتمدة؛ المسار لم يكتمل والنتيجة غير مؤهلة للاختيار.");
-    card.appendChild(eligSection);
+    if (eligSection.childElementCount) card.appendChild(eligSection);
 
     let chooseButton = null;
     if (!isIneligible && succeededTrial?.executionOutcome?.outputArtifacts?.length > 0) {
       const choose = document.createElement("button");
       chooseButton = choose;
       choose.type = "button";
+      choose.className = "choose";
       choose.textContent = "اختر هذه النتيجة";
       choose.setAttribute("aria-label", `اختر ${label.textContent} لتوثيق Result Selection`);
       choose.addEventListener("click", () => {
@@ -756,7 +767,7 @@ function renderCurrentExperiment() {
         });
       }
       const preview = document.createElement("div");
-      preview.className = "output-preview";
+      preview.className = "output-preview invoice-snapshot";
       preview.textContent = "جارٍ تحميل محتوى النتيجة…";
       preview.setAttribute("role", "status");
       contentSection.appendChild(preview);

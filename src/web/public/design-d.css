@@ -1,0 +1,133 @@
+/* Design D's comparison shell. The review page supplies the live states and content. */
+.matn-review .synthesis { max-width: 1540px; padding: 30px 34px 80px; }
+.matn-review .synthesis-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 22px;
+  margin-bottom: 18px;
+}
+.synthesis-heading h1 { font-size: clamp(27px, 2.5vw, 42px); line-height: 1.12; margin: 7px 0 9px; }
+.heading-actions, .top-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.heading-actions button, #start-experiment {
+  border-radius: 10px;
+  padding: 10px 15px;
+  font: inherit;
+  font-weight: 800;
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.heading-actions .primary, #start-experiment { background: var(--text); color: var(--bg-card); }
+.heading-actions .secondary { background: var(--bg-card); color: var(--text); }
+.matn-review .topbar { gap: 14px; }
+.topbar-appearance-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 7px;
+  border-inline: 1px solid var(--border);
+}
+.topbar-appearance-controls label {
+  display: grid;
+  gap: 1px;
+  padding: 5px 8px;
+  color: var(--text-dim);
+  font-size: .75rem;
+  font-weight: 700;
+}
+.topbar-appearance-controls select, .evaluation-controls select {
+  padding: .3rem;
+  color: var(--text);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+.top-actions .mode { min-width: 0; color: var(--green); font-size: .8rem; }
+.top-actions .mode strong { font-size: .85rem; }
+.top-actions .mode small { max-width: 26rem; }
+.review-progress.synthesis-steps { padding: 14px 18px; margin-bottom: 18px; border-radius: 14px; }
+.synthesis-steps li { position: relative; gap: 8px; }
+.synthesis-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 12px;
+  inset-inline-start: calc(100% - 30px);
+  top: 50%;
+  height: 1px;
+  background: var(--border);
+}
+.synthesis-steps .step-dot { width: 25px; height: 25px; flex: 0 0 25px; font-weight: 800; }
+.synthesis-steps .current .step-dot { color: var(--green); background: var(--bg-card); border: 2px solid var(--green); }
+.synthesis-steps .done { color: var(--green); font-weight: 800; }
+.evaluation-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0 0 14px;
+  padding: 12px 15px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+.evaluation-toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+.evaluation-toggle {
+  display: grid;
+  grid-template-columns: 34px auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: .85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.evaluation-toggle input { position: absolute; opacity: 0; }
+.evaluation-toggle i { position: relative; width: 32px; height: 18px; border-radius: 99px; background: #68736e; }
+.evaluation-toggle i::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+}
+.evaluation-toggle:has(:checked) { color: var(--green); border-color: var(--green); }
+.evaluation-toggle input:checked + i { background: var(--green); }
+.evaluation-toggle input:checked + i::after { transform: translateX(-14px); }
+.evaluation-toggle input:focus-visible + i { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.synthesis-grid { gap: 14px; align-items: start; }
+.synthesis-card { border-radius: 17px; padding: 15px; box-shadow: 0 7px 24px rgba(39, 55, 48, .05); }
+.synthesis-card > header { justify-content: space-between; gap: 10px; }
+.synthesis-card .eligibility-badge { margin: 0; }
+.synthesis-card .invoice-snapshot {
+  min-height: 120px;
+  margin: 10px 0 14px;
+  padding: 14px;
+  border-radius: 10px;
+}
+.synthesis-card .choose { width: 100%; border-radius: 10px; font-weight: 800; }
+.synthesis-card.selected .choose { background: var(--green); color: var(--bg-card); }
+.synthesis-decision { border-radius: 16px; box-shadow: var(--shadow); }
+.matn-review .disclosure-banner {
+  padding: 15px 18px;
+  border-color: #efc780;
+  border-radius: 15px;
+  background: #fff3dc;
+}
+.matn-review.dark-theme .disclosure-banner { border-color: #624924; background: #2d2113; }
+@media (max-width: 850px) {
+  .matn-review .synthesis { padding: 18px 16px 40px; }
+  .synthesis-heading { flex-wrap: wrap; }
+  .matn-review .topbar { height: auto; min-height: 60px; padding-block: 6px; flex-wrap: wrap; }
+}
+@media (max-width: 500px) {
+  .synthesis-steps li:not(:last-child)::after { content: none; }
+  .top-actions .mode small { max-width: 100%; }
+}
