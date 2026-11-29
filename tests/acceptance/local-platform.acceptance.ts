@@ -4191,11 +4191,18 @@ test("PDF inspection runs through the real worker and rejects an invalid Candida
     await pool.end();
   }
 
-  const pageResponse = await fetch(baseUrl);
-  assert.equal(pageResponse.status, 200);
-  const page = await pageResponse.text();
-  assert.match(page, /تشغيل فحص PDF/);
-  assert.match(page, /مراحل التنفيذ/);
+  const homeResponse = await fetch(baseUrl);
+  assert.equal(homeResponse.status, 200);
+  const home = await homeResponse.text();
+  assert.match(home, /id="create-experiment-form"/);
+  assert.match(home, /href="\/design-d.css"/);
+  assert.doesNotMatch(home, /INV-008|EXP-024|variant-d\.js/);
+
+  const workspaceResponse = await fetch(`${baseUrl}/workspace`);
+  assert.equal(workspaceResponse.status, 200);
+  const workspace = await workspaceResponse.text();
+  assert.match(workspace, /تشغيل فحص PDF/);
+  assert.match(workspace, /مراحل التنفيذ/);
 });
 
 test("cancellation and expired leases recover through PostgreSQL without adopting stale results", async () => {
