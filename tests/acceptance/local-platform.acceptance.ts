@@ -6861,6 +6861,51 @@ test("MediaFetch supports local media, public URLs, handles auth-required and un
       "sandbox-exec", "fetch", "yt-dlp", "--batch-file", "-",
     ]);
 
+    // Optional audio range produces a canonical WAV excerpt. An invalid range
+    // fails without publishing an Artifact or falling back to the full media.
+    const range = { startSeconds: 1, endSeconds: 2 };
+    for (const [label, audioRange] of [
+      ["excerpt", range],
+      ["reversed", { startSeconds: 1, endSeconds: 0 }],
+      ["out-of-bounds", { startSeconds: 5, endSeconds: 10 }],
+    ] as const) {
+      const excerptSource = await ingestMediaPayload({
+        baseUrl,
+        sessionCookie,
+        journeyId,
+        name: `${label}-bugle.json`,
+        mediaType: "application/vnd.personal-platform.media-source-url+json",
+        payload: Buffer.from(JSON.stringify({
+          url: "https://actions.google.com/sounds/v1/alarms/bugle_tune.ogg", audioRange,
+        })),
+      });
+      const excerptResponse: Response = await fetch(`${baseUrl}/api/operation-runs`, {
+        method: "POST",
+        headers: {
+          cookie: sessionCookie,
+          "content-type": "application/json",
+          "idempotency-key": `acceptance-fetch-${label}-${journeyId}`,
+        },
+        body: JSON.stringify({ capability: "MediaFetch", artifactId: excerptSource.artifact.id }),
+      });
+      assert.equal(excerptResponse.status, 202);
+      const excerptStarted = await excerptResponse.json();
+      const excerpt = await waitForOperationRun({
+        baseUrl, sessionCookie, operationRunId: excerptStarted.id, timeoutMilliseconds: 60_000,
+      });
+      if (label === "excerpt") {
+        assert.equal(excerpt.status, "Succeeded", JSON.stringify(excerpt.error));
+        assert.equal(excerpt.result.mediaType, "audio/wav");
+        assert.equal(excerpt.result.durationSeconds, 1);
+        assert.deepEqual(excerpt.result.audioRange, range);
+        assert.equal(excerpt.outputManifest.outputs.media.length, 1);
+      } else {
+        assert.equal(excerpt.status, "Failed");
+        assert.equal(excerpt.error?.code, "media_validation_failed");
+        assert(!excerpt.outputManifest);
+      }
+    }
+
     // 5. Public URL unavailable (404) via real yt-dlp
     const unavailSource = Buffer.from(JSON.stringify({
       url: "https://example.com/nonexistent-acceptance-media-test-404.mp3",

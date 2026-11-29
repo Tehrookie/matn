@@ -170,7 +170,8 @@ int main(int argc, char **argv) {
   int ocr_validation = argc == 6 && strcmp(argv[1], "validate-ocr") == 0;
   int recovery = argc == 10 && strcmp(argv[1], "recover") == 0;
   int recovery_assembly = argc == 5 && strcmp(argv[1], "assemble-recovered-pages") == 0;
-  int normalize = argc == 6 && strcmp(argv[1], "normalize") == 0;
+  int normalize = (argc == 6 || argc == 8) && strcmp(argv[1], "normalize") == 0;
+  int normalize_excerpt = normalize && argc == 8;
   int transcribe = argc == 7 && strcmp(argv[1], "transcribe") == 0;
   int media_fetch = argc == 8 && strcmp(argv[1], "fetch") == 0;
   if (argc != 4 && !extraction && !docling && !pp_structure && !surya_ocr && !paddle_ocr && !ocr_validation && !recovery && !recovery_assembly && !normalize && !transcribe && !media_fetch) return 64;
@@ -271,8 +272,8 @@ int main(int argc, char **argv) {
       transcribe ? argv[2] : normalize ? argv[2] : recovery_assembly ? "assemble" : recovery ? argv[2] : (paddle_ocr || surya_ocr) ? "ocr" : ocr_validation ? "validate" : argv[(extraction || docling || pp_structure) ? 2 : 1],
       transcribe ? argv[3] : normalize ? argv[3] : recovery_assembly ? argv[2] : recovery ? argv[3] : (paddle_ocr || surya_ocr) ? argv[2] : ocr_validation ? argv[2] : argv[(extraction || docling || pp_structure) ? 3 : 2],
       transcribe ? argv[4] : normalize ? argv[4] : recovery_assembly ? argv[3] : recovery ? argv[4] : (paddle_ocr || surya_ocr) ? argv[3] : ocr_validation ? argv[3] : NULL,
-      transcribe ? argv[5] : recovery ? argv[5] : (paddle_ocr || surya_ocr) ? argv[4] : ocr_validation ? argv[4] : NULL,
-      recovery ? argv[9] : (paddle_ocr || surya_ocr) ? argv[5] : NULL,
+      normalize_excerpt ? argv[6] : transcribe ? argv[5] : recovery ? argv[5] : (paddle_ocr || surya_ocr) ? argv[4] : ocr_validation ? argv[4] : NULL,
+      normalize_excerpt ? argv[7] : recovery ? argv[9] : (paddle_ocr || surya_ocr) ? argv[5] : NULL,
       NULL,
     };
     execve(child_argv[0], child_argv, child_env);

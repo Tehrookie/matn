@@ -39,7 +39,7 @@ def probe_input(input_path: str) -> tuple[str | None, float | None]:
     return None, None
 
 
-def normalize(input_path: str, output_wav_path: str, output_json_path: str) -> None:
+def normalize(input_path: str, output_wav_path: str, output_json_path: str, bounds: list[str]) -> None:
     sandbox_network = assert_network_denied()
 
     if not os.path.isfile(input_path) or os.path.getsize(input_path) == 0:
@@ -51,12 +51,26 @@ def normalize(input_path: str, output_wav_path: str, output_json_path: str) -> N
         sys.stderr.write("media_validation_failed: input media format unreadable or corrupt\n")
         sys.exit(1)
 
+    seek_args = []
+    duration_args = []
+    excerpt_duration = None
+    if bounds:
+        start, end = map(int, bounds)
+        if start < 0 or end <= start or (input_duration is not None and end > input_duration + 0.1):
+            sys.stderr.write("media_validation_failed: excerpt outside input duration\n")
+            sys.exit(1)
+        excerpt_duration = end - start
+        seek_args = ["-ss", str(start)]
+        duration_args = ["-t", str(excerpt_duration)]
+
     cmd = [
         "/usr/bin/ffmpeg",
         "-nostdin",
         "-hide_banner",
         "-loglevel", "error",
+        *seek_args,
         "-i", input_path,
+        *duration_args,
         "-vn",
         "-acodec", "pcm_s16le",
         "-ar", "16000",
@@ -105,6 +119,9 @@ def normalize(input_path: str, output_wav_path: str, output_json_path: str) -> N
         sys.exit(5)
 
     duration_seconds = round(frames / 16000.0, 4)
+    if excerpt_duration is not None and abs(duration_seconds - excerpt_duration) > 0.1:
+        sys.stderr.write("media_validation_failed: excerpt duration differs from requested duration\n")
+        sys.exit(5)
     file_size_bytes = os.path.getsize(output_wav_path)
 
     hasher = hashlib.sha256()
@@ -146,7 +163,7 @@ def normalize(input_path: str, output_wav_path: str, output_json_path: str) -> N
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
-        sys.stderr.write("Usage: media_normalize.py <input> <output_wav> <output_json>\n")
+    if len(sys.argv) not in (4, 6):
+        sys.stderr.write("Usage: media_normalize.py <input> <output_wav> <output_json> [start end]\n")
         sys.exit(64)
-    normalize(sys.argv[1], sys.argv[2], sys.argv[3])
+    normalize(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:])

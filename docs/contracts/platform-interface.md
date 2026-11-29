@@ -455,12 +455,12 @@ The API runs periodic reconciliation to resume uncompleted steps across server r
 The platform provides two modular, composable media capabilities for audio/video pipelines:
 
 ### MediaFetch (`MediaFetch`, `media-fetch-v1`)
-- **Purpose**: Fetch, extract, and validate media from approved URL sources or pass through local media artifacts. MediaFetch does not normalize audio or video.
-- **Inputs**: Artifact of type `application/vnd.personal-platform.media-source-url+json` or `application/json` containing `{"url": "...", "headers": {...}, "cookies": "..."}`, or direct local media artifact.
+- **Purpose**: Fetch, extract, and validate media from approved URL sources or pass through local media artifacts. An optional audio excerpt is returned as normalized audio ready for transcription.
+- **Inputs**: Artifact of type `application/vnd.personal-platform.media-source-url+json` or `application/json` containing `{"url": "...", "headers": {...}, "cookies": "..."}`, or direct local media artifact. A URL descriptor may include `"audioRange": {"startSeconds": 900, "endSeconds": 1500}`. Times are nonnegative whole seconds in source time, with the end after the start and within the source duration. An invalid range fails with `media_validation_failed`.
 - **Outputs**:
   - Primary port `media`: concrete media type (e.g. `video/mp4`, `audio/mpeg`, `audio/wav`, `application/vnd.personal-platform.media`).
-  - Raw evidence: `application/vnd.personal-platform.media-fetch-evidence+json` containing sanitized `sourceUrl` (no query params or credentials), digest, size, title, duration.
-- **Security**: SSRF protection via Fetch Broker (DNS re-resolution, address blocklist, pinned connections, and total egress-byte/time budgets; cross-host redirects must open a newly validated broker connection). Zero secrets in `argv`: temporary `0600` config/cookie files cleaned up immediately in `finally`.
+  - Raw evidence: `application/vnd.personal-platform.media-fetch-evidence+json` containing sanitized `sourceUrl` (no query params or credentials), digest, size, title, and output duration. Excerpt results and raw evidence include the requested `audioRange`.
+- **Security**: SSRF protection via Fetch Broker (DNS re-resolution, address blocklist, pinned connections, and total egress-byte/time budgets; cross-host redirects must open a newly validated broker connection). Zero secrets in `argv`: temporary `0600` config/cookie files cleaned up immediately in `finally`. Excerpt processing prefers the audio stream and runs FFmpeg on the acquired local file under the normalization sandbox's network denial.
 - **Adapter**: `media-fetch` (`media-fetch-adapter-v1`, `yt-dlp==2025.04.30-1`).
 
 ### MediaNormalize (`MediaNormalize`, `media-normalize-v1`)

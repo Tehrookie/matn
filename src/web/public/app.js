@@ -413,7 +413,23 @@ async function normalizeForTranscription(artifactId) {
 }
 
 const linkForm = document.querySelector("#link-processing-form");
+const linkAudioRange = document.querySelector("#link-audio-range");
 let linkUpload;
+
+function showLinkAudioRange() {
+  const transcribing = linkForm.elements.action.value === "transcribe";
+  linkAudioRange.hidden = !transcribing;
+  linkAudioRange.disabled = !transcribing;
+}
+linkForm.elements.action.addEventListener("change", showLinkAudioRange);
+showLinkAudioRange();
+
+function linkTimeSeconds(value) {
+  const arabicDigits = "٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹";
+  const time = value.trim().replace(/[٠-٩۰-۹]/g, digit => String(arabicDigits.indexOf(digit) % 10));
+  if (!/^\d+(?::[0-5]\d){1,2}$/.test(time)) return NaN;
+  return time.split(":").reduce((seconds, part) => seconds * 60 + Number(part), 0);
+}
 
 bindProcessingSubmit(linkForm, async () => {
   const url = new URL(linkForm.elements.sourceUrl.value.trim());
@@ -435,15 +451,38 @@ bindProcessingSubmit(linkForm, async () => {
     return;
   }
 
-  if (linkUpload?.url !== url.href) {
-    const file = new File([JSON.stringify({ url: url.href })], "media-source.json", { type: "application/json" });
-    linkUpload = { url: url.href, attempt: createUpload(file, "application/vnd.personal-platform.media-source-url+json") };
+  let audioRange;
+  if (action === "transcribe") {
+    const startTime = linkForm.elements.startTime.value.trim();
+    const endTime = linkForm.elements.endTime.value.trim();
+    if (startTime || endTime) {
+      const startSeconds = linkTimeSeconds(startTime);
+      const endSeconds = linkTimeSeconds(endTime);
+      if (!Number.isSafeInteger(startSeconds) || !Number.isSafeInteger(endSeconds) || endSeconds <= startSeconds) {
+        throw new Error("أدخل وقت البداية والنهاية مثل 15:00 و25:00، وتأكد أن النهاية بعد البداية.");
+      }
+      audioRange = { startSeconds, endSeconds };
+    }
+  }
+  const source = JSON.stringify({ url: url.href, audioRange });
+  if (linkUpload?.source !== source) {
+    const file = new File([source], "media-source.json", { type: "application/json" });
+    linkUpload = { source, attempt: createUpload(file, "application/vnd.personal-platform.media-source-url+json") };
   }
   linkUpload.artifactId ??= await uploadArtifact(linkUpload.attempt);
   operationStatus.textContent = "جارٍ جلب الوسائط من الرابط…";
   const fetched = await runProcessing({ capability: "MediaFetch", artifactId: linkUpload.artifactId });
+  const hostname = url.hostname.toLowerCase();
+  const youtube = hostname === "youtu.be" || hostname === "youtube.com" || hostname.endsWith(".youtube.com");
+  if (youtube && fetched.error?.code === "media_auth_required") {
+    throw new Error("طلب يوتيوب تسجيل الدخول من جهة الخادم قبل السماح بجلب هذا المقطع.");
+  }
+  if (audioRange && fetched.error?.code === "media_validation_failed") {
+    throw new Error("تعذر قص الجزء المحدد. تأكد أن وقت النهاية ضمن مدة المقطع.");
+  }
   if (action === "transcribe") {
-    const artifactId = await normalizeForTranscription(outputFor(fetched, "media"));
+    const mediaId = outputFor(fetched, "media");
+    const artifactId = audioRange ? mediaId : await normalizeForTranscription(mediaId);
     await runProcessing({ capability: "Transcribe", artifactId, transcription: { mode: "local" } });
   }
 });

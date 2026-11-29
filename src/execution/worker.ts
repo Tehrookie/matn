@@ -11,7 +11,7 @@ import { join } from "node:path";
 
 import { detectMediaFileType, detectMediaType, fileDigest } from "./adapters/media-sandbox.js";
 import { isValidTranscribeOutput } from "../media/transcribe.js";
-import { isValidMediaFetchResult, isValidMediaNormalizeResult } from "../media/contracts.js";
+import { isAudioRange, isValidMediaFetchResult, isValidMediaNormalizeResult } from "../media/contracts.js";
 import type { WorkerControl, WorkerClaim } from "./worker-control.js";
 import {
   applyDocumentIrCorrections,
@@ -265,6 +265,7 @@ export function createExecutionWorker(dependencies: {
           let sourceUrl: string | undefined;
           let headers: Record<string, string> | undefined;
           let cookies: string | undefined;
+          let audioRange: unknown;
           try {
             const raw = await readFile(inputPath, "utf8");
             const parsed = JSON.parse(raw);
@@ -273,6 +274,7 @@ export function createExecutionWorker(dependencies: {
               if (u) {
                 isUrlSource = true;
                 sourceUrl = u;
+                audioRange = parsed.audioRange;
                 if (parsed.headers && typeof parsed.headers === "object") {
                   headers = parsed.headers as Record<string, string>;
                 }
@@ -294,10 +296,12 @@ export function createExecutionWorker(dependencies: {
 
           if (isUrlSource) {
             if (!dependencies.fetchMedia) throw new Error("media_fetch_failed");
+            if (audioRange !== undefined && !isAudioRange(audioRange)) throw new Error("media_validation_failed");
             const fetched = await dependencies.fetchMedia({
               sourceUrl: sourceUrl!,
               headers,
               cookies,
+              ...(audioRange ? { audioRange } : {}),
               outputDirectory: workDirectory,
               usagePath,
               signal: abortController.signal,
@@ -315,6 +319,7 @@ export function createExecutionWorker(dependencies: {
               sha256,
               ...(fetched.title ? { title: fetched.title } : {}),
               ...(fetched.durationSeconds ? { durationSeconds: fetched.durationSeconds } : {}),
+              ...(fetched.evidence.audioRange ? { audioRange: fetched.evidence.audioRange } : {}),
             };
           } else {
             const digest = await fileDigest(inputPath);

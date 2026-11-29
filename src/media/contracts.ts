@@ -55,6 +55,19 @@ export const MEDIA_OUTPUT_POLICIES = {
   },
 } as const;
 
+export interface AudioRange {
+  startSeconds: number;
+  endSeconds: number;
+}
+
+export function isAudioRange(value: unknown): value is AudioRange {
+  if (!value || typeof value !== "object") return false;
+  const { startSeconds, endSeconds } = value as Partial<AudioRange>;
+  return typeof startSeconds === "number" && typeof endSeconds === "number"
+    && Number.isSafeInteger(startSeconds) && Number.isSafeInteger(endSeconds)
+    && startSeconds >= 0 && endSeconds > startSeconds;
+}
+
 export interface MediaFetchEvidence {
   schemaVersion: "media-fetch-evidence-v1";
   sourceUrl?: string;
@@ -64,6 +77,7 @@ export interface MediaFetchEvidence {
   extractor?: string;
   title?: string;
   durationSeconds?: number;
+  audioRange?: AudioRange;
   fetchedAt: string;
 }
 
@@ -75,6 +89,7 @@ export interface MediaFetchResult {
   sha256: string;
   title?: string;
   durationSeconds?: number;
+  audioRange?: AudioRange;
 }
 
 export interface MediaNormalizeEvidence {

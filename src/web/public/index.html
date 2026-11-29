@@ -177,6 +177,14 @@
                     <option value="transcribe">تفريغ الصوت محليًا</option>
                     <option value="pdf">فحص رابط PDF مباشر</option>
                   </select>
+                  <fieldset id="link-audio-range" hidden disabled aria-describedby="link-audio-range-hint">
+                    <legend>تحديد جزء للتفريغ (اختياري)</legend>
+                    <label for="link-start-time">وقت البداية</label>
+                    <input id="link-start-time" name="startTime" dir="ltr" placeholder="15:00" autocomplete="off" />
+                    <label for="link-end-time">وقت النهاية</label>
+                    <input id="link-end-time" name="endTime" dir="ltr" placeholder="25:00" autocomplete="off" />
+                    <p id="link-audio-range-hint">أدخل وقت البداية والنهاية بصيغة دقائق:ثوانٍ أو ساعات:دقائق:ثوانٍ. اترك الحقلين فارغين لتفريغ الصوت كاملًا.</p>
+                  </fieldset>
                   <p>روابط الوسائط العامة مثل يوتيوب وX (تويتر) تُجلب عند توفرها للمزوّد.</p>
                   <button type="submit">ابدأ معالجة الرابط</button>
                 </form>

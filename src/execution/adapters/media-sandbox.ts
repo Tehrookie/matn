@@ -11,7 +11,7 @@ import {
   type ResolvedAddress,
 } from "../../ingestion/fetch-broker.js";
 
-import type { MediaFetchEvidence, MediaNormalizeOutput } from "../../media/contracts.js";
+import type { AudioRange, MediaFetchEvidence, MediaNormalizeOutput } from "../../media/contracts.js";
 export type { MediaFetchEvidence, MediaFetchResult, MediaNormalizeEvidence,
   MediaNormalizeResult, MediaNormalizeOutput } from "../../media/contracts.js";
 
@@ -20,11 +20,13 @@ export interface NormalizeMediaInput {
   outputPath: string;
   evidencePath: string;
   usagePath: string;
+  audioRange?: AudioRange;
   signal?: AbortSignal | undefined;
 }
 
 export interface FetchMediaInput {
   sourceUrl: string;
+  audioRange?: AudioRange;
   headers?: Record<string, string> | undefined;
   cookies?: string | undefined;
   outputDirectory: string;
@@ -139,7 +141,8 @@ export function normalizeMedia(
   return new Promise((resolve, reject) => {
     const child = spawn(
       launcherPath,
-      ["normalize", input.inputPath, input.outputPath, input.evidencePath, input.usagePath],
+      ["normalize", input.inputPath, input.outputPath, input.evidencePath, input.usagePath,
+        ...(input.audioRange ? [String(input.audioRange.startSeconds), String(input.audioRange.endSeconds)] : [])],
       { shell: false, env: {}, stdio: ["ignore", "ignore", "pipe"] },
     );
 
@@ -209,7 +212,7 @@ export async function fetchMedia(
   await mkdir(input.outputDirectory, { recursive: true });
   const configPath = join(input.outputDirectory, "ytdlp.conf");
   const cookiePath = join(input.outputDirectory, "cookies.txt");
-  const configLines: string[] = [];
+  const configLines: string[] = input.audioRange ? ["--format bestaudio/best"] : [];
   let cookieWritten = false;
   let proxy: PinnedFetchProxy | undefined;
 
@@ -261,6 +264,7 @@ export async function fetchMedia(
       ...(input.resolveAddresses ? { resolve: input.resolveAddresses } : {}),
     });
 
+    const usagePath = input.usagePath ?? join(input.outputDirectory, "sandbox-resource-usage.json");
     const argv = [
       "fetch",
       outputTemplate,
@@ -268,10 +272,10 @@ export async function fetchMedia(
       proxy.url,
       String(maxBytes),
       String(Math.max(1, Math.ceil(timeoutMs / 1_000))),
-      input.usagePath ?? join(input.outputDirectory, "sandbox-resource-usage.json"),
+      usagePath,
     ];
 
-    return await new Promise<FetchMediaOutput>((resolve, reject) => {
+    const fetched = await new Promise<FetchMediaOutput>((resolve, reject) => {
       const child = spawn(launcherPath, argv, {
         shell: false,
         env: {},
@@ -298,7 +302,7 @@ export async function fetchMedia(
 
       const cancel = () => child.kill("SIGTERM");
       input.signal?.addEventListener("abort", cancel, { once: true });
-    if (input.signal?.aborted) cancel();
+      if (input.signal?.aborted) cancel();
 
       child.once("error", () => {
         clearTimeout(timeout);
@@ -392,6 +396,38 @@ export async function fetchMedia(
         }
       });
     });
+    if (!input.audioRange) return fetched;
+    await proxy.close();
+    proxy = undefined;
+
+    const mediaPath = join(input.outputDirectory, "excerpt.wav");
+    const clipUsagePath = join(input.outputDirectory, "excerpt-resource-usage.json");
+    const { result } = await normalizeMedia({
+      inputPath: fetched.mediaPath,
+      outputPath: mediaPath,
+      evidencePath: join(input.outputDirectory, "excerpt-evidence.json"),
+      usagePath: clipUsagePath,
+      audioRange: input.audioRange,
+      signal: input.signal,
+    }, launcherPath);
+    const [fetchUsage, clipUsage] = await Promise.all(
+      ([usagePath, clipUsagePath] as const).map(async path =>
+        JSON.parse(await readFile(path, "utf8")) as { cpuMilliseconds: number; peakMemoryBytes: number }),
+    );
+    await writeFile(usagePath, JSON.stringify({
+      cpuMilliseconds: fetchUsage!.cpuMilliseconds + clipUsage!.cpuMilliseconds,
+      peakMemoryBytes: Math.max(fetchUsage!.peakMemoryBytes, clipUsage!.peakMemoryBytes),
+    }));
+    const { sizeBytes, sha256, durationSeconds } = result;
+    if (durationSeconds === undefined) throw new Error("media_validation_failed");
+    if (sizeBytes > maxBytes) throw new Error("fetch_payload_too_large");
+    return {
+      ...fetched, mediaPath, mediaType: "audio/wav", sizeBytes, sha256, durationSeconds,
+      evidence: {
+        ...fetched.evidence, contentType: "audio/wav", sizeBytes, sha256, durationSeconds,
+        audioRange: input.audioRange,
+      },
+    };
   } finally {
     await proxy?.close().catch(() => undefined);
     await unlink(configPath).catch(() => undefined);
