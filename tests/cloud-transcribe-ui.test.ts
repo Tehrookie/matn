@@ -11,16 +11,17 @@ test("UI mode changes hide stale local settings, show corrected notes, and submi
   const handlers = new Map<string, Function>();
   function control(name: string, value = "") { return { value, hidden: false, disabled: false, textContent: "", children: [] as any[], addEventListener(event: string, fn: Function) { handlers.set(name + ":" + event, fn); }, append(option: unknown) { this.children.push(option); } }; }
   const mode = control("mode", "local"), model = control("model"), note = control("note"), cloud = control("cloud"), local = control("local");
-  const button = control("button"), status = control("status") as any;
-  status.dataset = {};
-  const form = { elements: { mode, model, artifactId: control("artifact", "audio-id") }, querySelector: () => button,
+  const form = { elements: { mode, model, artifactId: control("artifact", "audio-id"), sourceFile: { files: [] } },
     addEventListener(event: string, fn: Function) { handlers.set("form:" + event, fn); } };
   let sent: any;
   const context = createContext({ transcribeForm: form, document: { querySelector: (selector: string) => selector.includes("cloud-options") ? cloud : selector.includes("local-options") ? local : note, createElement: () => control("option") },
-    operationDetails: { hidden: false }, operationStatus: status, crypto: { randomUUID: () => "test-key" }, renderOperation: () => { }, followOperation: async () => { },
-    fetch: async (url: string, init?: any) => url.includes("models") ? { ok: true, json: async () => ({ models: cloudTranscribeModels, defaultModelId: cloudTranscribeModels[0].id }) } : { ok: true, json: async () => { sent = JSON.parse(init.body); return { id: "operation" }; } } });
-  // Execute the actual form wiring; only the rest of this unrelated multi-form page is excluded.
-  new Script(source.slice(source.indexOf("if (transcribeForm) {"), source.indexOf("cancellationForm.addEventListener"))).runInContext(context);
+    bindProcessingSubmit: (element: typeof form, run: Function) => element.addEventListener("submit", run),
+    processingInput: async (element: typeof form) => element.elements.artifactId.value,
+    mediaUploadType: () => "audio/wav",
+    runProcessing: async (payload: unknown) => { sent = payload; },
+    fetch: async () => ({ ok: true, json: async () => ({ models: cloudTranscribeModels, defaultModelId: cloudTranscribeModels[0].id }) }) });
+  // Execute the actual transcription wiring separately from the shared upload and run helpers.
+  new Script(source.slice(source.indexOf("if (transcribeForm) {"), source.indexOf("async function normalizeForTranscription"))).runInContext(context);
   mode.value = "cloud";
   await handlers.get("mode:change")!();
   assert(local.disabled && local.hidden);
@@ -29,6 +30,7 @@ test("UI mode changes hide stale local settings, show corrected notes, and submi
     model.value = id;
     handlers.get("model:change")!();
     await handlers.get("form:submit")!({ preventDefault() { } });
+    assert.equal(sent.artifactId, "audio-id");
     assert.equal(sent.transcription.mode, "cloud");
     assert.equal(sent.transcription.modelId, id || undefined);
     assert.equal(sent.profileRevisionId, undefined);
