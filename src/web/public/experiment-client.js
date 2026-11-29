@@ -1,0 +1,123 @@
+import { uploadPdf } from "./pdf-ingestion.js";
+
+export async function ensureSession() {
+  const res = await fetch("/api/owner/sessions", {
+    method: "POST",
+    cache: "no-store",
+    headers: { "idempotency-key": crypto.randomUUID() },
+  });
+  if (!res.ok) throw new Error("Owner session unavailable");
+}
+
+export async function reviewRequest(path, options = {}) {
+  const response = await fetch(`/api/${path}`, { cache: "no-store", ...options });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(body.error?.message ?? `HTTP ${response.status}`);
+    error.status = response.status;
+    error.code = body.error?.code;
+    throw error;
+  }
+  return body;
+}
+
+const capability = "OcrScannedPdf";
+export async function comparisonManifest(file, attempt, onUpload) {
+  const catalog = await reviewRequest(`provider-catalog?capability=${capability}`);
+  const variants = [
+    ["surya-2-gguf", "Surya · جودة عالية"],
+    ["paddleocr-local-fast", "Paddle · سريع"],
+  ].map(([adapter, name]) => {
+    const revision = catalog.providers
+      .filter(provider => provider.administrativeState === "Enabled")
+      .flatMap(provider => provider.revisions)
+      .find(item => item.state === "Active" && item.bindings.some(binding => binding.adapter.id === adapter));
+    if (!revision) throw new Error(`المحرك ${name} غير متاح حاليًا.`);
+    return { variantId: adapter, name, capability, providerRevisionId: revision.id };
+  });
+  onUpload();
+  const artifactId = await uploadPdf(attempt);
+  return {
+    schemaVersion: "experiment-manifest-v1",
+    name: file.name,
+    evaluationTarget: capability,
+    catalogSnapshotId: catalog.catalogSnapshot.id,
+    seed: crypto.randomUUID(),
+    repetitionCount: 1,
+    inputSet: { revision: "web-upload-v1", cases: [{ caseId: "uploaded-pdf", name: file.name, inputArtifactId: artifactId }] },
+    variants,
+    evaluationContract: {
+      contractRevision: "web-ocr-comparison-v1",
+      evaluationMethod: "automated",
+      eligibilityGates: [{ gateId: "execution-succeeded", name: "نجاح التنفيذ", predicate: "execution_succeeded" }],
+      metrics: [{ metricId: "durationMilliseconds", name: "زمن القراءة", direction: "lower_is_better", unit: "ms", aggregationMethod: "median" }],
+    },
+    selectionPolicy: {
+      policyRevision: "web-ocr-comparison-v1",
+      noImplicitOverallScore: true,
+      rankedObjectives: [{ metricId: "durationMilliseconds", direction: "minimize" }],
+    },
+    resourceProtocol: { protocolRevision: "local-sequential-v1", concurrencyLimit: 1, mode: "warm" },
+    budget: { maxTrials: variants.length },
+    reusePolicy: { allowResultCacheReuse: false, exactFingerprintOnly: true },
+  };
+}
+
+const downloadLabels = {
+  searchablePdf: ["PDF قابل للبحث", "pdf"],
+  documentIr: ["بنية المستند", "json"],
+  markdown: ["Markdown", "md"],
+};
+
+export function makeDownloadControls(outputs) {
+  const controls = document.createElement("div");
+  controls.className = "card-downloads";
+  const status = document.createElement("p");
+  status.setAttribute("role", "status");
+  status.hidden = true;
+  for (const output of outputs) {
+    const [label, extension] = downloadLabels[output.port] ?? [output.port, "bin"];
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `نزّل ${label}`;
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      status.hidden = false;
+      status.textContent = "جارٍ تجهيز التنزيل…";
+      try {
+        await ensureSession();
+        const path = `artifacts/${encodeURIComponent(output.artifactId)}`;
+        const { contentDescriptor } = await reviewRequest(path);
+        const grant = await reviewRequest(path + "/download-grants", {
+          method: "POST",
+          headers: { "content-type": "application/json", "idempotency-key": crypto.randomUUID() },
+          body: JSON.stringify({ representation: "original", maximumBytes: contentDescriptor.sizeBytes }),
+        });
+        const response = await fetch(`/api/downloads/${encodeURIComponent(grant.id)}`, {
+          headers: { "x-download-token": grant.token }, cache: "no-store",
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const bytes = await response.arrayBuffer();
+        const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+        const hash = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
+        if (bytes.byteLength !== contentDescriptor.sizeBytes || hash !== contentDescriptor.sha256) {
+          throw new Error("تعذر التحقق من سلامة الملف.");
+        }
+        const url = URL.createObjectURL(new Blob([bytes], { type: contentDescriptor.mediaType }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${output.port}-${output.artifactId}.${extension}`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = "تم التحقق من الملف وبدأ التنزيل.";
+      } catch (error) {
+        status.textContent = `تعذر التنزيل. ${error.message}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+    controls.append(button);
+  }
+  controls.append(status);
+  return controls;
+}
