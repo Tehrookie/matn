@@ -1,6 +1,36 @@
 import { fetchListPages } from "./list-pages.js";
 import { followOperationEvents } from "./operation-events.js";
 
+function showPanel() {
+  const panel = location.hash.slice(1);
+  const panels = document.querySelectorAll("[data-panel]");
+  const known = [...panels].some(section => section.dataset.panel === panel);
+  for (const section of panels) section.hidden = section.dataset.panel !== (known ? panel : "processing");
+  for (const link of document.querySelectorAll(".rail-item")) {
+    if (link.getAttribute("href") === (known ? "/#" + panel : "/")) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+}
+showPanel();
+window.addEventListener("hashchange", showPanel);
+
+const themeButton = document.querySelector("#theme-button");
+themeButton.addEventListener("click", () => {
+  const dark = document.body.classList.toggle("dark-theme");
+  themeButton.setAttribute("aria-pressed", String(dark));
+});
+const fontButton = document.querySelector("#font-button");
+const localFont = new FontFace("MatnThmanyah", 'local("thmanyahsans-Regular")');
+localFont.load().then(face => {
+  document.fonts.add(face);
+  fontButton.disabled = false;
+  fontButton.removeAttribute("title");
+}).catch(() => {});
+fontButton.addEventListener("click", () => {
+  const selected = document.body.classList.toggle("local-font");
+  fontButton.setAttribute("aria-pressed", String(selected));
+});
+
 const summary = document.querySelector("#summary");
 
 function renderService(id, status) {
