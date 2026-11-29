@@ -236,12 +236,22 @@ const fileInput = document.querySelector("#experiment-file");
 const createBtn = createForm.querySelector('button[type="submit"]');
 const createPanel = document.querySelector("#create-experiment-panel");
 const loadPanel = document.querySelector("#load-experiment-panel");
-document.querySelector("#open-create").addEventListener("click", () => {
-  createPanel.open = true;
+const openCreate = document.querySelector("#open-create");
+const openExisting = document.querySelector("#open-existing");
+
+function showSetup(panel) {
+  createPanel.hidden = panel !== createPanel;
+  loadPanel.hidden = panel !== loadPanel;
+  openCreate.setAttribute("aria-expanded", String(!createPanel.hidden));
+  openExisting.setAttribute("aria-expanded", String(!loadPanel.hidden));
+}
+
+openCreate.addEventListener("click", () => {
+  showSetup(createPanel);
   fileInput.focus();
 });
-document.querySelector("#open-existing").addEventListener("click", () => {
-  loadPanel.open = true;
+openExisting.addEventListener("click", () => {
+  showSetup(loadPanel);
   experimentIdInput.focus();
 });
 const startBtn = document.querySelector("#start-experiment");
@@ -351,8 +361,7 @@ function showExperiment(exp) {
   url.searchParams.set("experiment", exp.id);
   history.replaceState(null, "", url);
   experimentIdInput.value = exp.id;
-  createPanel.open = false;
-  loadPanel.open = false;
+  showSetup(null);
   showRecentExperiment(exp.id);
   randomizedVariants = shuffle(exp.manifest.variants);
   caseSelect.replaceChildren(...exp.manifest.inputSet.cases.map((inputCase) => {
@@ -513,7 +522,7 @@ async function loadExperiment(id) {
     statusMessage.textContent = `تعذر فتح التجربة. ${error.message}`;
     statusMessage.className = "error";
     startBtn.disabled = false;
-    loadPanel.open = true;
+    showSetup(loadPanel);
   } finally {
     if (revision === requestRevision) loadBtn.disabled = createBtn.disabled = false;
   }

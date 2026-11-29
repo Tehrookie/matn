@@ -97,8 +97,7 @@
       .load-form input[type="text"] { width: min(22rem, 100%); }
       .load-form p { margin-top: .45rem; color: var(--text-dim); font-size: .85rem; }
       .experiment-actions { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-block: .75rem 1rem; }
-      .experiment-actions a, .experiment-setup summary { color: var(--green); }
-      .experiment-setup summary { cursor: pointer; margin-block: .75rem; }
+      .experiment-actions a { color: var(--green); }
       #create-status { overflow-wrap: anywhere; }
       #status-message:empty { display: none; }
       .card-downloads { display: flex; flex-wrap: wrap; gap: .45rem; }
@@ -534,8 +533,8 @@
     <header class="page-heading synthesis-heading">
       <h1>قارن النتائج، اقرأ المستند، ثم وثّق قرارك</h1>
       <div class="heading-actions">
-        <button type="button" id="open-existing" class="secondary">فتح تجربة محفوظة</button>
-        <button type="button" id="open-create" class="primary">مقارنة PDF جديدة</button>
+        <button type="button" id="open-existing" class="secondary" aria-controls="load-experiment-panel" aria-expanded="false">فتح تجربة محفوظة</button>
+        <button type="button" id="open-create" class="primary" aria-controls="create-experiment-panel" aria-expanded="true">مقارنة PDF جديدة</button>
       </div>
     </header>
 
@@ -549,8 +548,7 @@
 
     <div id="status-message" role="status" aria-live="polite"></div>
 
-    <details class="experiment-setup" id="create-experiment-panel" open>
-      <summary>مقارنة PDF جديدة</summary>
+    <section class="experiment-setup" id="create-experiment-panel" aria-labelledby="open-create">
       <form class="load-form" id="create-experiment-form">
         <div>
           <label for="experiment-file">ملف PDF</label>
@@ -559,11 +557,10 @@
         </div>
         <button type="submit">ارفع وابدأ المقارنة</button>
       </form>
-    </details>
+    </section>
     <p id="create-status" role="status"></p>
 
-    <details class="experiment-setup" id="load-experiment-panel">
-      <summary>فتح تجربة محفوظة</summary>
+    <section class="experiment-setup" id="load-experiment-panel" aria-labelledby="open-existing" hidden>
       <form class="load-form" id="load-form">
         <div>
           <label for="experiment-id">معرّف التجربة</label>
@@ -571,7 +568,7 @@
         </div>
         <button id="load-btn" type="submit">فتح التجربة</button>
       </form>
-    </details>
+    </section>
     <div class="experiment-actions">
       <a id="recent-experiment" hidden>آخر تجربة فتحتها على هذا الجهاز</a>
       <button type="button" id="start-experiment" hidden>ابدأ تشغيل التجربة</button>

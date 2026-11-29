@@ -17,7 +17,7 @@
   border: 1px solid var(--border);
   cursor: pointer;
 }
-.heading-actions .primary, #start-experiment { background: var(--text); color: var(--bg-card); }
+.heading-actions .primary, #start-experiment, .experiment-setup button { background: var(--text); color: var(--bg-card); }
 .heading-actions .secondary { background: var(--bg-card); color: var(--text); }
 .matn-review .topbar { gap: 14px; }
 .topbar-appearance-controls {
