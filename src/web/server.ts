@@ -157,7 +157,12 @@ export function createWebServer(options: {
         return;
       }
 
-      const requestedPath = request.url === "/app.js" ? "app.js"
+      const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
+      const designAssets = ["/design-d/styles.css", "/design-d/variant-d.css", "/design-d/theme-experiments.css",
+        "/design-d/app.js", "/design-d/variant-d.js"];
+      const requestedPath = pathname === "/" ? "design-d/index.html"
+        : designAssets.includes(pathname) ? pathname.slice(1)
+        : request.url === "/app.js" ? "app.js"
         : request.url === "/platform.css" ? "platform.css"
         : request.url === "/list-pages.js" ? "list-pages.js"
         : request.url === "/operation-events.js" ? "operation-events.js"

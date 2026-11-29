@@ -7,7 +7,7 @@ function showPanel() {
   const known = [...panels].some(section => section.dataset.panel === panel);
   for (const section of panels) section.hidden = section.dataset.panel !== (known ? panel : "processing");
   for (const link of document.querySelectorAll(".rail-item")) {
-    if (link.getAttribute("href") === (known ? "/#" + panel : "/")) link.setAttribute("aria-current", "page");
+    if (link.getAttribute("href") === (known ? "/workspace#" + panel : "/")) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
 }
