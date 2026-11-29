@@ -49,6 +49,7 @@ test("review shows and saves the same repetition without changing evaluation or 
   let createdManualProtocol = null;
   let createdManifest = null;
   let startedExperimentId = null;
+  const startCommandKeys = [];
   const harness = `
     import "/experiment-review.js";
     const failures = [];
@@ -70,7 +71,10 @@ test("review shows and saves the same repetition without changing evaluation or 
       element("experiment-file").files = file.files;
       element("create-experiment-form").requestSubmit();
       await wait(() => location.search === "?experiment=browser-upload" &&
-        element("status-message").textContent.includes("انتهى التشغيل"));
+        element("status-message").textContent.includes("المنصة تنفذ عملًا آخر"));
+      check(!element("start-experiment").hidden, "saved experiment can start again after a busy runner");
+      element("start-experiment").click();
+      await wait(() => element("status-message").textContent.includes("انتهى التشغيل"));
       check(element("experiment-id").value === "browser-upload", "saved comparison links to its real server ID");
       element("experiment-id").value = "experiment";
       element("load-form").requestSubmit();
@@ -185,7 +189,13 @@ test("review shows and saves the same repetition without changing evaluation or 
         return json({ id: "browser-upload", name: createdManifest.name, manifest: createdManifest,
           status: "Planned", trials: [], selections: [], paretoFront: [] }, 201);
       }
+      if (url.pathname === "/api/experiments/browser-upload") {
+        return json({ id: "browser-upload", name: createdManifest.name, manifest: createdManifest,
+          status: "Planned", trials: [], selections: [], paretoFront: [] });
+      }
       if (url.pathname === "/api/experiments/browser-upload/start" && request.method === "POST") {
+        startCommandKeys.push(request.headers["idempotency-key"]);
+        if (startCommandKeys.length === 1) return json({ error: { code: "experiment_busy" } }, 409);
         startedExperimentId = url.pathname.split("/")[3];
         return json({ id: startedExperimentId, name: createdManifest.name, manifest: createdManifest,
           status: "Completed", trials: [], selections: [], paretoFront: [] });
@@ -253,6 +263,7 @@ test("review shows and saves the same repetition without changing evaluation or 
     assert(result, "Browser did not finish the UI checks");
     assert.deepEqual(JSON.parse(result[1]), []);
     assert.equal(startedExperimentId, "browser-upload");
+    assert.equal(new Set(startCommandKeys).size, 2);
     assert.equal(createdManifest?.inputSet.cases[0].inputArtifactId, "browser-input-artifact");
     assert.deepEqual(createdManifest.variants.map(item => item.providerRevisionId),
       ["surya-2-gguf-revision", "paddleocr-local-fast-revision"]);

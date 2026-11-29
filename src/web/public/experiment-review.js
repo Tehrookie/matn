@@ -414,6 +414,7 @@ async function startExperiment(exp) {
     void renderApprovalStep();
     reportExperiment(currentExperiment);
   } catch (error) {
+    if (error.status >= 400 && error.status < 500) startKeys.delete(exp.id);
     if (revision !== requestRevision) return;
     // The start request can outlive the HTTP connection. Check the persisted state before offering a retry.
     const latest = await readExperiment(exp.id).catch(() => null);
