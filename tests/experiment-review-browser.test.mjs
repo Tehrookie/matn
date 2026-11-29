@@ -9,6 +9,7 @@ import { promisify } from "node:util";
 
 const execute = promisify(execFile);
 const { buildManualReview, validateManualJudgment, manualReviewReport, manualReviewPresentation } = await import("../dist/src/experiments/manual-review.js");
+const { validateExperimentManifest } = await import("../dist/src/experiments/manifest.js");
 const assets = new URL("../src/web/public/", import.meta.url);
 
 // A real browser against local API fixtures: this checks UI behavior, not Docker acceptance.
@@ -46,6 +47,8 @@ test("review shows and saves the same repetition without changing evaluation or 
     trials, protocol: manualProtocol, authority: { clientIdentityId: "browser-fixture" }, createdAt: "2026-11-04T00:00:00Z", readContent: async () => ({ sha256: "a".repeat(64) }) });
   const manualJudgments = [];
   let createdManualProtocol = null;
+  let createdManifest = null;
+  let startedExperimentId = null;
   const harness = `
     import "/experiment-review.js";
     const failures = [];
@@ -62,6 +65,13 @@ test("review shows and saves the same repetition without changing evaluation or 
         "production home omits the prototype invoice");
       check(getComputedStyle(document.querySelector(".synthesis-heading")).display === "flex",
         "approved D stylesheet loads");
+      const file = new DataTransfer();
+      file.items.add(new File(["%PDF-1.4"], "browser-upload.pdf", { type: "application/pdf" }));
+      element("experiment-file").files = file.files;
+      element("create-experiment-form").requestSubmit();
+      await wait(() => location.search === "?experiment=browser-upload" &&
+        element("status-message").textContent.includes("انتهى التشغيل"));
+      check(element("experiment-id").value === "browser-upload", "saved comparison links to its real server ID");
       element("experiment-id").value = "experiment";
       element("load-form").requestSubmit();
       await wait(() => card()?.querySelector("table"));
@@ -157,6 +167,29 @@ test("review shows and saves the same repetition without changing evaluation or 
     try {
       if (request.method === "POST" && url.pathname.startsWith("/api/workflow-")) { workflowWrites++; return json({}); }
       if (url.pathname === "/api/owner/sessions") return json({}, 201);
+      if (url.pathname === "/api/provider-catalog") {
+        return json({ catalogSnapshot: { id: "019e0000-0000-7000-8000-000000000702" },
+          providers: ["surya-2-gguf", "paddleocr-local-fast"].map(adapter => ({
+            administrativeState: "Enabled",
+            revisions: [{ id: `${adapter}-revision`, state: "Active", bindings: [{ adapter: { id: adapter } }] }],
+          })) });
+      }
+      if (url.pathname === "/api/ingestion-sessions") return json({ id: "browser-ingestion" }, 201);
+      if (url.pathname === "/api/ingestion-requests/browser-ingestion/content") return json({}, 200);
+      if (url.pathname === "/api/ingestion-requests/browser-ingestion/finalize") {
+        return json({ status: "Accepted", artifactId: "browser-input-artifact" });
+      }
+      if (url.pathname === "/api/experiments" && request.method === "POST") {
+        let body = ""; for await (const chunk of request) body += chunk;
+        createdManifest = validateExperimentManifest(JSON.parse(body));
+        return json({ id: "browser-upload", name: createdManifest.name, manifest: createdManifest,
+          status: "Planned", trials: [], selections: [] }, 201);
+      }
+      if (url.pathname === "/api/experiments/browser-upload/start" && request.method === "POST") {
+        startedExperimentId = url.pathname.split("/")[3];
+        return json({ id: startedExperimentId, name: createdManifest.name, manifest: createdManifest,
+          status: "Completed", trials: [], selections: [] });
+      }
       if (url.pathname === "/test/grants-available") { grantsAvailable = true; return json({}); }
       if (url.pathname === "/api/easy-mode-grants") return grantsAvailable
         ? json({ grants: [{ providerRevision: "azure-test", destination: "https://example.invalid", revokedAt: null, expiresAt: null }], nextCursor: null })
@@ -219,6 +252,10 @@ test("review shows and saves the same repetition without changing evaluation or 
     const result = stdout.match(/<pre id="browser-test-result">([^<]*)<\/pre>/);
     assert(result, "Browser did not finish the UI checks");
     assert.deepEqual(JSON.parse(result[1]), []);
+    assert.equal(startedExperimentId, "browser-upload");
+    assert.equal(createdManifest?.inputSet.cases[0].inputArtifactId, "browser-input-artifact");
+    assert.deepEqual(createdManifest.variants.map(item => item.providerRevisionId),
+      ["surya-2-gguf-revision", "paddleocr-local-fast-revision"]);
     assert.equal(createdManualProtocol?.purpose, "OwnerReview");
     assert.equal(createdManualProtocol?.blinded, true);
     assert.equal(manualJudgments.length, 2);

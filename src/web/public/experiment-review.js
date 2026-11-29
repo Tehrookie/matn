@@ -443,7 +443,7 @@ async function comparisonManifest(file, attempt) {
     catalogSnapshotId: catalog.catalogSnapshot.id,
     seed: crypto.randomUUID(),
     repetitionCount: 1,
-    inputSet: { revision: 1, cases: [{ caseId: "uploaded-pdf", name: file.name, inputArtifactId: artifactId }] },
+    inputSet: { revision: "web-upload-v1", cases: [{ caseId: "uploaded-pdf", name: file.name, inputArtifactId: artifactId }] },
     variants,
     evaluationContract: {
       contractRevision: "web-ocr-comparison-v1",
