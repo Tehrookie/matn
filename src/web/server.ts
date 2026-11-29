@@ -158,18 +158,17 @@ export function createWebServer(options: {
       }
 
       const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
-      const designAssets = ["/design-d/styles.css", "/design-d/variant-d.css", "/design-d/theme-experiments.css",
-        "/design-d/app.js", "/design-d/variant-d.js"];
-      const requestedPath = pathname === "/" ? "design-d/index.html"
-        : designAssets.includes(pathname) ? pathname.slice(1)
-        : request.url === "/app.js" ? "app.js"
-        : request.url === "/platform.css" ? "platform.css"
-        : request.url === "/list-pages.js" ? "list-pages.js"
-        : request.url === "/operation-events.js" ? "operation-events.js"
-        : request.url === "/experiment-review" ? "experiment-review.html"
-        : request.url === "/experiment-review.js" ? "experiment-review.js"
-        : request.url === "/document-ir-preview.js" ? "document-ir-preview.js"
-        : "index.html";
+      const requestedPath = pathname === "/" || pathname === "/experiment-review"
+        ? "experiment-review.html"
+        : pathname === "/workspace" ? "index.html"
+        : ["/app.js", "/platform.css", "/list-pages.js", "/operation-events.js", "/pdf-ingestion.js",
+          "/experiment-review.js", "/document-ir-preview.js"].includes(pathname) ? pathname.slice(1)
+        : undefined;
+      if (!requestedPath) {
+        response.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+        response.end("Page not found.");
+        return;
+      }
       const filePath = `${assetsDirectory}/${requestedPath}`;
       const file = await stat(filePath);
       response.writeHead(200, {

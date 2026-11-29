@@ -1,6 +1,7 @@
 import { collectListPages, fetchListPages } from "./list-pages.js";
 /** @file Experiment three-result review UI */
 import { renderDocumentIr } from "/document-ir-preview.js";
+import { createPdfUpload, uploadPdf } from "./pdf-ingestion.js";
 
 const statusMessage = document.querySelector("#status-message");
 const loadBtn = document.querySelector("#load-btn");
@@ -205,8 +206,9 @@ function resetReview() {
     paretoSection, selectionSection, reviewStepsSection, promotionSection, promotionApplyForm, gateApplyForm]) {
     element.hidden = true;
   }
-  securityState.querySelector("strong").textContent = "حالة التفويض غير متاحة";
-  securityState.querySelector("small").textContent = "حمّل Experiment لقراءة منح Easy Mode الحالية.";
+  document.querySelector("#comparison-controls").hidden = true;
+  startBtn.hidden = true;
+  startBtn.disabled = false;
   updateProgress();
 }
 
@@ -228,50 +230,294 @@ async function completeExperiment(view) {
   return completeEmbeddedList(view, `/api/experiments/${encodeURIComponent(view.id)}`, "selections");
 }
 
-// --- Load experiment ---
-document.querySelector("#load-form").addEventListener("submit", async (event) => {
+const createForm = document.querySelector("#create-experiment-form");
+const createStatus = document.querySelector("#create-status");
+const fileInput = document.querySelector("#experiment-file");
+const createBtn = createForm.querySelector('button[type="submit"]');
+const startBtn = document.querySelector("#start-experiment");
+const recentLink = document.querySelector("#recent-experiment");
+const recentKey = "matn.recentExperiment";
+const startKeys = new Map();
+const experimentStatuses = {
+  Planned: "جاهزة للبدء",
+  Running: "جارٍ التشغيل",
+  AwaitingApproval: "بانتظار الموافقة على الإرسال",
+  Completed: "انتهى التشغيل",
+  Failed: "تعذر إكمال التشغيل",
+  Cancelled: "أُلغيت التجربة",
+  Held: "التشغيل موقوف مؤقتًا",
+};
+let pendingCreate;
+let requestRevision = 0;
+let pollTimer;
+
+function showRecentExperiment(id = null) {
+  try {
+    if (id) localStorage.setItem(recentKey, id);
+    const recent = id ?? localStorage.getItem(recentKey);
+    recentLink.hidden = !recent || recent === currentExperiment?.id;
+    if (recent) recentLink.href = `/?experiment=${encodeURIComponent(recent)}`;
+  } catch {
+    recentLink.hidden = true;
+  }
+}
+
+async function reviewRequest(path, options = {}) {
+  const response = await fetch(`/api/${path}`, { cache: "no-store", ...options });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(body.error?.message ?? `HTTP ${response.status}`);
+    error.status = response.status;
+    error.code = body.error?.code;
+    throw error;
+  }
+  return body;
+}
+
+async function readExperiment(id) {
+  const path = `experiments/${encodeURIComponent(id)}`;
+  try {
+    return await completeExperiment(await reviewRequest(path));
+  } catch (error) {
+    if (error.status !== 401) throw error;
+    await ensureSession();
+    return completeExperiment(await reviewRequest(path));
+  }
+}
+
+function reportExperiment(exp) {
+  statusMessage.className = ["Failed", "Cancelled"].includes(exp.status) ? "error" : "";
+  statusMessage.textContent = `${exp.name} · ${experimentStatuses[exp.status] ?? exp.status}`;
+  startBtn.hidden = !["Planned", "AwaitingApproval", "Held"].includes(exp.status);
+  startBtn.textContent = exp.status === "Planned" ? "ابدأ تشغيل التجربة" : "متابعة تشغيل التجربة";
+}
+
+function monitorExperiment(id, includePlanned = false) {
+  clearTimeout(pollTimer);
+  const revision = requestRevision;
+  const schedule = (delay) => { pollTimer = setTimeout(refresh, delay); };
+
+  async function refresh() {
+    if (revision !== requestRevision) return;
+    try {
+      const exp = await readExperiment(id);
+      if (revision !== requestRevision) return;
+      const before = currentExperiment;
+      const changes = before.status !== exp.status || before.trials.some((trial, index) =>
+        trial.status !== exp.trials[index]?.status || trial.operationRunId !== exp.trials[index]?.operationRunId);
+      if (changes) {
+        currentExperiment = exp;
+        renderCurrentExperiment();
+        populateManualSample();
+        void renderApprovalStep();
+        reportExperiment(exp);
+      }
+      if (exp.status === "Running" || (includePlanned && startBtn.disabled && exp.status === "Planned")) schedule(3000);
+    } catch (error) {
+      if (revision !== requestRevision) return;
+      if ([401, 403, 404].includes(error.status)) {
+        statusMessage.textContent = "تعذر الوصول إلى حالة التجربة. أعد فتحها للمحاولة مجددًا.";
+        return;
+      }
+      statusMessage.textContent = "تعذر تحديث حالة التجربة. جارٍ إعادة المحاولة…";
+      schedule(8000);
+    }
+  }
+
+  schedule(1000);
+}
+
+function showExperiment(exp) {
+  resetReview();
+  currentExperiment = exp;
+  const url = new URL(location.href);
+  url.searchParams.set("experiment", exp.id);
+  history.replaceState(null, "", url);
+  experimentIdInput.value = exp.id;
+  document.querySelector("#create-experiment-panel").open = false;
+  document.querySelector("#load-experiment-panel").open = false;
+  showRecentExperiment(exp.id);
+  randomizedVariants = shuffle(exp.manifest.variants);
+  caseSelect.replaceChildren(...exp.manifest.inputSet.cases.map((inputCase) => {
+    const option = document.createElement("option");
+    option.value = inputCase.caseId;
+    option.textContent = inputCase.name;
+    return option;
+  }));
+  variantPage.replaceChildren(...Array.from({ length: Math.ceil(exp.manifest.variants.length / 3) }, (_, index) => {
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = `النتائج ${index * 3 + 1}–${Math.min(index * 3 + 3, exp.manifest.variants.length)}`;
+    return option;
+  }));
+  caseSelect.parentElement.hidden = caseSelect.options.length < 2;
+  variantPage.parentElement.hidden = variantPage.options.length < 2;
+  document.querySelector("#comparison-controls").hidden = false;
+  renderCurrentExperiment();
+  populateManualSample();
+  void renderApprovalStep();
+  void refreshSecurityState();
+  reportExperiment(exp);
+  if (exp.status === "Running") monitorExperiment(exp.id);
+}
+
+async function startExperiment(exp) {
+  const revision = requestRevision;
+  const key = startKeys.get(exp.id) ?? crypto.randomUUID();
+  startKeys.set(exp.id, key);
+  if (startBtn.disabled) return;
+  startBtn.disabled = true;
+  statusMessage.className = "";
+  statusMessage.textContent = "جارٍ إرسال طلب تشغيل التجربة…";
+  try {
+    await ensureSession();
+    if (revision !== requestRevision) return;
+    monitorExperiment(exp.id, true);
+    const started = await reviewRequest(`experiments/${encodeURIComponent(exp.id)}/start`, {
+      method: "POST",
+      headers: { "idempotency-key": key },
+    });
+    startKeys.delete(exp.id);
+    if (revision !== requestRevision) return;
+    const view = await completeExperiment(started);
+    if (revision !== requestRevision) return;
+    clearTimeout(pollTimer);
+    currentExperiment = view;
+    renderCurrentExperiment();
+    populateManualSample();
+    void renderApprovalStep();
+    reportExperiment(currentExperiment);
+  } catch (error) {
+    if (revision !== requestRevision) return;
+    // The start request can outlive the HTTP connection. Check the persisted state before offering a retry.
+    const latest = await readExperiment(exp.id).catch(() => null);
+    if (revision !== requestRevision) return;
+    if (latest && latest.status !== exp.status) {
+      showExperiment(latest);
+      if (latest.status !== "Running") startKeys.delete(exp.id);
+    } else {
+      statusMessage.className = "error";
+      statusMessage.textContent = error.code === "experiment_busy"
+        ? "المنصة تنفذ عملًا آخر. حُفظت التجربة، ويمكنك بدء تشغيلها بعد انتهائه."
+        : `تعذر تأكيد بدء التشغيل. حُفظت التجربة. ${error.message}`;
+    }
+  } finally {
+    if (revision === requestRevision) startBtn.disabled = false;
+  }
+}
+
+startBtn.addEventListener("click", () => {
+  if (currentExperiment) void startExperiment(currentExperiment);
+});
+
+const capability = "OcrScannedPdf";
+async function comparisonManifest(file, attempt) {
+  const catalog = await reviewRequest(`provider-catalog?capability=${capability}`);
+  const variants = [
+    ["surya-2-gguf", "Surya · جودة عالية"],
+    ["paddleocr-local-fast", "Paddle · سريع"],
+  ].map(([adapter, name]) => {
+    const revision = catalog.providers
+      .filter(provider => provider.administrativeState === "Enabled")
+      .flatMap(provider => provider.revisions)
+      .find(item => item.state === "Active" && item.bindings.some(binding => binding.adapter.id === adapter));
+    if (!revision) throw new Error(`المحرك ${name} غير متاح حاليًا.`);
+    return { variantId: adapter, name, capability, providerRevisionId: revision.id };
+  });
+  createStatus.textContent = "جارٍ رفع الملف والتحقق منه…";
+  const artifactId = await uploadPdf(attempt);
+  return {
+    schemaVersion: "experiment-manifest-v1",
+    name: file.name,
+    evaluationTarget: capability,
+    catalogSnapshotId: catalog.catalogSnapshot.id,
+    seed: crypto.randomUUID(),
+    repetitionCount: 1,
+    inputSet: { revision: 1, cases: [{ caseId: "uploaded-pdf", name: file.name, inputArtifactId: artifactId }] },
+    variants,
+    evaluationContract: {
+      contractRevision: "web-ocr-comparison-v1",
+      evaluationMethod: "automated",
+      eligibilityGates: [{ gateId: "execution-succeeded", name: "نجاح التنفيذ", predicate: "execution_succeeded" }],
+      metrics: [{ metricId: "durationMilliseconds", name: "زمن القراءة", direction: "lower_is_better", unit: "ms", aggregationMethod: "median" }],
+    },
+    selectionPolicy: {
+      policyRevision: "web-ocr-comparison-v1",
+      noImplicitOverallScore: true,
+      rankedObjectives: [{ metricId: "durationMilliseconds", direction: "minimize" }],
+    },
+    resourceProtocol: { protocolRevision: "local-sequential-v1", concurrencyLimit: 1, mode: "warm" },
+    budget: { maxTrials: variants.length },
+    reusePolicy: { allowResultCacheReuse: false, exactFingerprintOnly: true },
+  };
+}
+
+createForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const id = experimentIdInput.value.trim();
-  if (!id) return;
-  loadBtn.disabled = true;
-  statusMessage.textContent = "جارٍ تحميل Experiment…";
+  const file = fileInput.files[0];
+  if (!file || createBtn.disabled) return;
+  createBtn.disabled = loadBtn.disabled = true;
+  try {
+    if (pendingCreate?.file !== file) pendingCreate = { ...createPdfUpload(file), experimentKey: crypto.randomUUID() };
+    createStatus.textContent = "جارٍ قراءة المحركات المتاحة…";
+    await ensureSession();
+    pendingCreate.manifest ??= await comparisonManifest(file, pendingCreate);
+    createStatus.textContent = "جارٍ حفظ التجربة…";
+    const exp = await reviewRequest("experiments", {
+      method: "POST",
+      headers: { "content-type": "application/json", "idempotency-key": pendingCreate.experimentKey },
+      body: JSON.stringify(pendingCreate.manifest),
+    });
+    pendingCreate = undefined;
+    fileInput.value = "";
+    createStatus.textContent = "";
+    ++requestRevision;
+    clearTimeout(pollTimer);
+    showExperiment(exp);
+    void startExperiment(exp);
+  } catch (error) {
+    createStatus.textContent = `تعذر إعداد المقارنة. ${error.message}`;
+  } finally {
+    createBtn.disabled = loadBtn.disabled = false;
+  }
+});
+
+async function loadExperiment(id) {
+  if (!id || loadBtn.disabled) return;
+  const revision = ++requestRevision;
+  clearTimeout(pollTimer);
+  loadBtn.disabled = createBtn.disabled = true;
+  statusMessage.textContent = "جارٍ فتح التجربة…";
   statusMessage.className = "";
   resetReview();
   try {
     await ensureSession();
-    const res = await fetch(`/api/experiments/${encodeURIComponent(id)}`, { cache: "no-store" });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err?.error?.message ?? `HTTP ${res.status}`);
-    }
-    currentExperiment = await completeExperiment(await res.json());
-    randomizedVariants = shuffle(currentExperiment.manifest.variants);
-    caseSelect.replaceChildren(...currentExperiment.manifest.inputSet.cases.map((inputCase) => {
-      const option = document.createElement("option");
-      option.value = inputCase.caseId;
-      option.textContent = inputCase.name;
-      return option;
-    }));
-    variantPage.replaceChildren(...Array.from({ length: Math.ceil(currentExperiment.manifest.variants.length / 3) }, (_, index) => {
-      const option = document.createElement("option");
-      option.value = String(index);
-      option.textContent = `النتائج ${index * 3 + 1}–${Math.min(index * 3 + 3, currentExperiment.manifest.variants.length)}`;
-      return option;
-    }));
-    renderCurrentExperiment();
-    populateManualSample();
-    void renderApprovalStep();
-    void refreshSecurityState();
-    statusMessage.textContent = `تم تحميل Experiment: ${currentExperiment.name}`;
-    statusMessage.className = "success";
-  } catch (err) {
-    resetReview();
-    statusMessage.textContent = `خطأ: ${err.message}`;
+    showExperiment(await readExperiment(id));
+  } catch (error) {
+    statusMessage.textContent = `تعذر فتح التجربة. ${error.message}`;
     statusMessage.className = "error";
+    startBtn.disabled = false;
+    document.querySelector("#load-experiment-panel").open = true;
   } finally {
-    loadBtn.disabled = false;
+    if (revision === requestRevision) loadBtn.disabled = createBtn.disabled = false;
   }
+}
+
+document.querySelector("#load-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  void loadExperiment(experimentIdInput.value.trim());
 });
+
+showRecentExperiment();
+const linkedExperiment = new URL(location.href).searchParams.get("experiment");
+if (linkedExperiment) {
+  experimentIdInput.value = linkedExperiment;
+  void loadExperiment(linkedExperiment);
+} else {
+  void ensureSession().then(refreshSecurityState).catch(() => {
+    securityState.querySelector("strong").textContent = "تعذر فتح جلسة المنصة";
+  });
+}
 
 // --- Step 1: Disclosure Approval ---
 // An external Variant is never started before a matching approval. This step shows the
@@ -280,7 +526,7 @@ document.querySelector("#load-form").addEventListener("submit", async (event) =>
 async function renderApprovalStep() {
   const revision = ++approvalRevision;
   const exp = currentExperiment;
-  approvalStep.hidden = false;
+  approvalStep.hidden = !exp.trials.some((trial) => trial.status === "AwaitingApproval");
   approvalList.replaceChildren();
 
   const pendingTrials = exp.trials.filter(
@@ -299,7 +545,7 @@ async function renderApprovalStep() {
     item.className = "approval-item";
     const details = document.createElement("div");
     const heading = document.createElement("div");
-    heading.textContent = `Trial ${trial.id} — الحالة ${trial.caseId}`;
+    heading.textContent = `موافقة الإرسال للنتيجة ${getBlindedLabel(trial.variantId, exp.manifest.variants)}`;
     details.appendChild(heading);
     const button = document.createElement("button");
     button.type = "button";
@@ -431,7 +677,7 @@ function renderCurrentExperiment() {
     const isIneligible = succeededTrial?.eligibilityOutcome?.status !== "Eligible";
     const awaitingApproval = variantTrials.some((trial) => trial.status === "AwaitingApproval");
     const held = variantTrials.some(trial => trial.status === "Held");
-    const isRunning = !awaitingApproval && variantTrials.some((trial) => ["Pending", "Running"].includes(trial.status));
+    const isRunning = !awaitingApproval && exp.status !== "Planned" && variantTrials.some((trial) => ["Pending", "Running"].includes(trial.status));
 
     const card = document.createElement("article");
     card.className = `result-card${awaitingApproval || held || isRunning ? " waiting" : isIneligible ? " ineligible" : ""}`;
@@ -460,7 +706,7 @@ function renderCurrentExperiment() {
     const eligBadge = document.createElement("span");
     eligBadge.className = `eligibility-badge ${awaitingApproval || held || isRunning ? "waiting" : isIneligible ? "ineligible" : "eligible"}`;
     eligBadge.textContent = awaitingApproval ? "بانتظار موافقة Disclosure"
-      : held ? "Workflow موقوفة بانتظار قرار Owner" : isRunning ? "جارٍ التنفيذ" : isIneligible ? "غير مؤهل" : "مؤهل";
+      : held ? "Workflow موقوفة بانتظار قرار Owner" : isRunning ? "جارٍ التنفيذ" : exp.status === "Planned" ? "لم يبدأ" : isIneligible ? "غير مؤهل" : "مؤهل";
     eligSection.appendChild(eligBadge);
     if (isIneligible && !awaitingApproval && !held && !isRunning && ineligibleTrials.length > 0) {
       const firstFailed = succeededTrial?.eligibilityOutcome?.failedGates
@@ -496,7 +742,7 @@ function renderCurrentExperiment() {
     const contentSection = document.createElement("div");
     contentSection.className = "card-section";
     const contentTitle = document.createElement("h3");
-    contentTitle.textContent = "معاينة المستند";
+    contentTitle.textContent = "المحتوى الناتج";
     contentSection.appendChild(contentTitle);
     const matchedCase = exp.manifest.inputSet.cases.find((c) => c.caseId === selectedCaseId);
     if (matchedCase) {
@@ -515,6 +761,7 @@ function renderCurrentExperiment() {
       preview.setAttribute("role", "status");
       contentSection.appendChild(preview);
       loadOutputPreview(succeededTrial.operationRunId, preview, revision, succeededTrial, variant);
+      contentSection.append(makeDownloadControls(succeededTrial.executionOutcome.outputArtifacts));
     } else {
       const noContent = document.createElement("div");
       noContent.className = "warning-item";
@@ -615,6 +862,65 @@ function renderCurrentExperiment() {
 
   renderParetoSection(exp, isBlinded);
   renderSelectionForm(exp, isBlinded, displayOrder, selectedCaseId);
+}
+
+const downloadLabels = {
+  searchablePdf: ["PDF قابل للبحث", "pdf"],
+  documentIr: ["بنية المستند", "json"],
+  markdown: ["Markdown", "md"],
+};
+
+function makeDownloadControls(outputs) {
+  const controls = document.createElement("div");
+  controls.className = "card-downloads";
+  const status = document.createElement("p");
+  status.setAttribute("role", "status");
+  status.hidden = true;
+  for (const output of outputs) {
+    const [label, extension] = downloadLabels[output.port] ?? [output.port, "bin"];
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `نزّل ${label}`;
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      status.hidden = false;
+      status.textContent = "جارٍ تجهيز التنزيل…";
+      try {
+        await ensureSession();
+        const path = `artifacts/${encodeURIComponent(output.artifactId)}`;
+        const { contentDescriptor } = await reviewRequest(path);
+        const grant = await reviewRequest(path + "/download-grants", {
+          method: "POST",
+          headers: { "content-type": "application/json", "idempotency-key": crypto.randomUUID() },
+          body: JSON.stringify({ representation: "original", maximumBytes: contentDescriptor.sizeBytes }),
+        });
+        const response = await fetch(`/api/downloads/${encodeURIComponent(grant.id)}`, {
+          headers: { "x-download-token": grant.token }, cache: "no-store",
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const bytes = await response.arrayBuffer();
+        const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+        const hash = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
+        if (bytes.byteLength !== contentDescriptor.sizeBytes || hash !== contentDescriptor.sha256) {
+          throw new Error("تعذر التحقق من سلامة الملف.");
+        }
+        const url = URL.createObjectURL(new Blob([bytes], { type: contentDescriptor.mediaType }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${output.port}-${output.artifactId}.${extension}`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = "تم التحقق من الملف وبدأ التنزيل.";
+      } catch (error) {
+        status.textContent = `تعذر التنزيل. ${error.message}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+    controls.append(button);
+  }
+  controls.append(status);
+  return controls;
 }
 
 async function loadOutputPreview(operationRunId, preview, revision, trial, variant) {

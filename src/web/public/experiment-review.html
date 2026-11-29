@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>مراجعة نتائج Experiment — منصة المعالجة الشخصية</title>
+    <title>متن | مقارنة نتائج معالجة المستندات</title>
     <style>
       :root {
         color-scheme: light;
@@ -91,7 +91,21 @@
         border-radius: 0.75rem;
         margin-bottom: 1.5rem;
       }
-      .load-form label { font-size: 0.85rem; }
+      .load-form label { display: block; margin-bottom: .35rem; font-size: .85rem; }
+      .load-form > div, .load-form input { min-width: 0; max-width: 100%; }
+      .load-form input[type="file"] { direction: rtl; }
+      .load-form input[type="text"] { width: min(22rem, 100%); }
+      .load-form p { margin-top: .45rem; color: var(--text-dim); font-size: .85rem; }
+      .experiment-actions { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-block: .75rem 1rem; }
+      .experiment-actions a, .experiment-setup summary { color: var(--green); }
+      .experiment-setup summary { cursor: pointer; margin-block: .75rem; }
+      #create-status { overflow-wrap: anywhere; }
+      #status-message:empty { display: none; }
+      .card-downloads { display: flex; flex-wrap: wrap; gap: .45rem; }
+      .card-downloads p { width: 100%; color: var(--text-dim); font-size: .8rem; }
+      .results-grid:has(> .result-card:nth-child(2):last-child) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
       .load-form input {
         font: inherit;
         padding: 0.5rem;
@@ -100,7 +114,6 @@
         background: var(--bg-input);
         color: var(--text);
         direction: ltr;
-        min-width: 20rem;
       }
       .load-form button {
         font: inherit;
@@ -470,7 +483,7 @@
       }
       @media (max-width: 650px) {
         body { padding: .75rem; }
-        .results-grid { grid-template-columns: 1fr; }
+        .results-grid, .results-grid:has(> .result-card:nth-child(2):last-child) { grid-template-columns: 1fr; }
         .load-form { flex-wrap: wrap; }
         .load-form input { min-width: 0; width: 100%; }
         .load-form > div { width: 100%; }
@@ -485,12 +498,19 @@
     </style>
   <link rel="stylesheet" href="/platform.css" />
   </head>
-  <body class="matn-review"><div class="app-shell"><nav class="rail" aria-label="التنقل الرئيسي"><a class="brand" href="/" aria-label="متن">مـ</a><a class="rail-item" href="/"><span aria-hidden="true">⌂</span><small>الرئيسية</small></a>
-<a class="rail-item" href="/workspace#processing"><span aria-hidden="true">↻</span><small>المعالجة</small></a>
-<a class="rail-item" href="/experiment-review" aria-current="page"><span aria-hidden="true">◫</span><small>التجارب</small></a>
-<a class="rail-item" href="/workspace#artifacts"><span aria-hidden="true">◇</span><small>الملفات</small></a>
-<a class="rail-item" href="/workspace#settings"><span aria-hidden="true">⚙</span><small>الإعدادات</small></a></nav><div class="workspace"><header class="topbar"><strong>متن · التجارب</strong></header><main class="matn-body">
-    <header class="page-heading"><span class="kicker">مراجعة نتائج Experiment</span><h1>قارن النتائج، اقرأ المستند، ثم وثّق قرارك</h1><p>ثلاث نتائج في شاشة واحدة، مع موافقة Disclosure واختيار النتيجة ومتابعة Workflow كخطوات منفصلة.</p></header>
+  <body class="matn-review">
+    <div class="app-shell">
+      <nav class="rail" aria-label="التنقل الرئيسي">
+        <a class="brand" href="/" aria-label="متن">مـ</a>
+        <a class="rail-item" href="/" aria-current="page"><span aria-hidden="true">◫</span><small>التجارب</small></a>
+        <a class="rail-item" href="/workspace#processing"><span aria-hidden="true">↻</span><small>المعالجة</small></a>
+        <a class="rail-item" href="/workspace#artifacts"><span aria-hidden="true">◇</span><small>الملفات</small></a>
+        <a class="rail-item" href="/workspace#settings"><span aria-hidden="true">⚙</span><small>الإعدادات</small></a>
+      </nav>
+      <div class="workspace"><header class="topbar"><strong>متن · التجارب</strong></header><main class="matn-body">
+    <header class="page-heading">
+      <h1>مقارنة نتائج معالجة المستندات</h1>
+    </header>
 
     <ol id="review-progress" class="review-progress" aria-label="مراحل مراجعة التجربة">
       <li class="current"><span class="step-dot">1</span> إعداد التجربة</li>
@@ -502,43 +522,68 @@
 
     <div id="status-message" role="status" aria-live="polite"></div>
 
-    <form class="load-form" id="load-form">
-      <div>
-        <label for="experiment-id">معرّف Experiment</label>
-        <input id="experiment-id" type="text" placeholder="UUIDv7" autocomplete="off" dir="ltr" />
-      </div>
-      <button id="load-btn" type="submit">تحميل</button>
-    </form>
+    <details class="experiment-setup" id="create-experiment-panel" open>
+      <summary>مقارنة PDF جديدة</summary>
+      <form class="load-form" id="create-experiment-form">
+        <div>
+          <label for="experiment-file">ملف PDF</label>
+          <input id="experiment-file" type="file" accept="application/pdf,.pdf" required />
+          <p>تجري المقارنة محليًا بين Surya وPaddle، حتى 20 صفحة.</p>
+        </div>
+        <button type="submit">ارفع وابدأ المقارنة</button>
+      </form>
+    </details>
+    <p id="create-status" role="status"></p>
 
-    <div class="toolbar"><div class="controls">
-      <label for="case-select">الحالة:</label>
-      <select id="case-select" aria-label="الحالة المعروضة"></select>
-      <label for="variant-page">مجموعة النتائج:</label>
-      <select id="variant-page" aria-label="مجموعة النتائج المعروضة"></select>
-      <fieldset><legend>خيارات التقييم</legend><label>
-        <input type="checkbox" id="blinding-toggle" checked /> تعمية الأسماء
-      </label><label>
-        <input type="checkbox" id="randomize-toggle" checked /> عشوائية الترتيب
-      </label></fieldset>
-    </div><div class="controls appearance-controls">
-      <div id="security-state" class="security-state" role="status"><strong>حالة التفويض غير متاحة</strong><small>حمّل Experiment لقراءة منح Easy Mode الحالية.</small></div>
-      <fieldset><legend>المظهر</legend>
-      <label>
-        الخط:
-        <select id="font-select">
-          <option value="system-ui, sans-serif">النظام</option>
-          <option value="thmanyah" disabled>ثمانية (جارٍ التحقق…)</option>
-        </select>
-      </label>
-      <label>
-        الثيم:
-        <select id="theme-select">
-          <option value="light">فاتح</option>
-          <option value="dark">داكن</option>
-        </select>
-      </label></fieldset>
-      <small id="font-status">يستخدم خط ثمانية من الخطوط المثبتة على جهازك فقط؛ لا تنقل الصفحة ملف الخط.</small>
-    </div></div>
+    <details class="experiment-setup" id="load-experiment-panel">
+      <summary>فتح تجربة محفوظة</summary>
+      <form class="load-form" id="load-form">
+        <div>
+          <label for="experiment-id">معرّف التجربة</label>
+          <input id="experiment-id" type="text" autocomplete="off" dir="ltr" required />
+        </div>
+        <button id="load-btn" type="submit">فتح التجربة</button>
+      </form>
+    </details>
+    <div class="experiment-actions">
+      <a id="recent-experiment" hidden>آخر تجربة فتحتها على هذا الجهاز</a>
+      <button type="button" id="start-experiment" hidden>ابدأ تشغيل التجربة</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="controls" id="comparison-controls" hidden>
+        <label for="case-select">الحالة
+          <select id="case-select"></select>
+        </label>
+        <label for="variant-page">مجموعة النتائج
+          <select id="variant-page"></select>
+        </label>
+        <fieldset><legend>خيارات التقييم</legend><label>
+          <input type="checkbox" id="blinding-toggle" checked /> تعمية الأسماء
+        </label><label>
+          <input type="checkbox" id="randomize-toggle" checked /> عشوائية الترتيب
+        </label></fieldset>
+      </div>
+      <div class="controls appearance-controls">
+        <div id="security-state" class="security-state" role="status"><strong>جارٍ قراءة حالة التفويض…</strong><small></small></div>
+        <fieldset><legend>المظهر</legend>
+        <label>
+          الخط
+          <select id="font-select">
+            <option value="system-ui, sans-serif">النظام</option>
+            <option value="thmanyah" disabled>ثمانية (جارٍ التحقق…)</option>
+          </select>
+        </label>
+        <label>
+          الثيم
+          <select id="theme-select">
+            <option value="light">فاتح</option>
+            <option value="dark">داكن</option>
+          </select>
+        </label></fieldset>
+        <small id="font-status"></small>
+      </div>
+    </div>
 
     <!-- Step 1: security approval. Disclosure Approval is never mixed with a
          quality judgement, and an external Variant cannot start without it. -->
@@ -580,8 +625,8 @@
       </details>
     </section>
 
-    <section id="manual-review-section" class="review-step">
-      <h2>مراجعة وفق Rubric ثابتة</h2>
+    <details id="manual-review-section" class="review-step">
+      <summary>المراجعة اليدوية وفق معايير التقييم</summary>
       <p>التفضيل بين نتيجتين وقبول كل نتيجة حكمان مستقلان. لا يغيّر أي منهما الافتراضيات. أنشئ مراجعة لعينة من النتائج المحفوظة أو استأنف مراجعة بمعرفها. المراسي التالية مسودة حتى تعتمدها أنت.</p>
       <form id="manual-create" class="selection-form">
         <label for="manual-revision">مراجعة البروتوكول وRubric</label><input id="manual-revision" value="owner-review-v1" required />
@@ -609,7 +654,7 @@
         </form>
         <details id="manual-report" hidden><summary>تقرير المراجعة واتساق الأحكام</summary><pre id="manual-report-content"></pre></details>
       </div>
-    </section>
+    </details>
 
     <!-- Step 3: the quality judgement, recorded as an explicit Result Selection. -->
     <section id="step-selection" class="review-step" hidden>
@@ -627,7 +672,7 @@
           <label for="select-output">Artifact ومنفذ الخرج</label>
           <select id="select-output" required></select>
           <label for="select-purpose">الغرض (targetPurpose)</label>
-          <input id="select-purpose" required placeholder="مثال: default-ocr-provider" />
+          <input id="select-purpose" required />
           <label for="select-reason">السبب (مطلوب)</label>
           <textarea id="select-reason" required placeholder="لماذا هذا المرشح؟ يجب أن يكون مبررًا واضحًا."></textarea>
           <label for="select-notes">ملاحظات (اختيارية)</label>

@@ -72,7 +72,7 @@ test("review shows and saves the same repetition without changing evaluation or 
       await wait(() => ineligible.querySelector("table"));
       check(ineligible.querySelector(".metric-value")?.textContent !== "مفقود"
         && ineligible.textContent.includes("100.00%"), "ineligible result keeps approved content and metrics");
-      check(!ineligible.querySelector("button"), "ineligible selection blocked");
+      check(!ineligible.querySelector('button[aria-label^="اختر"]'), "ineligible selection blocked");
       check(!ineligible.querySelector(".metric-value.best"), "ineligible result excluded from best values");
       const options = [...element("select-trial").options].filter(o => o.value);
       check(!options.some(o => o.value === "ineligible"), "ineligible result excluded from selection list");
@@ -199,10 +199,10 @@ test("review shows and saves the same repetition without changing evaluation or 
       }
       if (url.pathname.startsWith("/api/")) return json({ error: { message: "Not found" } }, 404);
       const path = url.pathname === "/" ? "experiment-review.html" : url.pathname.slice(1);
-      if (!["experiment-review.html", "experiment-review.js", "document-ir-preview.js", "list-pages.js"].includes(path)) return json({}, 404);
+      if (!["experiment-review.html", "experiment-review.js", "document-ir-preview.js", "list-pages.js", "pdf-ingestion.js", "platform.css"].includes(path)) return json({}, 404);
       let content = await readFile(new URL(path, assets), "utf8");
       if (path.endsWith("html")) content = content.replace("</body>", `<script type="module">${harness}</script></body>`);
-      response.writeHead(200, { "content-type": path.endsWith("html") ? "text/html; charset=utf-8" : "text/javascript" });
+      response.writeHead(200, { "content-type": path.endsWith("html") ? "text/html; charset=utf-8" : path.endsWith("css") ? "text/css" : "text/javascript" });
       response.end(content);
     } catch (error) { json({ error: error.message }, 500); }
   });

@@ -1,13 +1,14 @@
 import { fetchListPages } from "./list-pages.js";
 import { followOperationEvents } from "./operation-events.js";
+import { createPdfUpload, uploadPdf } from "./pdf-ingestion.js";
 
 function showPanel() {
-  const panel = location.hash.slice(1);
-  const panels = document.querySelectorAll("[data-panel]");
-  const known = [...panels].some(section => section.dataset.panel === panel);
-  for (const section of panels) section.hidden = section.dataset.panel !== (known ? panel : "processing");
+  const panels = [...document.querySelectorAll("[data-panel]")];
+  const requestedPanel = location.hash.slice(1);
+  const panel = panels.some(section => section.dataset.panel === requestedPanel) ? requestedPanel : "processing";
+  for (const section of panels) section.hidden = section.dataset.panel !== panel;
   for (const link of document.querySelectorAll(".rail-item")) {
-    if (link.getAttribute("href") === (known ? "/workspace#" + panel : "/")) link.setAttribute("aria-current", "page");
+    if (link.getAttribute("href") === ("/workspace#" + panel)) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
 }
@@ -501,24 +502,6 @@ async function ocrCommand(path, method, payload, key, contentType = "application
 }
 
 let uploadAttempt;
-async function uploadPdf(file) {
-  if (file.size > 100 * 1024 * 1024 || !file.size) throw new Error("اختر ملفًا بحجم يصل إلى 100 MiB.");
-  if (uploadAttempt?.file !== file) {
-    uploadAttempt = { file, create: crypto.randomUUID(), upload: crypto.randomUUID(), finalize: crypto.randomUUID() };
-  }
-  const attempt = uploadAttempt;
-  const bytes = await file.arrayBuffer();
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-  const session = await ocrCommand("ingestion-sessions", "POST", JSON.stringify({
-    originalName: file.name, declaredMediaType: "application/pdf", expectedSizeBytes: file.size,
-    expectedSha256: Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join(""),
-  }), attempt.create);
-  const path = `ingestion-requests/${session.id}`;
-  await ocrCommand(path + "/content", "PUT", bytes, attempt.upload, "application/pdf");
-  const accepted = await ocrCommand(path + "/finalize", "POST", undefined, attempt.finalize);
-  if (accepted.status !== "Accepted" || !accepted.artifactId) throw new Error("تعذر قبول ملف PDF.");
-  return accepted.artifactId;
-}
 
 const pendingOcr = new Map();
 localOcrForm.addEventListener("submit", async (event) => {
@@ -537,7 +520,8 @@ localOcrForm.addEventListener("submit", async (event) => {
   try {
     if (file) {
       message.textContent = "جارٍ رفع الملف…";
-      artifactId = await uploadPdf(file);
+      if (uploadAttempt?.file !== file) uploadAttempt = createPdfUpload(file);
+      artifactId = await uploadPdf(uploadAttempt);
       localOcrForm.elements.artifactId.value = artifactId;
       fileInput.value = "";
       uploadAttempt = undefined;
