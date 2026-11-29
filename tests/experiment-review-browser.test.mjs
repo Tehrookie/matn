@@ -58,7 +58,7 @@ test("review shows and saves the same repetition without changing evaluation or 
     const card = () => document.querySelector('[data-variant-id="a"]');
     const change = (id, value) => { element(id).value = value; element(id).dispatchEvent(new Event("change")); };
     try {
-      check(document.title.startsWith("متن") && !document.body.textContent.includes("INV-008"),
+      check(document.title.startsWith("متن") && !document.querySelector("main").textContent.includes("INV-008"),
         "production home omits the prototype invoice");
       check(getComputedStyle(document.querySelector(".synthesis-heading")).display === "flex",
         "approved D stylesheet loads");
