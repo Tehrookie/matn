@@ -103,6 +103,43 @@ test("Media fetch keeps synthetic secrets out of argv, evidence and safe errors 
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
+test("Media fetch uses the worker session only for supported HTTPS YouTube videos", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "youtube-session-"));
+  const launcher = join(directory, "launcher.sh");
+  const sessionPath = join(directory, "youtube.cookies");
+  const session = "# Netscape HTTP Cookie File\n.youtube.com\tTRUE\t/\tTRUE\t0\tLOGIN_INFO\tcanary\n";
+  try {
+    await writeFile(sessionPath, session, { mode: 0o600 });
+    await writeFile(launcher, [
+      "#!/bin/sh",
+      'directory="$(dirname "$3")"',
+      'received=none; if test -f "$directory/cookies.txt"; then received=yes; fi',
+      'printf \'%s %s\' "$1" "$received" > "$directory/observed"',
+      'read -r source',
+      'printf \'RIFF1234WAVEcanary\' > "$directory/media.wav"',
+      'printf \'PP_FILEPATH=%s\n\' "$directory/cookies.txt"',
+    ].join("\n"), { mode: 0o700 });
+
+    for (const [index, [sourceUrl, expected]] of [
+      ["https://www.youtube.com/watch?v=jNQXAC9IVRw", "fetch-youtube yes"],
+      ["https://youtu.be/jNQXAC9IVRw", "fetch-youtube yes"],
+      ["https://www.youtube.com.evil.example/watch?v=jNQXAC9IVRw", "fetch none"],
+      ["http://www.youtube.com/watch?v=jNQXAC9IVRw", "fetch none"],
+      ["https://www.youtube.com:8443/watch?v=jNQXAC9IVRw", "fetch none"],
+      ["https://www.youtube.com/playlist?list=jNQXAC9IVRw", "fetch none"],
+    ].entries()) {
+      const outputDirectory = join(directory, String(index));
+      const result = await fetchMedia({ sourceUrl: sourceUrl!, outputDirectory }, launcher, sessionPath);
+      assert.equal(await readFile(join(outputDirectory, "observed"), "utf8"), expected);
+      assert.equal(result.mediaPath, join(outputDirectory, "media.wav"));
+      assert.equal(JSON.stringify(result).includes("LOGIN_INFO"), false);
+      await assert.rejects(access(join(outputDirectory, "cookies.txt")), { code: "ENOENT" });
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 // This is the disclosure boundary, not a redactor for arbitrary logs.
 test("Operation diagnostics emit a closed bounded projection even for hostile stored values", async () => {
   const { operationDiagnostics } = await import("../src/execution/diagnostics.js");

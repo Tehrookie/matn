@@ -173,7 +173,8 @@ int main(int argc, char **argv) {
   int normalize = (argc == 6 || argc == 8) && strcmp(argv[1], "normalize") == 0;
   int normalize_excerpt = normalize && argc == 8;
   int transcribe = argc == 7 && strcmp(argv[1], "transcribe") == 0;
-  int media_fetch = argc == 8 && strcmp(argv[1], "fetch") == 0;
+  int youtube_fetch = argc == 8 && strcmp(argv[1], "fetch-youtube") == 0;
+  int media_fetch = youtube_fetch || (argc == 8 && strcmp(argv[1], "fetch") == 0);
   if (argc != 4 && !extraction && !docling && !pp_structure && !surya_ocr && !paddle_ocr && !ocr_validation && !recovery && !recovery_assembly && !normalize && !transcribe && !media_fetch) return 64;
   if (transcribe && strcmp(argv[2], "Quality") != 0) return 64;
   if ((paddle_ocr || surya_ocr) && strcmp(argv[2], "Fast") != 0 && strcmp(argv[2], "Balanced") != 0
@@ -245,7 +246,7 @@ int main(int argc, char **argv) {
 
     if (media_fetch) {
       char *const media_fetch_argv[] = {
-        YTDLP_EXECUTABLE,
+        youtube_fetch ? "/usr/local/bin/matn-youtube-media" : YTDLP_EXECUTABLE,
         "--no-playlist",
         "--no-colors",
         "--no-progress",

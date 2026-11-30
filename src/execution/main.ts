@@ -170,7 +170,7 @@ const worker = createExecutionWorker({
   additionalAdapters: [ { id: cloudTranscribeAdapterId, revision: cloudTranscribeAdapterRevision },
     ...(azureConfig ? [{ id: azureAdapterId, revision: azureAdapterRevision() }] : []) ],
   assembleRecoveredPageBundle,
-  fetchMedia: (input) => fetchMedia(input, sandboxLauncherPath),
+  fetchMedia: (input) => fetchMedia(input, sandboxLauncherPath, process.env.YOUTUBE_SESSION_FILE),
   normalizeMedia: (input) => normalizeMedia(input, sandboxLauncherPath),
   transcribeAudio: (input) => transcribeAudio(input, sandboxLauncherPath),
   clock: () => new Date(),

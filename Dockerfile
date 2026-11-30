@@ -15,6 +15,8 @@ RUN rm -rf /app/dist /app/node_modules
 COPY package.json package-lock.json tsconfig.json ./
 RUN npm ci
 COPY scripts ./scripts
+RUN /opt/pypdf/bin/python -m pip install --no-deps --require-hashes --no-cache-dir \
+      --target /opt/youtube-media -r scripts/youtube-media.requirements.txt
 COPY src ./src
 COPY tests ./tests
 RUN cc -O2 -Wall -Wextra -o /usr/local/bin/pdf-inspection-sandbox src/execution/sandbox-launcher.c
@@ -35,6 +37,8 @@ RUN rm -rf /app/dist /app/node_modules
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /usr/local/bin/pdf-inspection-sandbox /usr/local/bin/pdf-inspection-sandbox
+COPY --from=build /opt/youtube-media /opt/youtube-media
+COPY --chmod=755 scripts/youtube-media.sh /usr/local/bin/matn-youtube-media
 COPY --from=build /app/dist ./dist
 RUN /opt/pypdf/bin/python /app/dist/src/execution/adapters/surya_pdf.py --runtime-probe
 USER node

@@ -1,0 +1,11 @@
+services:
+  worker:
+    environment:
+      YOUTUBE_SESSION_FILE: /run/secrets/matn-youtube-session
+    volumes:
+      - type: bind
+        source: ${MATN_YOUTUBE_SESSION_HOST_FILE:?Set MATN_YOUTUBE_SESSION_HOST_FILE to the worker-readable session file}
+        target: /run/secrets/matn-youtube-session
+        read_only: true
+        bind:
+          create_host_path: false

@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { access, mkdir, open, readFile, readdir, stat, unlink, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 import {
   createPinnedFetchProxy,
@@ -46,6 +46,15 @@ export interface FetchMediaOutput {
   durationSeconds?: number;
   extractor?: string;
   evidence: MediaFetchEvidence;
+}
+
+function isYouTubeVideo(url: URL): boolean {
+  if (url.protocol !== "https:" || url.port) return false;
+  if (url.hostname === "youtu.be") return /^\/[A-Za-z0-9_-]{11}\/?$/.test(url.pathname);
+  if (!["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"].includes(url.hostname)) return false;
+  return url.pathname === "/watch"
+    ? /^[A-Za-z0-9_-]{11}$/.test(url.searchParams.get("v") ?? "")
+    : /^\/(?:shorts|live|embed)\/[A-Za-z0-9_-]{11}\/?$/.test(url.pathname);
 }
 
 export async function fileDigest(filePath: string): Promise<{ sha256: string; sizeBytes: number }> {
@@ -207,8 +216,19 @@ export function normalizeMedia(
 export async function fetchMedia(
   input: FetchMediaInput,
   launcherPath: string,
+  youtubeSessionFile?: string,
 ): Promise<FetchMediaOutput> {
   const url = parseSourceUrl(input.sourceUrl);
+  const useYouTubeSession = youtubeSessionFile && !input.headers && input.cookies === undefined && isYouTubeVideo(url);
+  let cookies = input.cookies;
+  if (useYouTubeSession) {
+    try {
+      cookies = await readFile(youtubeSessionFile, "utf8");
+      if (!cookies.startsWith("# Netscape HTTP Cookie File")) throw new Error("invalid session file");
+    } catch {
+      throw new Error("media_auth_required");
+    }
+  }
   await mkdir(input.outputDirectory, { recursive: true });
   const configPath = join(input.outputDirectory, "ytdlp.conf");
   const cookiePath = join(input.outputDirectory, "cookies.txt");
@@ -230,8 +250,8 @@ export async function fetchMedia(
       }
     }
 
-    if (input.cookies) {
-      const rawCookies = input.cookies.trim();
+    if (cookies) {
+      const rawCookies = cookies.trim();
       let netscapeCookies: string;
       if (rawCookies.startsWith("# Netscape") || rawCookies.startsWith("# HTTP Cookie") || rawCookies.includes("\t")) {
         netscapeCookies = rawCookies.endsWith("\n") ? rawCookies : rawCookies + "\n";
@@ -266,7 +286,7 @@ export async function fetchMedia(
 
     const usagePath = input.usagePath ?? join(input.outputDirectory, "sandbox-resource-usage.json");
     const argv = [
-      "fetch",
+      useYouTubeSession ? "fetch-youtube" : "fetch",
       outputTemplate,
       configPath,
       proxy.url,
@@ -336,6 +356,8 @@ export async function fetchMedia(
               }),
           );
           let downloadedPath = values.get("PP_FILEPATH");
+          const isMediaFile = (name: string) => /^media\.[a-z0-9]+$/i.test(name)
+            && !/\.(?:conf|txt|part|ytdl)$/i.test(name);
           const titleValue = values.get("PP_TITLE");
           const title = titleValue && titleValue !== "NA" ? titleValue : undefined;
           const durationValue = values.get("PP_DURATION");
@@ -344,18 +366,12 @@ export async function fetchMedia(
           const extractorValue = values.get("PP_EXTRACTOR");
           const extractor = extractorValue && extractorValue !== "NA" ? extractorValue : undefined;
 
-          if (!downloadedPath || !await fileExists(downloadedPath)) {
+          if (!downloadedPath || !isMediaFile(basename(downloadedPath))
+            || downloadedPath !== join(input.outputDirectory, basename(downloadedPath))
+            || !await fileExists(downloadedPath)) {
             const files = await readdir(input.outputDirectory);
-            const candidate = files.find(
-              (f) => f.startsWith("media.")
-                && !f.endsWith(".conf")
-                && !f.endsWith(".txt")
-                && !f.endsWith(".part")
-                && !f.endsWith(".ytdl"),
-            );
-            if (candidate) {
-              downloadedPath = join(input.outputDirectory, candidate);
-            }
+            const candidate = files.find(isMediaFile);
+            downloadedPath = candidate ? join(input.outputDirectory, candidate) : undefined;
           }
 
           if (!downloadedPath || !await fileExists(downloadedPath)) {
