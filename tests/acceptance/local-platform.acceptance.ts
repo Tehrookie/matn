@@ -7449,6 +7449,9 @@ test("Platform Default: Transcribe runs the approved local model by default when
       [[transcriptArtifactId, scoringViewArtifactId]],
     );
     assert.equal(beforeAdd.rowCount, 0);
+    const workspace = await fetch(`${baseUrl}/workspace`);
+    assert.equal(workspace.status, 200);
+    assert.match(await workspace.text(), /إضافة إلى قاعدة البحث/);
     const collectionsPath = `${baseUrl}/api/collections`;
     assert.equal((await fetch(collectionsPath)).status, 401);
     const command = (url: string, idempotencyKey: string, body: object) => fetch(url, {
@@ -7460,7 +7463,7 @@ test("Platform Default: Transcribe runs the approved local model by default when
     const createResponse = await command(collectionsPath, createKey, { name: "تفريغ قابل للبحث" });
     assert.equal(createResponse.status, 201);
     const collection = await createResponse.json();
-    assert.equal(collection.id, collection.commandReceipt.resourceId);
+    assert.equal(collection.id, collection.commandReceipt.resource.id);
     const replay = await command(collectionsPath, createKey, { name: collection.name });
     assert.equal(replay.status, 201);
     assert.equal((await replay.json()).id, collection.id);
@@ -11016,6 +11019,13 @@ test("Restore and Reconciliation: verified backup restore into clean isolated en
   assert.equal(sessionResponse.status, 201);
   const sessionCookie = sessionResponse.headers.get("set-cookie")?.split(";", 1)[0];
   assert(sessionCookie);
+  const emptyCollectionResponse = await fetch(`${baseUrl}/api/collections`, {
+    method: "POST",
+    headers: { cookie: sessionCookie, "content-type": "application/json", "idempotency-key": randomUUID() },
+    body: JSON.stringify({ name: "مجموعة البحث الفارغة" }),
+  });
+  assert.equal(emptyCollectionResponse.status, 201);
+  const emptyCollection = await emptyCollectionResponse.json();
 
   // Ingest PDF 1 (which will be kept intact)
   const pdf1 = await buildDocumentPdf();
@@ -11344,6 +11354,10 @@ test("Restore and Reconciliation: verified backup restore into clean isolated en
   assert.ok(restoreResult.completedAt !== null);
 
   // 7. Verify isolated environment state and fidelity
+  const restoredEmptyCollection = await isoRetrieval.getCollection(emptyCollection.id);
+  assert.equal(restoredEmptyCollection.currentRevision, 0);
+  assert.deepEqual(restoredEmptyCollection.memberships, []);
+  assert.equal(restoredEmptyCollection.activeIndex, undefined);
   // A. Database fidelity
   const precisionCheck = await isolatedPool.query<{ id: string; timestamp: string }>(
     `SELECT id::text, to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS.US') AS timestamp

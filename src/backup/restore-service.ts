@@ -705,7 +705,7 @@ export function createRestoreService(dependencies: RestoreServiceDependencies) {
         let collectionsRebuiltCount = 0;
         if (dependencies.retrieval) {
           const collectionsRes = await targetPool.query<{ id: string; current_revision: number }>(
-            "SELECT id, current_revision FROM collections.collections",
+            "SELECT id, current_revision FROM collections.collections WHERE current_revision > 0",
           );
 
           for (const col of collectionsRes.rows) {
@@ -726,7 +726,7 @@ export function createRestoreService(dependencies: RestoreServiceDependencies) {
         }
 
         else {
-          const collections = await targetPool.query("SELECT 1 FROM collections.collections LIMIT 1");
+          const collections = await targetPool.query("SELECT 1 FROM collections.collections WHERE current_revision > 0 LIMIT 1");
           if (collections.rowCount) throw new RestoreError("projection_rebuild_failed");
         }
 
