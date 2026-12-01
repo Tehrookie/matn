@@ -30,7 +30,7 @@
 .recto { left: 39%; transform: rotate(8deg); }
 .leaf i { width: 58%; height: 23%; min-height: 1.85rem; background: repeating-linear-gradient(to bottom,var(--stroke) 0 1px,transparent 1px 6px); opacity: .7; }
 .verso i { height: 65%; }
-.folio-mark { font: 400 clamp(4.8rem, 8vw, 8rem)/1.3 var(--display); padding-block: .1em; }
+.folio-mark { font: 800 clamp(3rem, 5.5vw, 5.3rem)/1.65 "Noto Sans Arabic", Tahoma, sans-serif; padding-block: .1em; }
 .directory { margin-top: 2rem; display: grid; grid-template-columns: minmax(7rem, .85fr) repeat(3, minmax(0, 1fr)); column-gap: 2rem; }
 .directory > div { border-block-start: 1px solid var(--rule); padding-block: .7rem; }
 .directory a { text-decoration-thickness: 1px; font-family: var(--display); font-size: 1.6rem; }
@@ -65,7 +65,7 @@ dialog::backdrop { background: #121311b8; }
   .cover { grid-template-columns: 1fr; padding-bottom: 1.5rem; }
   .manuscript { height: 9.8rem; }
   .leaf { height: 96%; top: 6%; }
-  .folio-mark { font-size: 4rem; }
+  .folio-mark { font-size: 2.8rem; }
   .directory, .synthesis-decision { grid-template-columns: 1fr; }
   .directory > div { display: grid; grid-template-columns: 1fr 1.15fr; align-items: baseline; gap: 1rem; }
 }

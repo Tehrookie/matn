@@ -16,7 +16,7 @@ function evaluationControls(state) {
 function manuscript() {
   return `<div class="manuscript" aria-hidden="true">
     <div class="orbit"></div><div class="leaf verso"><i></i></div>
-    <div class="leaf recto"><div class="folio-mark">مَتْن</div><i></i></div>
+    <div class="leaf recto"><div class="folio-mark">مَـتن</div><i></i></div>
   </div>`;
 }
 

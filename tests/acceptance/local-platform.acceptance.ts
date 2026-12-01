@@ -4205,11 +4205,12 @@ test("PDF inspection runs through the real worker and rejects an invalid Candida
   const workspaceResponse = await fetch(`${baseUrl}/workspace`);
   assert.equal(workspaceResponse.status, 200);
   const workspace = await workspaceResponse.text();
-  assert.match(workspace, /تشغيل فحص PDF/);
+  assert.match(workspace, /id="pdf-task"/);
   assert.match(workspace, /مراحل التنفيذ/);
-  assert.match(workspace, /id="inspection-file"[^>]*type="file"/);
+  assert.match(workspace, /id="pdf-file"[^>]*type="file"/);
   assert.match(workspace, /id="transcribe-file"[^>]*type="file"/);
-  assert.match(workspace, /id="azure-file"[^>]*type="file"/);
+  assert.match(workspace, /id="pdf-mode"/);
+  assert.match(workspace, /id="azure-model"/);
   assert.match(workspace, /id="link-processing-form"/);
 });
 

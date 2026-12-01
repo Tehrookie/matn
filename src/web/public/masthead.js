@@ -11,7 +11,7 @@ const sections = [
 const header = document.querySelector(".masthead");
 header.innerHTML = `
   <a class="skip" href="${location.pathname}#main-content">انتقل إلى المحتوى</a>
-  <a class="wordmark" href="/" aria-label="متن، الرئيسية">متن</a>
+  <a class="wordmark" href="/" aria-label="متن، الرئيسية"><i class="book-mark" aria-hidden="true"></i><span>مَـتن</span></a>
   <nav aria-label="التنقل الرئيسي">${sections.map(([path, label]) => `<a href="${path}">${label}</a>`).join("")}</nav>
   <details class="appearance-menu"><summary><i aria-hidden="true"></i>المظهر</summary>
     <div><label>الوضع<select id="theme-select"><option value="light">فاتح</option><option value="dark">داكن</option></select></label>
@@ -29,7 +29,7 @@ header.querySelector(".skip").addEventListener("click", event => {
 function highlightSection() {
   let route = location.pathname;
   if (route === "/workspace") {
-    const target = route + location.hash;
+    const target = route + (location.hash === "#connections" ? "#rag" : location.hash);
     route = sections.some(([path]) => path === target) ? target : "/workspace#processing";
   }
   for (const link of header.querySelectorAll("nav a")) {

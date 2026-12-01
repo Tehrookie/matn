@@ -6,9 +6,13 @@ import "./masthead.js";
 
 function showPanel() {
   const panels = [...document.querySelectorAll("[data-panel]")];
-  const requestedPanel = location.hash.slice(1);
+  const connections = location.hash === "#connections";
+  const requestedPanel = connections ? "rag" : location.hash.slice(1);
   const panel = panels.some(section => section.dataset.panel === requestedPanel) ? requestedPanel : "processing";
   for (const section of panels) section.hidden = section.dataset.panel !== panel;
+  for (const section of document.querySelectorAll("[data-rag-view]")) {
+    section.hidden = section.dataset.ragView !== (connections ? "connections" : "search");
+  }
 }
 showPanel();
 window.addEventListener("hashchange", showPanel);
@@ -24,7 +28,25 @@ toolIndex.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (button) selectTool(button.value);
 });
-selectTool("ocr");
+selectTool("pdf");
+
+const pdfForm = document.querySelector("#pdf-form");
+const pdfSubmit = document.querySelector("#pdf-submit");
+const pdfStatus = document.querySelector("#pdf-status");
+const pdfConfig = document.querySelector("#pdf-config");
+function showPdfOptions() {
+  const cloud = pdfForm.elements.mode.value === "cloud";
+  const inspect = pdfForm.elements.task.value === "inspect";
+  for (const [id, hide] of [["pdf-local", cloud], ["pdf-cloud", !cloud], ["pdf-engines", cloud || inspect]]) {
+    const fieldset = document.getElementById(id);
+    fieldset.hidden = fieldset.disabled = hide;
+  }
+  pdfSubmit.textContent = cloud ? "ابدأ معالجة Azure" : inspect ? "ابدأ الفحص المحلي" : "ابدأ قراءة المستند";
+  pdfStatus.textContent = "";
+}
+pdfForm.elements.mode.addEventListener("change", showPdfOptions);
+pdfForm.elements.task.addEventListener("change", showPdfOptions);
+showPdfOptions();
 
 const summary = document.querySelector("#summary");
 
@@ -61,7 +83,6 @@ try {
   summary.dataset.state = "not_ready";
 }
 
-const inspectionForm = document.querySelector("#pdf-inspection-form");
 const operationStatus = document.querySelector("#operation-status");
 const operationDetails = document.querySelector("#operation-details");
 const operationCollection = document.querySelector("#operation-collection");
@@ -348,13 +369,7 @@ function bindProcessingSubmit(form, run) {
 
 const pdfMediaType = () => "application/pdf";
 
-bindProcessingSubmit(inspectionForm, async () => {
-  const artifactId = await processingInput(inspectionForm, pdfMediaType);
-  await runProcessing({ capability: "InspectPdf", artifactId });
-});
-
 const transcribeForm = document.querySelector("#transcribe-form");
-const azureForm = document.querySelector("#azure-form");
 const easyModeForm = document.querySelector("#easy-mode-form");
 const easyModeStatus = document.querySelector("#easy-mode-status");
 const easyModeList = document.querySelector("#easy-mode-list");
@@ -420,12 +435,6 @@ easyModeForm.addEventListener("submit", async (event) => {
 refreshEasyModeGrants().catch((error) => {
   easyModeStatus.textContent = error instanceof Error ? error.message : "تعذر عرض المنح";
 });
-bindProcessingSubmit(azureForm, async () => {
-  const artifactId = await processingInput(azureForm, pdfMediaType);
-  await runProcessing({ capability: "ExtractDigitalPdf", artifactId,
-    runOverride: { providerRevisionId: azureForm.elements.model.value } });
-});
-
 approvalForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!currentDisclosurePlan || !currentOperationRunId || !approvalForm.elements.confirmed.checked) return;
@@ -772,8 +781,7 @@ if (backupForm) {
 }
 
 
-const localOcrForm = document.querySelector("#local-ocr-form");
-for (const form of [localOcrForm, inspectionForm, azureForm, transcribeForm]) {
+for (const form of [pdfForm, transcribeForm]) {
   const { sourceFile, artifactId } = form.elements;
   sourceFile.addEventListener("change", () => {
     if (sourceFile.files.length) artifactId.value = "";
@@ -783,46 +791,31 @@ for (const form of [localOcrForm, inspectionForm, azureForm, transcribeForm]) {
   });
 }
 
-async function ocrCommand(path, method, payload, key, contentType = "application/json") {
-  const response = await fetch("/api/" + path, {
-    method,
-    headers: { "content-type": contentType, "idempotency-key": key },
-    body: payload,
-  });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error?.message ?? `فشلت العملية (${response.status})`);
-  return result;
-}
-
-const pendingOcr = new Map();
-localOcrForm.addEventListener("submit", async (event) => {
+pdfForm.addEventListener("submit", async event => {
   event.preventDefault();
-  const submit = localOcrForm.querySelector('button[type="submit"]');
-  const fileInput = localOcrForm.querySelector('input[type="file"]');
-  const file = fileInput.files[0];
-  const profiles = [...localOcrForm.querySelectorAll('input[name="profileRevisionId"]:checked')];
-  const message = document.querySelector("#local-ocr-warning");
-  let artifactId = localOcrForm.elements.artifactId.value.trim();
-  if (!profiles.length || Boolean(file) === Boolean(artifactId)) {
-    message.textContent = "اختر محركًا واحدًا على الأقل، وحدد ملف PDF أو معرّف ملف موجود.";
+  if (pdfSubmit.disabled) return;
+  const cloud = pdfForm.elements.mode.value === "cloud";
+  const inspect = !cloud && pdfForm.elements.task.value === "inspect";
+  const providerRevisionId = pdfForm.elements.model.value;
+  const profiles = [...pdfForm.querySelectorAll('[name="profileRevisionId"]:checked')];
+  if (!cloud && !inspect && !profiles.length) {
+    pdfStatus.textContent = "اختر محرك قراءة واحدًا على الأقل.";
     return;
   }
-  submit.disabled = true;
+  pdfConfig.disabled = pdfSubmit.disabled = true;
+  pdfStatus.textContent = "جارٍ تجهيز المستند…";
   try {
     await ensureSession();
-    if (file) {
-      message.textContent = "جارٍ رفع الملف…";
-      artifactId = await processingInput(localOcrForm, pdfMediaType);
-      localOcrForm.elements.artifactId.value = artifactId;
-      fileInput.value = "";
-      artifactUploads.delete(localOcrForm);
+    const artifactId = await processingInput(pdfForm, pdfMediaType);
+    pdfConfig.disabled = false;
+    pdfStatus.textContent = "";
+    if (cloud || inspect) {
+      await runProcessing(cloud ? { capability: "ExtractDigitalPdf", artifactId, runOverride: { providerRevisionId } }
+        : { capability: "InspectPdf", artifactId });
+      return;
     }
     for (const profile of profiles) {
-      const profileRevisionId = profile.value;
-      const payload = JSON.stringify({ capability: "OcrScannedPdf", artifactId, profileRevisionId });
-      if (!pendingOcr.has(payload)) pendingOcr.set(payload, crypto.randomUUID());
-      const run = await ocrCommand("operation-runs", "POST", payload, pendingOcr.get(payload));
-      pendingOcr.delete(payload);
+      const run = await processingCommand("operation-runs", { capability: "OcrScannedPdf", artifactId, profileRevisionId: profile.value });
       const item = document.createElement("li");
       const name = profile.parentElement.textContent.trim();
       item.textContent = `${name} · ${run.id} · ${run.status}`;
@@ -846,13 +839,15 @@ localOcrForm.addEventListener("submit", async (event) => {
         },
       }).catch(() => { item.append(" · تعذر تحديث الحالة"); });
     }
-    message.textContent = "أُرسلت طلبات التشغيل. راجع الأرقام والكلمات في النتائج.";
+    pdfStatus.textContent = "أُرسلت طلبات التشغيل. راجع الأرقام والكلمات في النتائج.";
   } catch (error) {
-    message.textContent = error instanceof Error ? error.message : "تعذر بدء المعالجة.";
+    pdfStatus.textContent = error instanceof Error ? error.message : "تعذر بدء المعالجة.";
   } finally {
-    submit.disabled = false;
+    pdfConfig.disabled = pdfSubmit.disabled = false;
   }
 });
+
+pdfSubmit.disabled = false;
 
 // Display values are plain text: assign value/textContent only, never innerHTML.
 const displayLoad = document.querySelector("#artifact-display-load");

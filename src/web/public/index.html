@@ -13,67 +13,59 @@
             <header class="page-heading"><h1>معالجة المستندات والصوت</h1><p>اختر أداة، وأضف الملف، ثم تابع تنفيذه.</p></header>
             <div class="tool-layout">
               <div id="tool-index" role="group" aria-label="أدوات المعالجة">
-                <button value="ocr" aria-controls="tool-ocr">قراءة المستندات</button>
-                <button value="inspect" aria-controls="tool-inspect">فحص PDF</button>
+                <button value="pdf" aria-controls="tool-pdf">معالجة PDF</button>
                 <button value="audio" aria-controls="tool-audio">تفريغ الصوت</button>
-                <button value="azure" aria-controls="tool-azure">معالجة Azure</button>
                 <button value="link" aria-controls="tool-link">معالجة رابط</button>
               </div>
               <div class="tool-editor">
-              <div id="tool-ocr" data-tool="ocr">
-                <form id="local-ocr-form">
-                  <h2>OCR محلي للملفات الخاصة</h2>
-                  <label for="ocr-file">ملف PDF</label>
-                  <input id="ocr-file" name="sourceFile" type="file" accept="application/pdf,.pdf" />
-                  <details>
-                    <summary>استخدم معرّف ملف موجود</summary>
-                    <label for="local-ocr-artifact">معرّف PDF المقبول</label>
-                    <input id="local-ocr-artifact" name="artifactId" autocomplete="off" />
-                  </details>
-                  <fieldset>
-                    <legend>محركات القراءة</legend>
-                    <label
-                      ><input
-                        type="checkbox"
-                        name="profileRevisionId"
-                        value="019c0000-0000-7000-8000-000000000525"
-                        checked
-                      />
-                      Surya · جودة عالية</label
-                    >
-                    <label
-                      ><input
-                        type="checkbox"
-                        name="profileRevisionId"
-                        value="019c0000-0000-7000-8000-000000000535"
-                      />
-                      Paddle · سريع</label
-                    >
+              <div id="tool-pdf" data-tool="pdf">
+                <form id="pdf-form">
+                  <h2>معالجة مستند <bdi>PDF</bdi></h2>
+                  <fieldset id="pdf-config" aria-label="إعداد طلب المعالجة">
+                    <label for="pdf-file">ملف PDF</label>
+                    <input id="pdf-file" name="sourceFile" type="file" accept="application/pdf,.pdf" />
+                    <details>
+                      <summary>استخدم معرّف ملف موجود</summary>
+                      <label for="pdf-artifact">معرّف الملف</label>
+                      <input id="pdf-artifact" name="artifactId" dir="ltr" autocomplete="off" />
+                    </details>
+                    <label for="pdf-mode">مكان المعالجة</label>
+                    <select id="pdf-mode" name="mode">
+                      <option value="local">محلي — يبقى المستند على المنصة</option>
+                      <option value="cloud">سحابي — معالجة عبر Azure</option>
+                    </select>
+                    <fieldset id="pdf-local">
+                      <legend>المعالجة المحلية</legend>
+                      <label for="pdf-task">العملية</label>
+                      <select id="pdf-task" name="task">
+                        <option value="ocr">قراءة النص من الصفحات (OCR)</option>
+                        <option value="inspect">فحص خصائص الملف</option>
+                      </select>
+                      <fieldset id="pdf-engines">
+                        <legend>محركات القراءة</legend>
+                        <label><input type="checkbox" name="profileRevisionId" value="019c0000-0000-7000-8000-000000000525" checked /> Surya · جودة عالية</label>
+                        <label><input type="checkbox" name="profileRevisionId" value="019c0000-0000-7000-8000-000000000535" /> Paddle · سريع</label>
+                        <p>راجع الأرقام والكلمات، خصوصًا عند استخدام المحرك السريع.</p>
+                      </fieldset>
+                    </fieldset>
+                    <fieldset id="pdf-cloud" hidden disabled>
+                      <legend>المعالجة السحابية</legend>
+                      <label for="azure-model">نموذج Azure</label>
+                      <select id="azure-model" name="model">
+                        <option value="01990000-0000-7000-8000-0000000000c1">Read</option>
+                        <option value="01990000-0000-7000-8000-0000000000c2" selected>Layout — الخيار الموصى به</option>
+                      </select>
+                      <p>حتى ٢٠٠٠ صفحة للمورد المدفوع. يتطلب الإرسال موافقتك على الوجهة والتكلفة أو منحة سابقة سارية.</p>
+                    </fieldset>
                   </fieldset>
-                  <p id="local-ocr-warning" role="status">
-                    المعالجة محلية. راجع الأرقام والكلمات، خصوصًا عند استخدام
-                    Paddle السريع.
-                  </p>
-                  <button type="submit">شغّل المحركات المحددة</button>
+                  <button id="pdf-submit" type="submit" disabled>ابدأ قراءة المستند</button>
+                  <p id="pdf-status" role="status"></p>
                 </form>
                 <ul id="ocr-runs" aria-live="polite"></ul>
               </div>
-              <div id="tool-inspect" data-tool="inspect" hidden>
-                <form id="pdf-inspection-form">
-                  <h2>تشغيل فحص PDF</h2>
-                  <label for="inspection-file">ملف PDF</label>
-                  <input id="inspection-file" name="sourceFile" type="file" accept="application/pdf,.pdf" />
-                  <details>
-                    <summary>استخدم معرّف ملف موجود</summary>
-                    <label for="artifact-id">معرّف PDF المقبول</label>
-                    <input id="artifact-id" name="artifactId" autocomplete="off" />
-                  </details>
-                  <button type="submit">ابدأ الفحص المحلي</button>
-                </form>
-              </div>
               <div id="tool-audio" data-tool="audio" hidden>
                 <form id="transcribe-form">
-                  <h2>تشغيل تفريغ صوتي (Transcribe)</h2>
+                  <h2>تفريغ الصوت</h2>
                   <label for="transcribe-file">ملف صوت أو فيديو (WAV، MP3، MP4)</label>
                   <input id="transcribe-file" name="sourceFile" type="file" accept=".wav,.mp3,.mp4,audio/wav,audio/mpeg,video/mp4" />
                   <details>
@@ -106,36 +98,6 @@
                     </p>
                   </fieldset>
                   <button type="submit">ابدأ التفريغ الصوتي</button>
-                </form>
-              </div>
-              <div id="tool-azure" data-tool="azure" hidden>
-                <form id="azure-form">
-                  <h2>Azure للملفات المسموح بإرسالها خارجيًا</h2>
-                  <p>
-                    PDF حتى 2000 صفحة للمورد المدفوع؛ راجع تقدير التكلفة قبل
-                    الموافقة. يتطلب موافقة إرسال أو منحة سابقة صالحة؛ لا يُرسل
-                    الملف الخاص تلقائيًا.
-                  </p>
-                  <label for="azure-file">ملف PDF</label>
-                  <input id="azure-file" name="sourceFile" type="file" accept="application/pdf,.pdf" />
-                  <details>
-                    <summary>استخدم معرّف ملف موجود</summary>
-                    <label for="azure-artifact-id">معرّف PDF المقبول</label>
-                    <input id="azure-artifact-id" name="artifactId" autocomplete="off" />
-                  </details>
-                  <label for="azure-model">نموذج Azure</label>
-                  <select id="azure-model" name="model">
-                    <option value="01990000-0000-7000-8000-0000000000c1">
-                      Read
-                    </option>
-                    <option
-                      value="01990000-0000-7000-8000-0000000000c2"
-                      selected
-                    >
-                      Layout — الخيار السحابي الموصى به
-                    </option>
-                  </select>
-                  <button type="submit">ابدأ معالجة Azure</button>
                 </form>
               </div>
               <div id="tool-link" data-tool="link" hidden>
@@ -292,13 +254,14 @@
             </div>
           </section>
           <section data-panel="rag" hidden>
-            <header class="page-heading"><h1>بحث المجموعات</h1><p>استرجع المقاطع وراجع مصادرها قبل إرسال السؤال إلى مزوّد الإجابة.</p></header>
+            <header class="page-heading" data-rag-view="search"><h1>بحث المجموعات</h1><p>استرجع المقاطع وراجع مصادرها قبل إرسال السؤال إلى مزوّد الإجابة.</p><a href="#connections">ربط برنامج عبر <bdi>API / MCP</bdi></a></header>
+            <header class="page-heading" data-rag-view="connections" hidden><h1>ربط البرامج</h1><p>اختر مجموعة، وأنشئ رمز القراءة، ثم استخدم عنوان الربط في برنامجك.</p></header>
             <label for="rag-collection">مجموعة البحث</label>
             <select id="rag-collection" required></select>
             <p id="rag-status" role="status" aria-live="polite"></p>
             <div class="work-sections">
-              <div class="work-section">
-                <h2>اسأل من متن عبر API</h2>
+              <div class="work-section" data-rag-view="search">
+                <h2>اسأل من متن عبر <bdi>API</bdi></h2>
                 <form id="rag-question-form">
                   <label for="rag-provider">مزوّد الإجابة</label>
                   <select id="rag-provider" name="provider" required></select>
@@ -316,13 +279,14 @@
                 <p id="rag-answer-status" role="status" aria-live="polite"></p>
                 <p id="rag-answer" style="white-space: pre-wrap" hidden></p>
               </div>
-              <div class="work-section">
-                <h2>اربط برنامجًا خارجيًا</h2>
+              <div class="work-section connection" data-rag-view="connections" hidden>
+                <h2>عناوين <bdi>API / MCP</bdi></h2>
                 <dl>
                   <dt>API · POST</dt><dd><code id="rag-api-url" dir="ltr"></code></dd>
                   <dt>MCP · Streamable HTTP</dt><dd><code id="rag-mcp-url" dir="ltr"></code></dd>
                 </dl>
-                <p>رمز Bearer للقراءة فقط من المجموعة المختارة. إنشاء رمز جديد يلغي الرمز السابق.</p>
+                <p>لواجهة API أرسل طلب <bdi>POST</bdi>، أو أضف عنوان <bdi>MCP</bdi> في عميل يدعم <bdi>Streamable HTTP</bdi>. استخدم الرمز في ترويسة <code dir="ltr">Authorization: Bearer &lt;token&gt;</code>.</p>
+                <p>الرمز للقراءة من المجموعة المختارة فقط. إنشاء رمز جديد يلغي الرمز السابق.</p>
                 <p id="rag-connection-status" role="status" aria-live="polite"></p>
                 <button id="rag-issue" type="button" disabled>أنشئ رمز ربط</button>
                 <button id="rag-revoke" type="button" hidden>ألغِ رمز الربط</button>
@@ -334,7 +298,7 @@
             </div>
           </section>
           <section data-panel="settings" hidden>
-            <header class="page-heading"><h1>إعدادات المنصة</h1><p id="summary" role="status" aria-live="polite">جارٍ التحقق…</p></header>
+            <header class="page-heading"><h1>إعدادات المنصة</h1><p id="summary" role="status" aria-live="polite">جارٍ التحقق…</p><a href="#connections">ربط البرامج عبر <bdi>API / MCP</bdi></a></header>
             <div class="work-sections">
               <div class="work-section">
                 <section aria-labelledby="easy-mode-heading">
@@ -386,7 +350,7 @@
               <div class="work-section">
                 <section aria-labelledby="backup-heading">
                   <h2 id="backup-heading">
-                    النسخ الاحتياطي والتحقق (Verified Backup)
+                    النسخ الاحتياطي والتحقق
                   </h2>
                   <form id="backup-form">
                     <label for="backup-recovery-key"

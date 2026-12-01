@@ -134,7 +134,7 @@ async function loadRag() {
   }
 }
 function activateRag() {
-  if (location.hash === "#rag") void loadRag();
+  if (["#rag", "#connections"].includes(location.hash)) void loadRag();
 }
 window.addEventListener("hashchange", activateRag);
 activateRag();
