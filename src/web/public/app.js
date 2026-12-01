@@ -105,7 +105,9 @@ function renderOperation(operationRun) {
   operationDownloads.hidden = true;
   if (operationRun.status === "Succeeded" && ["media-fetch-v1", "transcribe-v1"].includes(operationRun.result?.schemaVersion)) {
     const outputs = Object.entries(operationRun.outputManifest?.outputs ?? {})
-      .flatMap(([port, ids]) => ids.map(artifactId => ({ port, artifactId })));
+      .flatMap(([port, ids]) => ids.map(artifactId => ({
+        port: port === "media" && operationRun.result?.sourceTranscript ? "transcript" : port, artifactId,
+      })));
     if (outputs.length) {
       operationDownloads.append(makeDownloadControls(outputs));
       operationDownloads.hidden = false;
@@ -139,7 +141,15 @@ function renderOperation(operationRun) {
       `Nonce: ${plan.nonce}`,
     ].join("\n");
   } else if (operationRun.status === "Succeeded") {
-    if (operationRun.result?.schemaVersion === "transcribe-v1") {
+    if (operationRun.result?.sourceTranscript) {
+      const text = operationRun.result.sourceTranscript;
+      const source = { manual: "ترجمة نصية من المصدر", automatic: "نص آلي متاح من المصدر", provided: "ملف نصي من الرابط" };
+      operationStatus.textContent = "تم جلب النص من الرابط";
+      operationDetails.textContent = [
+        source[text.kind], text.language && `اللغة: ${text.language}`,
+        text.preview, text.truncated && "نزّل الملف لقراءة النص كاملًا.",
+      ].filter(Boolean).join("\n\n");
+    } else if (operationRun.result?.schemaVersion === "transcribe-v1") {
       const res = operationRun.result;
       const segs = res.segments?.map((s) => `[${s.start.toFixed(2)}s - ${s.end.toFixed(2)}s] ${s.text}`).join("\n") || "لا توجد مقاطع";
       const usage = operationRun.actualResourceUsage
@@ -361,45 +371,77 @@ approvalForm.addEventListener("submit", async (event) => {
     operationStatus.dataset.state = "not_ready";
   } finally { button.disabled = false; }
 });
-if (transcribeForm) {
-  const cloudOptions = document.querySelector("#transcribe-cloud-options");
-  const localOptions = document.querySelector("#transcribe-local-options");
-  const modelSelect = transcribeForm.elements.model;
-  const modelNote = document.querySelector("#transcribe-model-note");
-  let models;
-  let defaultModelId;
-  let modelLoad;
+let transcriptionCatalog;
+
+function loadTranscriptionCatalog() {
+  transcriptionCatalog ??= fetch("/api/transcription-models").then(async response => {
+    if (!response.ok) throw new Error("model_catalog_unavailable");
+    return response.json();
+  }).catch(error => {
+    transcriptionCatalog = undefined;
+    throw error;
+  });
+  return transcriptionCatalog;
+}
+
+function bindTranscriptionOptions(form, prefix, { explicitModel = false } = {}) {
+  const cloudOptions = document.querySelector(`#${prefix}-cloud-options`);
+  const localOptions = document.querySelector(`#${prefix}-local-options`);
+  const modelSelect = form.elements.model;
+  const modelNote = document.querySelector(`#${prefix}-model-note`);
+  let catalog;
   const showModelNote = () => {
-    const model = models?.find(model => model.id === (modelSelect.value || defaultModelId));
-    modelNote.textContent = model ? `${model.tag} — ${model.note}` : "تعذر تحميل النماذج؛ أعد اختيار الوضع السحابي للمحاولة.";
+    const modelId = modelSelect.value || (!explicitModel && catalog?.defaultModelId);
+    const model = catalog?.models.find(item => item.id === modelId);
+    modelNote.textContent = model ? `${model.tag} — ${model.note}` : "";
   };
-  transcribeForm.elements.mode.addEventListener("change", async () => {
-    const cloud = transcribeForm.elements.mode.value === "cloud";
-    localOptions.hidden = cloud; localOptions.disabled = cloud;
-    cloudOptions.hidden = !cloud; cloudOptions.disabled = !cloud;
-    if (!cloud) return;
-    if (!models) {
-      if (!modelLoad) modelLoad = fetch("/api/transcription-models").then(async response => {
-        if (!response.ok) throw new Error("model_catalog_unavailable");
-        const catalog = await response.json();
-        models = catalog.models;
-        defaultModelId = catalog.defaultModelId;
-        for (const model of models) {
-          const option = document.createElement("option"); option.value = model.id;
-          option.textContent = `${model.name} — ${model.tag}`; modelSelect.append(option);
-        }
-      }).catch(() => {}).finally(() => { modelLoad = undefined; });
-      await modelLoad;
+  async function loadOptions() {
+    const loaded = await loadTranscriptionCatalog();
+    if (catalog) return;
+    catalog = loaded;
+    for (const model of catalog.models) {
+      const option = document.createElement("option");
+      option.value = model.id;
+      option.textContent = `${model.name} — ${model.tag}`;
+      modelSelect.append(option);
     }
-    showModelNote();
+  }
+  form.elements.mode.addEventListener("change", async () => {
+    const cloud = form.elements.mode.value === "cloud";
+    if (localOptions) {
+      localOptions.hidden = cloud;
+      localOptions.disabled = cloud;
+    }
+    cloudOptions.hidden = !cloud;
+    cloudOptions.disabled = !cloud;
+    if (!cloud) return;
+    try {
+      await loadOptions();
+      showModelNote();
+    } catch {
+      modelNote.textContent = "تعذر تحميل النماذج؛ أعد اختيار الوضع السحابي للمحاولة.";
+    }
   });
   modelSelect.addEventListener("change", showModelNote);
+  return async () => {
+    const mode = form.elements.mode.value;
+    if (mode === "local") return { mode: "local" };
+    if (mode !== "cloud") throw new Error("اختر مكان التفريغ.");
+    try {
+      await loadOptions();
+    } catch {
+      throw new Error("تعذر تحميل خيارات النماذج السحابية");
+    }
+    const modelId = modelSelect.value;
+    if (!modelId && explicitModel) throw new Error("اختر النموذج السحابي.");
+    return { mode: "cloud", ...(modelId ? { modelId } : {}) };
+  };
+}
+
+if (transcribeForm) {
+  const selectTranscription = bindTranscriptionOptions(transcribeForm, "transcribe");
   bindProcessingSubmit(transcribeForm, async () => {
-    const cloud = transcribeForm.elements.mode.value === "cloud";
-    if (cloud && !models) throw new Error("تعذر تحميل خيارات النماذج السحابية");
-    const transcription = cloud
-      ? { mode: "cloud", ...(modelSelect.value ? { modelId: modelSelect.value } : {}) }
-      : { mode: "local" };
+    const transcription = await selectTranscription();
     const uploaded = Boolean(transcribeForm.elements.sourceFile.files[0]);
     const inputId = await processingInput(transcribeForm, mediaUploadType);
     const artifactId = uploaded ? await normalizeForTranscription(inputId) : inputId;
@@ -414,7 +456,30 @@ async function normalizeForTranscription(artifactId) {
 
 const linkForm = document.querySelector("#link-processing-form");
 const linkAudioRange = document.querySelector("#link-audio-range");
+const linkTranscriptionForm = document.querySelector("#link-transcription-form");
+const linkTranscriptionStatus = document.querySelector("#link-transcription-status");
+const selectLinkTranscription = bindTranscriptionOptions(linkTranscriptionForm, "link-transcribe", { explicitModel: true });
 let linkUpload;
+let preparedLinkAudio;
+let linkInputVersion = 0;
+
+function resetLinkTranscription() {
+  preparedLinkAudio = undefined;
+  linkTranscriptionForm.hidden = true;
+}
+
+linkForm.addEventListener("input", () => {
+  linkInputVersion += 1;
+  resetLinkTranscription();
+});
+
+bindProcessingSubmit(linkTranscriptionForm, async () => {
+  const artifactId = preparedLinkAudio;
+  if (!artifactId) throw new Error("جهّز الصوت من الرابط أولًا.");
+  const transcription = await selectLinkTranscription();
+  if (artifactId !== preparedLinkAudio) throw new Error("تغيّر الرابط؛ جهّز الصوت مرة ثانية.");
+  await runProcessing({ capability: "Transcribe", artifactId, transcription });
+});
 
 function showLinkAudioRange() {
   const transcribing = linkForm.elements.action.value === "transcribe";
@@ -432,6 +497,8 @@ function linkTimeSeconds(value) {
 }
 
 bindProcessingSubmit(linkForm, async () => {
+  const inputVersion = linkInputVersion;
+  resetLinkTranscription();
   const url = new URL(linkForm.elements.sourceUrl.value.trim());
   if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
     throw new Error("أدخل رابط HTTP أو HTTPS عامًا دون بيانات تسجيل الدخول.");
@@ -464,14 +531,17 @@ bindProcessingSubmit(linkForm, async () => {
       audioRange = { startSeconds, endSeconds };
     }
   }
-  const source = JSON.stringify({ url: url.href, audioRange });
+  const preferTranscript = action === "transcribe";
+  const source = JSON.stringify({ url: url.href, audioRange, ...(preferTranscript ? { preferTranscript } : {}) });
   if (linkUpload?.source !== source) {
     const file = new File([source], "media-source.json", { type: "application/json" });
     linkUpload = { source, attempt: createUpload(file, "application/vnd.personal-platform.media-source-url+json") };
   }
   linkUpload.artifactId ??= await uploadArtifact(linkUpload.attempt);
-  operationStatus.textContent = "جارٍ جلب الوسائط من الرابط…";
-  const fetched = await runProcessing({ capability: "MediaFetch", artifactId: linkUpload.artifactId });
+  operationStatus.textContent = preferTranscript ? "جارٍ البحث عن نص متاح من المصدر…" : "جارٍ جلب الوسائط من الرابط…";
+  const fetched = await runProcessing({
+    capability: "MediaFetch", artifactId: linkUpload.artifactId, ...(preferTranscript ? { forceExecution: true } : {}),
+  });
   const hostname = url.hostname.toLowerCase();
   const youtube = hostname === "youtu.be" || hostname === "youtube.com" || hostname.endsWith(".youtube.com");
   if (youtube && fetched.error?.code === "media_auth_required") {
@@ -480,10 +550,16 @@ bindProcessingSubmit(linkForm, async () => {
   if (audioRange && fetched.error?.code === "media_validation_failed") {
     throw new Error("تعذر قص الجزء المحدد. تأكد أن وقت النهاية ضمن مدة المقطع.");
   }
-  if (action === "transcribe") {
-    const mediaId = outputFor(fetched, "media");
-    const artifactId = audioRange ? mediaId : await normalizeForTranscription(mediaId);
-    await runProcessing({ capability: "Transcribe", artifactId, transcription: { mode: "local" } });
+  if (preferTranscript && !fetched.result?.sourceTranscript) {
+    const artifactId = outputFor(fetched, "media");
+    if (fetched.result.mediaType !== "audio/wav") throw new Error("تعذر تجهيز الصوت للتفريغ.");
+    if (inputVersion !== linkInputVersion) return;
+    preparedLinkAudio = artifactId;
+    linkTranscriptionStatus.textContent = fetched.result.transcriptStatus === "unavailable"
+      ? "تعذر جلب النص من المصدر. الصوت جاهز، اختر نموذج التفريغ."
+      : "ما توفر نص من المصدر. الصوت جاهز، اختر نموذج التفريغ.";
+    linkTranscriptionForm.hidden = false;
+    linkTranscriptionForm.elements.mode.focus();
   }
 });
 

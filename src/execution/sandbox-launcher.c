@@ -174,7 +174,8 @@ int main(int argc, char **argv) {
   int normalize_excerpt = normalize && argc == 8;
   int transcribe = argc == 7 && strcmp(argv[1], "transcribe") == 0;
   int youtube_fetch = argc == 8 && strcmp(argv[1], "fetch-youtube") == 0;
-  int media_fetch = youtube_fetch || (argc == 8 && strcmp(argv[1], "fetch") == 0);
+  int transcript_fetch = argc == 8 && strcmp(argv[1], "fetch-transcript") == 0;
+  int media_fetch = youtube_fetch || transcript_fetch || (argc == 8 && strcmp(argv[1], "fetch") == 0);
   if (argc != 4 && !extraction && !docling && !pp_structure && !surya_ocr && !paddle_ocr && !ocr_validation && !recovery && !recovery_assembly && !normalize && !transcribe && !media_fetch) return 64;
   if (transcribe && strcmp(argv[2], "Quality") != 0) return 64;
   if ((paddle_ocr || surya_ocr) && strcmp(argv[2], "Fast") != 0 && strcmp(argv[2], "Balanced") != 0
@@ -243,6 +244,16 @@ int main(int argc, char **argv) {
       "HF_HUB_DISABLE_TELEMETRY=1",
       NULL,
     };
+
+    if (transcript_fetch) {
+      char *const transcript_argv[] = {
+        PYTHON_EXECUTABLE, "-s", "/app/dist/src/execution/adapters/media_transcript.py",
+        argv[2], argv[3], argv[4], argv[6], NULL,
+      };
+      execve(transcript_argv[0], transcript_argv, child_env);
+      perror("sandbox_exec_failed");
+      _exit(70);
+    }
 
     if (media_fetch) {
       char *const media_fetch_argv[] = {

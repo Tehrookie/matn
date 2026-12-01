@@ -78,7 +78,17 @@ export interface MediaFetchEvidence {
   title?: string;
   durationSeconds?: number;
   audioRange?: AudioRange;
+  transcriptStatus?: TranscriptLookupStatus;
   fetchedAt: string;
+}
+
+export type TranscriptLookupStatus = "found" | "not_found" | "unavailable";
+
+export interface SourceTranscript {
+  kind: "manual" | "automatic" | "provided";
+  language?: string;
+  preview: string;
+  truncated: boolean;
 }
 
 export interface MediaFetchResult {
@@ -90,6 +100,8 @@ export interface MediaFetchResult {
   title?: string;
   durationSeconds?: number;
   audioRange?: AudioRange;
+  transcriptStatus?: TranscriptLookupStatus;
+  sourceTranscript?: SourceTranscript;
 }
 
 export interface MediaNormalizeEvidence {

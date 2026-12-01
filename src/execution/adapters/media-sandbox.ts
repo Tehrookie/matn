@@ -11,7 +11,7 @@ import {
   type ResolvedAddress,
 } from "../../ingestion/fetch-broker.js";
 
-import type { AudioRange, MediaFetchEvidence, MediaNormalizeOutput } from "../../media/contracts.js";
+import type { AudioRange, MediaFetchEvidence, MediaNormalizeOutput, SourceTranscript, TranscriptLookupStatus } from "../../media/contracts.js";
 export type { MediaFetchEvidence, MediaFetchResult, MediaNormalizeEvidence,
   MediaNormalizeResult, MediaNormalizeOutput } from "../../media/contracts.js";
 
@@ -27,6 +27,7 @@ export interface NormalizeMediaInput {
 export interface FetchMediaInput {
   sourceUrl: string;
   audioRange?: AudioRange;
+  preferTranscript?: boolean;
   headers?: Record<string, string> | undefined;
   cookies?: string | undefined;
   outputDirectory: string;
@@ -45,7 +46,45 @@ export interface FetchMediaOutput {
   title?: string;
   durationSeconds?: number;
   extractor?: string;
+  sourceTranscript?: SourceTranscript;
   evidence: MediaFetchEvidence;
+}
+
+function runNetworkMediaSandbox(
+  launcherPath: string, argv: string[], url: URL, timeoutMs: number, signal?: AbortSignal,
+): Promise<{ code: number | null; stdout: string; stderr: string }> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(launcherPath, argv, { shell: false, env: {}, stdio: ["pipe", "pipe", "pipe"] });
+    child.stdin.on("error", () => undefined);
+    child.stdin.end(`${url.toString()}\n`);
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8").on("data", (chunk: string) => { stdout = (stdout + chunk).slice(0, 8192); });
+    child.stderr.setEncoding("utf8").on("data", (chunk: string) => { stderr = (stderr + chunk).slice(0, 8192); });
+    let timedOut = false;
+    const cancel = () => child.kill("SIGTERM");
+    const timer = setTimeout(() => { timedOut = true; cancel(); }, timeoutMs);
+    signal?.addEventListener("abort", cancel, { once: true });
+    if (signal?.aborted) cancel();
+    child.once("error", () => reject(new Error("media_fetch_failed")));
+    child.once("close", code => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", cancel);
+      if (signal?.aborted) reject(new Error("execution_cancelled"));
+      else if (timedOut) reject(new Error("fetch_timed_out"));
+      else resolve({ code, stdout, stderr });
+    });
+  });
+}
+
+async function addSandboxUsage(usagePath: string, extraPaths: string[]) {
+  if (!extraPaths.length) return;
+  const usage = await Promise.all([usagePath, ...extraPaths].map(async path =>
+    JSON.parse(await readFile(path, "utf8")) as { cpuMilliseconds: number; peakMemoryBytes: number }));
+  await writeFile(usagePath, JSON.stringify({
+    cpuMilliseconds: usage.reduce((total, item) => total + item.cpuMilliseconds, 0),
+    peakMemoryBytes: Math.max(...usage.map(item => item.peakMemoryBytes)),
+  }));
 }
 
 function isYouTubeVideo(url: URL): boolean {
@@ -231,8 +270,10 @@ export async function fetchMedia(
   }
   await mkdir(input.outputDirectory, { recursive: true });
   const configPath = join(input.outputDirectory, "ytdlp.conf");
+  const transcriptConfigPath = join(input.outputDirectory, "transcript-config.json");
   const cookiePath = join(input.outputDirectory, "cookies.txt");
-  const configLines: string[] = input.audioRange ? ["--format bestaudio/best"] : [];
+  const configLines: string[] = input.audioRange || input.preferTranscript ? ["--format bestaudio/best"] : [];
+  const safeHeaders: Record<string, string> = Object.create(null);
   let cookieWritten = false;
   let proxy: PinnedFetchProxy | undefined;
 
@@ -245,6 +286,7 @@ export async function fetchMedia(
           if (/[\r\n]/.test(cleanKey) || /[\r\n]/.test(cleanValue)) {
             throw new Error("media_fetch_failed");
           }
+          safeHeaders[cleanKey] = cleanValue;
           configLines.push(`--add-header ${JSON.stringify(`${cleanKey}:${cleanValue}`)}`);
         }
       }
@@ -285,155 +327,124 @@ export async function fetchMedia(
     });
 
     const usagePath = input.usagePath ?? join(input.outputDirectory, "sandbox-resource-usage.json");
+    const transcriptUsagePath = join(input.outputDirectory, "transcript-resource-usage.json");
+    const sanitizedUrl = `${url.protocol}//${url.host}${url.pathname}`;
+    const extraUsage: string[] = [];
+    let transcriptStatus: TranscriptLookupStatus | undefined;
+    const started = performance.now();
+    if (input.preferTranscript) {
+      const transcriptPath = join(input.outputDirectory, "source-transcript.txt");
+      const probeMs = Math.min(30_000, Math.max(1, Math.floor(timeoutMs / 2)));
+      let outOfBounds = false;
+      transcriptStatus = "unavailable";
+      await writeFile(transcriptConfigPath, JSON.stringify({
+        audioRange: input.audioRange, headers: safeHeaders,
+        cookiePath: cookieWritten ? cookiePath : undefined,
+      }), { mode: 0o600, flag: "wx" });
+      try {
+        const probe = await runNetworkMediaSandbox(launcherPath, [
+          "fetch-transcript", transcriptPath, transcriptConfigPath, proxy.url,
+          String(Math.min(maxBytes, 4 * 1024 * 1024)), String(Math.ceil(probeMs / 1000)), transcriptUsagePath,
+        ], url, probeMs, input.signal);
+        if (probe.code === 0) {
+          const metadata = JSON.parse(probe.stdout.trim()) as {
+            state?: TranscriptLookupStatus | "out_of_bounds"; kind?: SourceTranscript["kind"]; language?: string;
+          };
+          outOfBounds = metadata.state === "out_of_bounds";
+          if (metadata.state === "not_found") transcriptStatus = "not_found";
+          if (metadata.state === "found" && metadata.kind
+            && ["manual", "automatic", "provided"].includes(metadata.kind)) {
+            const { sha256, sizeBytes } = await fileDigest(transcriptPath);
+            if (sizeBytes > 0 && sizeBytes <= Math.min(maxBytes, 4 * 1024 * 1024)) {
+              const text = await readFile(transcriptPath, "utf8");
+              const mediaType = "text/plain; charset=utf-8";
+              await writeFile(usagePath, await readFile(transcriptUsagePath));
+              return {
+                mediaPath: transcriptPath, mediaType, sizeBytes, sha256,
+                sourceTranscript: {
+                  kind: metadata.kind, preview: text.slice(0, 8000), truncated: text.length > 8000,
+                  ...(metadata.language ? { language: metadata.language } : {}),
+                },
+                evidence: {
+                  schemaVersion: "media-fetch-evidence-v1", sourceUrl: sanitizedUrl,
+                  contentType: mediaType, sizeBytes, sha256, fetchedAt: new Date().toISOString(),
+                  transcriptStatus: "found", ...(input.audioRange ? { audioRange: input.audioRange } : {}),
+                },
+              };
+            }
+          }
+        }
+      } catch (error) {
+        if (input.signal?.aborted) throw error;
+      }
+      if (outOfBounds) throw new Error("media_validation_failed");
+      if (await fileExists(transcriptUsagePath)) extraUsage.push(transcriptUsagePath);
+    }
+    const remainingMs = Math.floor(timeoutMs - (performance.now() - started));
+    if (remainingMs <= 0) throw new Error("fetch_timed_out");
     const argv = [
       useYouTubeSession ? "fetch-youtube" : "fetch",
       outputTemplate,
       configPath,
       proxy.url,
       String(maxBytes),
-      String(Math.max(1, Math.ceil(timeoutMs / 1_000))),
+      String(Math.ceil(remainingMs / 1_000)),
       usagePath,
     ];
 
-    const fetched = await new Promise<FetchMediaOutput>((resolve, reject) => {
-      const child = spawn(launcherPath, argv, {
-        shell: false,
-        env: {},
-        stdio: ["pipe", "pipe", "pipe"],
-      });
-      child.stdin.end(`${url.toString()}\n`);
+    const download = await runNetworkMediaSandbox(launcherPath, argv, url, remainingMs, input.signal);
+    if (download.code !== 0) throw new Error(proxy.failureCode() ?? mapYtDlpError(download.stderr));
 
-      let stdout = "";
-      let stderr = "";
-      child.stdout.setEncoding("utf8");
-      child.stdout.on("data", (chunk: string) => {
-        if (stdout.length < 8_192) stdout += chunk.slice(0, 8_192 - stdout.length);
-      });
-      child.stderr.setEncoding("utf8");
-      child.stderr.on("data", (chunk: string) => {
-        if (stderr.length < 8_192) stderr += chunk.slice(0, 8_192 - stderr.length);
-      });
+    const values = new Map(download.stdout.split("\n").map(line => line.trim())
+      .filter(line => line.startsWith("PP_") && line.includes("="))
+      .map(line => {
+        const separator = line.indexOf("=");
+        return [line.slice(0, separator), line.slice(separator + 1)] as const;
+      }));
+    const isMediaFile = (name: string) => /^media\.[a-z0-9]+$/i.test(name)
+      && !/\.(?:conf|txt|part|ytdl)$/i.test(name);
+    let downloadedPath = values.get("PP_FILEPATH");
+    if (!downloadedPath || !isMediaFile(basename(downloadedPath))
+      || downloadedPath !== join(input.outputDirectory, basename(downloadedPath))
+      || !await fileExists(downloadedPath)) {
+      const candidate = (await readdir(input.outputDirectory)).find(isMediaFile);
+      downloadedPath = candidate ? join(input.outputDirectory, candidate) : undefined;
+    }
+    if (!downloadedPath || !await fileExists(downloadedPath)) throw new Error("media_fetch_failed");
 
-      let timedOut = false;
-      const timeout = setTimeout(() => {
-        timedOut = true;
-        child.kill("SIGTERM");
-      }, timeoutMs);
-
-      const cancel = () => child.kill("SIGTERM");
-      input.signal?.addEventListener("abort", cancel, { once: true });
-      if (input.signal?.aborted) cancel();
-
-      child.once("error", () => {
-        clearTimeout(timeout);
-        input.signal?.removeEventListener("abort", cancel);
-        reject(new Error("media_fetch_failed"));
-      });
-
-      child.once("exit", async (code) => {
-        clearTimeout(timeout);
-        input.signal?.removeEventListener("abort", cancel);
-
-        if (timedOut) { reject(new Error("fetch_timed_out")); return; }
-        if (input.signal?.aborted) {
-          reject(new Error("execution_cancelled"));
-          return;
-        }
-
-        if (code !== 0) {
-          reject(new Error(proxy?.failureCode() ?? mapYtDlpError(stderr)));
-          return;
-        }
-
-        try {
-          const values = new Map(
-            stdout.split("\n")
-              .map((line) => line.trim())
-              .filter((line) => line.startsWith("PP_") && line.includes("="))
-              .map((line) => {
-                const separator = line.indexOf("=");
-                return [line.slice(0, separator), line.slice(separator + 1)] as const;
-              }),
-          );
-          let downloadedPath = values.get("PP_FILEPATH");
-          const isMediaFile = (name: string) => /^media\.[a-z0-9]+$/i.test(name)
-            && !/\.(?:conf|txt|part|ytdl)$/i.test(name);
-          const titleValue = values.get("PP_TITLE");
-          const title = titleValue && titleValue !== "NA" ? titleValue : undefined;
-          const durationValue = values.get("PP_DURATION");
-          const durationRaw = durationValue && durationValue !== "NA" ? parseFloat(durationValue) : undefined;
-          const durationSeconds = durationRaw && !isNaN(durationRaw) ? durationRaw : undefined;
-          const extractorValue = values.get("PP_EXTRACTOR");
-          const extractor = extractorValue && extractorValue !== "NA" ? extractorValue : undefined;
-
-          if (!downloadedPath || !isMediaFile(basename(downloadedPath))
-            || downloadedPath !== join(input.outputDirectory, basename(downloadedPath))
-            || !await fileExists(downloadedPath)) {
-            const files = await readdir(input.outputDirectory);
-            const candidate = files.find(isMediaFile);
-            downloadedPath = candidate ? join(input.outputDirectory, candidate) : undefined;
-          }
-
-          if (!downloadedPath || !await fileExists(downloadedPath)) {
-            reject(new Error("media_fetch_failed"));
-            return;
-          }
-
-          const { sha256, sizeBytes } = await fileDigest(downloadedPath);
-          if (sizeBytes > maxBytes) {
-            reject(new Error("fetch_payload_too_large"));
-            return;
-          }
-          const mediaType = await detectMediaFileType(downloadedPath);
-          const sanitizedUrl = `${url.protocol}//${url.host}${url.pathname}`;
-
-          resolve({
-            mediaPath: downloadedPath,
-            mediaType,
-            sizeBytes,
-            sha256,
-            ...(title ? { title } : {}),
-            ...(durationSeconds ? { durationSeconds } : {}),
-            ...(extractor ? { extractor } : {}),
-            evidence: {
-              schemaVersion: "media-fetch-evidence-v1",
-              sourceUrl: sanitizedUrl,
-              contentType: mediaType,
-              sizeBytes,
-              sha256,
-              ...(extractor ? { extractor } : {}),
-              ...(title ? { title } : {}),
-              ...(durationSeconds ? { durationSeconds } : {}),
-              fetchedAt: new Date().toISOString(),
-            },
-          });
-        } catch {
-          reject(new Error("media_fetch_failed"));
-        }
-      });
-    });
-    if (!input.audioRange) return fetched;
+    const digest = await fileDigest(downloadedPath);
+    if (digest.sizeBytes > maxBytes) throw new Error("fetch_payload_too_large");
+    const mediaType = await detectMediaFileType(downloadedPath);
+    const title = values.get("PP_TITLE");
+    const extractor = values.get("PP_EXTRACTOR");
+    const duration = Number.parseFloat(values.get("PP_DURATION") ?? "");
+    const metadata = {
+      ...(title && title !== "NA" ? { title } : {}),
+      ...(extractor && extractor !== "NA" ? { extractor } : {}),
+      ...(Number.isFinite(duration) && duration > 0 ? { durationSeconds: duration } : {}),
+    };
+    const fetched: FetchMediaOutput = {
+      mediaPath: downloadedPath, mediaType, ...digest, ...metadata,
+      evidence: {
+        schemaVersion: "media-fetch-evidence-v1", sourceUrl: sanitizedUrl,
+        contentType: mediaType, ...digest, ...metadata, fetchedAt: new Date().toISOString(),
+      },
+    };
+    if (!input.audioRange && !input.preferTranscript) return fetched;
     await proxy.close();
     proxy = undefined;
 
-    const mediaPath = join(input.outputDirectory, "excerpt.wav");
+    const mediaPath = join(input.outputDirectory, input.audioRange ? "excerpt.wav" : "prepared-audio.wav");
     const clipUsagePath = join(input.outputDirectory, "excerpt-resource-usage.json");
     const { result } = await normalizeMedia({
       inputPath: fetched.mediaPath,
       outputPath: mediaPath,
       evidencePath: join(input.outputDirectory, "excerpt-evidence.json"),
       usagePath: clipUsagePath,
-      audioRange: input.audioRange,
+      ...(input.audioRange ? { audioRange: input.audioRange } : {}),
       signal: input.signal,
     }, launcherPath);
-    const [fetchUsage, clipUsage] = await Promise.all(
-      ([usagePath, clipUsagePath] as const).map(async path =>
-        JSON.parse(await readFile(path, "utf8")) as { cpuMilliseconds: number; peakMemoryBytes: number }),
-    );
-    await writeFile(usagePath, JSON.stringify({
-      cpuMilliseconds: fetchUsage!.cpuMilliseconds + clipUsage!.cpuMilliseconds,
-      peakMemoryBytes: Math.max(fetchUsage!.peakMemoryBytes, clipUsage!.peakMemoryBytes),
-    }));
+    await addSandboxUsage(usagePath, [...extraUsage, clipUsagePath]);
     const { sizeBytes, sha256, durationSeconds } = result;
     if (durationSeconds === undefined) throw new Error("media_validation_failed");
     if (sizeBytes > maxBytes) throw new Error("fetch_payload_too_large");
@@ -441,12 +452,14 @@ export async function fetchMedia(
       ...fetched, mediaPath, mediaType: "audio/wav", sizeBytes, sha256, durationSeconds,
       evidence: {
         ...fetched.evidence, contentType: "audio/wav", sizeBytes, sha256, durationSeconds,
-        audioRange: input.audioRange,
+        ...(input.audioRange ? { audioRange: input.audioRange } : {}),
+        ...(transcriptStatus ? { transcriptStatus } : {}),
       },
     };
   } finally {
     await proxy?.close().catch(() => undefined);
     await unlink(configPath).catch(() => undefined);
+    await unlink(transcriptConfigPath).catch(() => undefined);
     if (cookieWritten) {
       await unlink(cookiePath).catch(() => undefined);
     }

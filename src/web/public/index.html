@@ -174,19 +174,36 @@
                   <label for="link-action">الإجراء</label>
                   <select id="link-action" name="action">
                     <option value="media">جلب ملف صوت أو فيديو</option>
-                    <option value="transcribe">تفريغ الصوت محليًا</option>
+                    <option value="transcribe">جلب النص أو تفريغ الصوت</option>
                     <option value="pdf">فحص رابط PDF مباشر</option>
                   </select>
                   <fieldset id="link-audio-range" hidden disabled aria-describedby="link-audio-range-hint">
-                    <legend>تحديد جزء للتفريغ (اختياري)</legend>
+                    <legend>تحديد جزء من المقطع (اختياري)</legend>
                     <label for="link-start-time">وقت البداية</label>
                     <input id="link-start-time" name="startTime" dir="ltr" placeholder="15:00" autocomplete="off" />
                     <label for="link-end-time">وقت النهاية</label>
                     <input id="link-end-time" name="endTime" dir="ltr" placeholder="25:00" autocomplete="off" />
-                    <p id="link-audio-range-hint">أدخل وقت البداية والنهاية بصيغة دقائق:ثوانٍ أو ساعات:دقائق:ثوانٍ. اترك الحقلين فارغين لتفريغ الصوت كاملًا.</p>
+                    <p id="link-audio-range-hint">أدخل الوقت بصيغة دقائق:ثوانٍ أو ساعات:دقائق:ثوانٍ. اترك الحقلين فارغين لمعالجة المقطع كاملًا.</p>
                   </fieldset>
                   <p>روابط الوسائط العامة مثل يوتيوب وX (تويتر) تُجلب عند توفرها للمزوّد.</p>
                   <button type="submit">ابدأ معالجة الرابط</button>
+                </form>
+                <form id="link-transcription-form" hidden>
+                  <p id="link-transcription-status" role="status"></p>
+                  <label for="link-transcribe-mode">مكان التفريغ</label>
+                  <select id="link-transcribe-mode" name="mode" required>
+                    <option value="">اختر مكان التفريغ</option>
+                    <option value="local">محلي — Whisper large-v3</option>
+                    <option value="cloud">سحابي — يتطلب موافقة على إرسال الصوت</option>
+                  </select>
+                  <fieldset id="link-transcribe-cloud-options" hidden disabled>
+                    <label for="link-transcribe-model">النموذج السحابي</label>
+                    <select id="link-transcribe-model" name="model" required>
+                      <option value="">اختر النموذج</option>
+                    </select>
+                    <p id="link-transcribe-model-note" aria-live="polite"></p>
+                  </fieldset>
+                  <button type="submit">ابدأ التفريغ الصوتي</button>
                 </form>
               </div>
               <div class="landing-card">

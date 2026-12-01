@@ -266,6 +266,7 @@ export function createExecutionWorker(dependencies: {
           let headers: Record<string, string> | undefined;
           let cookies: string | undefined;
           let audioRange: unknown;
+          let preferTranscript = false;
           try {
             const raw = await readFile(inputPath, "utf8");
             const parsed = JSON.parse(raw);
@@ -275,6 +276,7 @@ export function createExecutionWorker(dependencies: {
                 isUrlSource = true;
                 sourceUrl = u;
                 audioRange = parsed.audioRange;
+                preferTranscript = parsed.preferTranscript === true;
                 if (parsed.headers && typeof parsed.headers === "object") {
                   headers = parsed.headers as Record<string, string>;
                 }
@@ -302,6 +304,7 @@ export function createExecutionWorker(dependencies: {
               headers,
               cookies,
               ...(audioRange ? { audioRange } : {}),
+              ...(preferTranscript ? { preferTranscript } : {}),
               outputDirectory: workDirectory,
               usagePath,
               signal: abortController.signal,
@@ -320,6 +323,8 @@ export function createExecutionWorker(dependencies: {
               ...(fetched.title ? { title: fetched.title } : {}),
               ...(fetched.durationSeconds ? { durationSeconds: fetched.durationSeconds } : {}),
               ...(fetched.evidence.audioRange ? { audioRange: fetched.evidence.audioRange } : {}),
+              ...(fetched.evidence.transcriptStatus ? { transcriptStatus: fetched.evidence.transcriptStatus } : {}),
+              ...(fetched.sourceTranscript ? { sourceTranscript: fetched.sourceTranscript } : {}),
             };
           } else {
             const digest = await fileDigest(inputPath);

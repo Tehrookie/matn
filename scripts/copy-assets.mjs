@@ -18,6 +18,7 @@ await cp("src/execution/adapters/docling_layout.py", "dist/src/execution/adapter
 await cp("src/execution/adapters/pp_structure_pdf.py", "dist/src/execution/adapters/pp_structure_pdf.py");
 await cp("src/execution/adapters/pdf_recovery.py", "dist/src/execution/adapters/pdf_recovery.py");
 await cp("src/execution/adapters/media_normalize.py", "dist/src/execution/adapters/media_normalize.py");
+await cp("src/execution/adapters/media_transcript.py", "dist/src/execution/adapters/media_transcript.py");
 await cp("src/execution/adapters/whisper_transcribe.py", "dist/src/execution/adapters/whisper_transcribe.py");
 await cp("src/execution/adapters/whisper-runtime-manifest.json", "dist/src/execution/adapters/whisper-runtime-manifest.json");
 await cp("src/execution/adapters/model_runtime.py", "dist/src/execution/adapters/model_runtime.py");

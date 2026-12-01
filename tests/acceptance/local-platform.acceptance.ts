@@ -6906,6 +6906,45 @@ test("MediaFetch supports local media, public URLs, handles auth-required and un
       }
     }
 
+    // Source captions win over audio preparation. Otherwise the fallback yields
+    // canonical audio even when the caller requests the entire source.
+    for (const item of [
+      { name: "captions", url: "https://raw.githubusercontent.com/mdn/learning-area/21973263ba859ff3477919087b488157f9d618a6/html/multimedia-and-embedding/tasks/audio-video/subtitles_en.vtt", audioRange: { startSeconds: 5, endSeconds: 6 } },
+      { name: "no-captions", url: "https://actions.google.com/sounds/v1/alarms/bugle_tune.ogg", audioRange: undefined },
+    ]) {
+      const source = await ingestMediaPayload({
+        baseUrl, sessionCookie, journeyId,
+        name: `${item.name}.json`,
+        mediaType: "application/vnd.personal-platform.media-source-url+json",
+        payload: Buffer.from(JSON.stringify({ url: item.url, audioRange: item.audioRange, preferTranscript: true })),
+      });
+      const response: Response = await fetch(`${baseUrl}/api/operation-runs`, {
+        method: "POST",
+        headers: { cookie: sessionCookie, "content-type": "application/json", "idempotency-key": `acceptance-fetch-${item.name}-${journeyId}` },
+        body: JSON.stringify({ capability: "MediaFetch", artifactId: source.artifact.id }),
+      });
+      assert.equal(response.status, 202);
+      const started = await response.json();
+      const outcome = await waitForOperationRun({ baseUrl, sessionCookie, operationRunId: started.id, timeoutMilliseconds: 60_000 });
+      assert.equal(outcome.status, "Succeeded", JSON.stringify(outcome.error));
+      if (item.name === "captions") {
+        assert.equal(outcome.result.transcriptStatus, "found");
+        assert.equal(outcome.result.sourceTranscript.kind, "provided");
+        assert.equal(outcome.result.mediaType, "text/plain; charset=utf-8");
+        const output = await downloadArtifact({
+          baseUrl, sessionCookie, artifactId: outcome.outputManifest.outputs.media[0],
+          key: `acceptance-captions-download-${journeyId}`,
+        });
+        assert.match(output.body, /second/);
+        assert.doesNotMatch(output.body, /first|third/);
+      } else {
+        assert.equal(outcome.result.transcriptStatus, "not_found");
+        assert.equal(outcome.result.mediaType, "audio/wav");
+        assert.equal(outcome.result.sourceTranscript, undefined);
+        assert(outcome.result.durationSeconds > 2);
+      }
+    }
+
     // 5. Public URL unavailable (404) via real yt-dlp
     const unavailSource = Buffer.from(JSON.stringify({
       url: "https://example.com/nonexistent-acceptance-media-test-404.mp3",

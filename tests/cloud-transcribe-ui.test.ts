@@ -21,7 +21,7 @@ test("UI mode changes hide stale local settings, show corrected notes, and submi
     runProcessing: async (payload: unknown) => { sent = payload; },
     fetch: async () => ({ ok: true, json: async () => ({ models: cloudTranscribeModels, defaultModelId: cloudTranscribeModels[0].id }) }) });
   // Execute the actual transcription wiring separately from the shared upload and run helpers.
-  new Script(source.slice(source.indexOf("if (transcribeForm) {"), source.indexOf("async function normalizeForTranscription"))).runInContext(context);
+  new Script(source.slice(source.indexOf("let transcriptionCatalog;"), source.indexOf("async function normalizeForTranscription"))).runInContext(context);
   mode.value = "cloud";
   await handlers.get("mode:change")!();
   assert(local.disabled && local.hidden);
@@ -46,4 +46,15 @@ test("UI mode changes hide stale local settings, show corrected notes, and submi
   assert.equal(sent.profileRevisionId, undefined);
   assert.equal(sent.runOverride, undefined);
   assert.equal(sent.transcription.mode, "local");
+
+  const selectLinkModel = new Script('bindTranscriptionOptions(transcribeForm, "link-transcribe", { explicitModel: true })').runInContext(context);
+  mode.value = "";
+  await assert.rejects(selectLinkModel);
+  mode.value = "cloud";
+  model.value = "";
+  await assert.rejects(selectLinkModel);
+  model.value = cloudTranscribeModels[1].id;
+  const selected = await selectLinkModel();
+  assert.equal(selected.mode, "cloud");
+  assert.equal(selected.modelId, cloudTranscribeModels[1].id);
 });
