@@ -3,53 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>منصة المعالجة الشخصية</title>
+    <title>متن | مساحة العمل</title>
     <link rel="stylesheet" href="/platform.css" />
   </head>
-  <body class="matn-home">
-    <div class="app-shell">
-      <nav class="rail" aria-label="التنقل الرئيسي">
-        <a class="brand" href="/" aria-label="متن">مـ</a>
-        <a class="rail-item" href="/">
-          <span aria-hidden="true">◫</span><small>التجارب</small>
-        </a>
-        <a class="rail-item" href="/workspace#processing"
-          ><span aria-hidden="true">↻</span><small>المعالجة</small></a
-        >
-        <a class="rail-item" href="/workspace#artifacts"
-          ><span aria-hidden="true">◇</span><small>الملفات</small></a
-        >
-        <a class="rail-item" href="/workspace#rag"
-          ><span aria-hidden="true">⌕</span><small>البحث</small></a
-        >
-        <a class="rail-item" href="/workspace#settings"
-          ><span aria-hidden="true">⚙</span><small>الإعدادات</small></a
-        >
-      </nav>
-      <div class="workspace">
-        <header class="topbar">
-          <strong>متن · منصة المعالجة</strong>
-          <div class="appearance">
-            <button id="theme-button" type="button" aria-pressed="false">
-              الوضع الداكن
-            </button>
-            <button
-              id="font-button"
-              type="button"
-              aria-pressed="false"
-              disabled
-              title="يتطلب تثبيت خط ثمانية محليًا"
-            >
-              خط ثمانية
-            </button>
-          </div>
-          <span id="summary" role="status" aria-live="polite">جارٍ التحقق…</span>
-        </header>
-        <main class="matn-body">
+  <body>
+    <header class="masthead"></header>
+    <main class="page desk" id="main-content" tabindex="-1">
           <section data-panel="processing">
-            <h1 id="processing">معالجة المستندات والصوت</h1>
-            <div class="matn-grid">
-              <div class="landing-card">
+            <header class="page-heading"><h1>معالجة المستندات والصوت</h1><p>اختر أداة، وأضف الملف، ثم تابع تنفيذه.</p></header>
+            <div class="tool-layout">
+              <div id="tool-index" role="group" aria-label="أدوات المعالجة">
+                <button value="ocr" aria-controls="tool-ocr">قراءة المستندات</button>
+                <button value="inspect" aria-controls="tool-inspect">فحص PDF</button>
+                <button value="audio" aria-controls="tool-audio">تفريغ الصوت</button>
+                <button value="azure" aria-controls="tool-azure">معالجة Azure</button>
+                <button value="link" aria-controls="tool-link">معالجة رابط</button>
+              </div>
+              <div class="tool-editor">
+              <div id="tool-ocr" data-tool="ocr">
                 <form id="local-ocr-form">
                   <h2>OCR محلي للملفات الخاصة</h2>
                   <label for="ocr-file">ملف PDF</label>
@@ -87,7 +58,7 @@
                 </form>
                 <ul id="ocr-runs" aria-live="polite"></ul>
               </div>
-              <div class="landing-card">
+              <div id="tool-inspect" data-tool="inspect" hidden>
                 <form id="pdf-inspection-form">
                   <h2>تشغيل فحص PDF</h2>
                   <label for="inspection-file">ملف PDF</label>
@@ -100,7 +71,7 @@
                   <button type="submit">ابدأ الفحص المحلي</button>
                 </form>
               </div>
-              <div class="landing-card">
+              <div id="tool-audio" data-tool="audio" hidden>
                 <form id="transcribe-form">
                   <h2>تشغيل تفريغ صوتي (Transcribe)</h2>
                   <label for="transcribe-file">ملف صوت أو فيديو (WAV، MP3، MP4)</label>
@@ -137,9 +108,7 @@
                   <button type="submit">ابدأ التفريغ الصوتي</button>
                 </form>
               </div>
-            </div>
-            <div class="matn-grid">
-              <div class="landing-card">
+              <div id="tool-azure" data-tool="azure" hidden>
                 <form id="azure-form">
                   <h2>Azure للملفات المسموح بإرسالها خارجيًا</h2>
                   <p>
@@ -169,7 +138,7 @@
                   <button type="submit">ابدأ معالجة Azure</button>
                 </form>
               </div>
-              <div class="landing-card">
+              <div id="tool-link" data-tool="link" hidden>
                 <form id="link-processing-form">
                   <h2>المعالجة من رابط</h2>
                   <label for="source-url">رابط عام</label>
@@ -209,7 +178,8 @@
                   <button type="submit">ابدأ التفريغ الصوتي</button>
                 </form>
               </div>
-              <div class="landing-card">
+              </div>
+              <aside class="execution">
                 <section aria-labelledby="operation-heading">
                   <h2 id="operation-heading">مراحل التنفيذ</h2>
                   <p id="operation-status" role="status" aria-live="polite">
@@ -273,15 +243,15 @@
                     <button type="submit">اطلب الإلغاء الآمن</button>
                   </form>
                 </section>
-              </div>
+              </aside>
             </div>
           </section>
-          <section data-panel="artifacts">
-            <h2 id="artifacts">الملفات</h2>
-            <div class="matn-grid">
-              <div class="landing-card">
+          <section data-panel="artifacts" hidden>
+            <header class="page-heading"><h1>دليل الملفات</h1><p>افتح سجل ملف لتعديل اسمه ووسومه وملاحظاته.</p></header>
+            <div class="work-sections">
+              <div class="work-section">
                 <section aria-labelledby="artifact-display-title">
-                  <h2 id="artifact-display-title">بيانات عرض Artifact</h2>
+                  <h2 id="artifact-display-title">بيانات الملف</h2>
                   <form id="artifact-display-load">
                     <label for="display-artifact-id">معرّف Artifact</label>
                     <input
@@ -322,12 +292,12 @@
             </div>
           </section>
           <section data-panel="rag" hidden>
-            <h1 id="rag">اسأل مجموعات البحث</h1>
+            <header class="page-heading"><h1>بحث المجموعات</h1><p>استرجع المقاطع وراجع مصادرها قبل إرسال السؤال إلى مزوّد الإجابة.</p></header>
             <label for="rag-collection">مجموعة البحث</label>
             <select id="rag-collection" required></select>
             <p id="rag-status" role="status" aria-live="polite"></p>
-            <div class="matn-grid">
-              <div class="landing-card">
+            <div class="work-sections">
+              <div class="work-section">
                 <h2>اسأل من متن عبر API</h2>
                 <form id="rag-question-form">
                   <label for="rag-provider">مزوّد الإجابة</label>
@@ -346,7 +316,7 @@
                 <p id="rag-answer-status" role="status" aria-live="polite"></p>
                 <p id="rag-answer" style="white-space: pre-wrap" hidden></p>
               </div>
-              <div class="landing-card">
+              <div class="work-section">
                 <h2>اربط برنامجًا خارجيًا</h2>
                 <dl>
                   <dt>API · POST</dt><dd><code id="rag-api-url" dir="ltr"></code></dd>
@@ -363,10 +333,10 @@
               </div>
             </div>
           </section>
-          <section data-panel="settings">
-            <h2 id="settings">الإعدادات</h2>
-            <div class="matn-grid">
-              <div class="landing-card">
+          <section data-panel="settings" hidden>
+            <header class="page-heading"><h1>إعدادات المنصة</h1><p id="summary" role="status" aria-live="polite">جارٍ التحقق…</p></header>
+            <div class="work-sections">
+              <div class="work-section">
                 <section aria-labelledby="easy-mode-heading">
                   <h2 id="easy-mode-heading">منح Easy Mode</h2>
                   <p>
@@ -413,7 +383,7 @@
                   <ul id="easy-mode-list"></ul>
                 </section>
               </div>
-              <div class="landing-card">
+              <div class="work-section">
                 <section aria-labelledby="backup-heading">
                   <h2 id="backup-heading">
                     النسخ الاحتياطي والتحقق (Verified Backup)
@@ -443,7 +413,7 @@
                   </div>
                 </section>
               </div>
-              <div class="landing-card">
+              <div class="work-section">
                 <details>
                   <summary>حالة المنصة</summary>
                   <dl>
@@ -462,9 +432,7 @@
               </div>
             </div>
           </section>
-        </main>
-      </div>
-    </div>
+    </main>
     <script type="module" src="/app.js"></script>
     <script type="module" src="/rag.js"></script>
   </body>

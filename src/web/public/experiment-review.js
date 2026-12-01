@@ -2,7 +2,7 @@ import { collectListPages, fetchListPages } from "./list-pages.js";
 /** @file Experiment three-result review UI */
 import { renderDocumentIr } from "/document-ir-preview.js";
 import { createPdfUpload } from "./pdf-ingestion.js";
-import { readAppearance, saveAppearance } from "./appearance.js";
+import "./masthead.js";
 import { ensureSession, reviewRequest, comparisonManifest, makeDownloadControls } from "./experiment-client.js";
 
 const statusMessage = document.querySelector("#status-message");
@@ -25,8 +25,6 @@ const gateSelection = document.querySelector("#gate-selection");
 const gateApplyBtn = document.querySelector("#gate-apply-btn");
 const blindingToggle = document.querySelector("#blinding-toggle");
 const randomizeToggle = document.querySelector("#randomize-toggle");
-const fontSelect = document.querySelector("#font-select");
-const themeSelect = document.querySelector("#theme-select");
 const selectionForm = document.querySelector("#selection-form");
 const selectTrialDropdown = document.querySelector("#select-trial");
 const selectedResultSummary = document.querySelector("#selected-result-summary");
@@ -71,46 +69,6 @@ function renderMetricRow(parent, name, valueText, options = {}) {
   parent.appendChild(row);
   return row;
 }
-
-// --- Appearance settings (independent of blinding/randomization) ---
-function showReviewTheme() {
-  document.body.classList.toggle("dark-theme", themeSelect.value === "dark");
-}
-function showReviewFont() {
-  document.body.style.fontFamily = fontSelect.value === "thmanyah"
-    ? '"ThmanyahLocalProbe", system-ui, sans-serif' : "system-ui, sans-serif";
-}
-
-themeSelect.value = readAppearance("theme", "light");
-showReviewTheme();
-themeSelect.addEventListener("change", () => {
-  showReviewTheme();
-  saveAppearance("theme", themeSelect.value);
-});
-fontSelect.addEventListener("change", () => {
-  showReviewFont();
-  saveAppearance("font", fontSelect.value === "thmanyah" ? "thmanyah" : "system");
-});
-async function detectLocalThmanyah() {
-  const option = fontSelect.querySelector('option[value="thmanyah"]');
-  const status = document.querySelector("#font-status");
-  try {
-    const face = new FontFace("ThmanyahLocalProbe", 'local("thmanyahsans-Regular")');
-    await face.load();
-    document.fonts.add(face);
-    option.disabled = false;
-    option.textContent = "خط ثمانية";
-    if (readAppearance("font", "system") === "thmanyah") {
-      fontSelect.value = "thmanyah";
-      showReviewFont();
-    }
-    status.textContent = "خط ثمانية مثبت محليًا على هذا الجهاز ومتاح لهذه الصفحة.";
-  } catch {
-    option.textContent = "ثمانية (ثبّته محليًا أولًا)";
-    status.textContent = "خط ثمانية غير مثبت على هذا الجهاز؛ يستخدم خط النظام تلقائيًا.";
-  }
-}
-void detectLocalThmanyah();
 
 // --- Blinding and randomization toggles (independent of each other and appearance) ---
 blindingToggle.addEventListener("change", () => {
@@ -834,7 +792,7 @@ function renderCurrentExperiment() {
       warnSection.appendChild(w);
     }
     if (failedTrials.length === 0 && ineligibleTrials.length === 0 && !awaitingApproval && !isRunning) {
-      renderMetricRow(warnSection, "الحالة", "لا توجد تحذيرات", { color: "var(--green)" });
+      renderMetricRow(warnSection, "الحالة", "لا توجد تحذيرات", { color: "var(--accent)" });
     }
     card.appendChild(warnSection);
 
@@ -1084,7 +1042,7 @@ function renderPromotionGates(proposal) {
   for (const gate of proposal.gates) {
     const row = document.createElement("div");
     row.className = "selection-record";
-    row.style.borderColor = gate.passed ? "var(--green)" : "var(--red)";
+    row.style.borderColor = gate.passed ? "var(--accent)" : "var(--warn)";
     row.textContent = `${gate.passed ? "نجاح" : "فشل"} — ${gate.gate}: ${gate.actual ?? "مفقود"} / ${gate.required}. ${gate.evidence}`;
     container.appendChild(row);
   }

@@ -4,41 +4,53 @@ export function escapeHtml(value) {
   })[character]);
 }
 
-export function renderSynthesis({ providers, state, shell, renderDisclosureBanner }) {
-  const steps = ["إعداد التجربة", "موافقة الإرسال", "مقارنة المحركات", "توثيق الاختيار", "متابعة Workflow"];
-  const cards = providers.map((provider) => renderSynthesisCard(provider, state)).join("");
-  const topbarControls = `<div class="topbar-appearance-controls" aria-label="إعدادات الخط والثيم">
-    <button class="topbar-appearance-toggle ${state.thmanyahFont ? "on" : ""}" data-action="toggle-font" aria-pressed="${state.thmanyahFont}" ${state.fontAvailable ? "" : "disabled"}><span>خط ثمانية</span><small>${state.thmanyahFont ? "مفعّل" : "خط النظام"}</small></button>
-    <button class="topbar-appearance-toggle ${state.darkTheme ? "on" : ""}" data-action="toggle-theme" aria-pressed="${state.darkTheme}"><span>الوضع الداكن</span><small>${state.darkTheme ? "مفعّل" : "فاتح"}</small></button>
-  </div>`;
+function evaluationControls(state) {
+  return `<section class="evaluation-controls" aria-label="خيارات التقييم">
+    <h2>خيارات التقييم</h2>${state.caseOptions}
+    <div class="evaluation-toggles">
+      <button class="evaluation-toggle" data-action="toggle-blind" aria-pressed="${state.blind}"><i></i>إخفاء هوية المحركات</button>
+      <button class="evaluation-toggle" data-action="toggle-random" aria-pressed="${state.randomOrder}"><i></i>ترتيب عشوائي</button>
+    </div></section>`;
+}
 
-  return shell(`
-    <main class="page synthesis">
-      <section class="page-heading synthesis-heading">
-        <div><h1>قارن النتائج، اقرأ المستند، ثم وثّق قرارك</h1></div>
+function manuscript() {
+  return `<div class="manuscript" aria-hidden="true">
+    <div class="orbit"></div><div class="leaf verso"><i></i></div>
+    <div class="leaf recto"><div class="folio-mark">مَتْن</div><i></i></div>
+  </div>`;
+}
+
+export function renderSynthesis({ providers, state, renderDisclosureBanner }) {
+  const exp = state.experiment;
+  const review = exp ? `/experiment-review?experiment=${encodeURIComponent(exp.id)}` : "/experiment-review";
+  const progress = ["إعداد التجربة", "موافقة الإرسال", "مقارنة المحركات", "توثيق الاختيار", "متابعة سير العمل"];
+  return `<main class="page comparison" id="main-content" tabindex="-1">
+    <section class="${exp ? "page-heading" : "cover"}">
+      <div class="cover-copy">
+        <h1>${escapeHtml(exp?.name ?? "مقارنة المستندات")}</h1>
+        <p>${exp ? "اقرأ مخرجات المحركات جنبًا إلى جنب، ثم وثّق اختيارك." : "قارن قراءتين للمستند نفسه. ارفع ملف PDF، وراجع النص المستخرج من كل محرك قبل اعتماد النتيجة."}</p>
         <div class="heading-actions">
-          ${state.experiment ? '<button class="secondary" data-action="manifest">Manifest ثابتة</button>' : '<button class="secondary" data-action="load">فتح تجربة محفوظة</button>'}
-          <button class="primary" title="${state.canStart ? "بدء التجربة المحفوظة" : "اختر ملف PDF"}" data-action="${state.canStart ? "start" : "upload"}" ${state.busy ? "disabled" : ""}>تشغيل المتاح</button>
+          <button class="primary" data-action="${state.canStart ? "start" : "upload"}" ${state.busy ? "disabled" : ""}>${state.canStart ? "ابدأ تشغيل التجربة" : exp ? "مقارنة جديدة" : "اختر ملف PDF"}</button>
+          <button data-action="${exp ? "manifest" : "load"}">${exp ? "تفاصيل التجربة" : "فتح تجربة محفوظة"}</button>
         </div>
-      </section>
-      <ol class="synthesis-steps">${steps.map((label, index) => {
-        const done = index < state.stage && (index !== 1 || state.approved);
-        return `<li class="${done ? "done" : index === state.stage ? "current" : ""}" ${index === state.stage ? 'aria-current="step"' : ""}><i>${done ? "✓" : index + 1}</i><span>${label}</span></li>`;
-      }).join("")}</ol>
-      ${state.message ? `<p class="run-status" role="status">${escapeHtml(state.message)}</p>` : ""}
-      ${state.recent && !state.experiment ? `<a class="link-button recent" href="/?experiment=${encodeURIComponent(state.recent)}">فتح آخر تجربة</a>` : ""}
-      <section class="evaluation-controls">
-        <div><span class="kicker">خيارات التقييم</span>${state.caseOptions}</div>
-        <div class="evaluation-toggles">
-          <button class="evaluation-toggle ${state.blind ? "on" : ""}" data-action="toggle-blind" aria-pressed="${state.blind}"><i></i><span>إخفاء هوية المحركات<small>${state.blind ? "مفعّل" : "معطّل"}</small></span></button>
-          <button class="evaluation-toggle ${state.randomOrder ? "on" : ""}" data-action="toggle-random" aria-pressed="${state.randomOrder}"><i></i><span>عشوائية الترتيب<small>${state.randomOrder ? "مفعّلة" : "معطّلة"}</small></span></button>
-        </div>
-      </section>
-      ${renderDisclosureBanner()}
-      ${cards ? `<section class="synthesis-grid" aria-label="مقارنة المحركات">${cards}</section>` : ""}
-      ${cards ? renderSynthesisDecision(providers, state) : ""}
-      <dialog id="experiment-details"><div id="details-content"></div><form method="dialog"><button class="secondary">إغلاق</button></form></dialog>
-    </main>`, "التجارب", topbarControls);
+        ${!exp ? '<small class="file-spec">PDF · حتى ٢٠ صفحة · معالجة محلية</small>' : ""}
+        ${state.recent && !exp ? `<a class="recent" href="/?experiment=${encodeURIComponent(state.recent)}">استئناف آخر تجربة</a>` : ""}
+      </div>${exp ? "" : manuscript()}
+    </section>
+    ${state.message ? `<p class="run-status" role="status">${escapeHtml(state.message)}</p>` : ""}
+    ${exp ? `<ol class="progress" aria-label="مراحل التجربة">${progress.map((label, index) =>
+      `<li class="${index < state.stage && (index !== 1 || state.approved) ? "done" : ""}" ${index === state.stage ? 'aria-current="step"' : ""}>${label}</li>`).join("")}</ol>` : ""}
+    ${evaluationControls(state)}
+    ${renderDisclosureBanner()}
+    ${providers.length ? `<section class="synthesis-grid" aria-label="مقارنة المحركات">${providers.map(provider => renderSynthesisCard(provider, state)).join("")}</section>${renderSynthesisDecision(providers, state)}` : ""}
+    <section class="directory" aria-label="مسارات العمل">
+      <h2>${exp ? "متابعة التجربة" : "مسارات العمل"}</h2>
+      <div><a href="${review}">المراجعة التفصيلية</a><p>مقاييس الجودة، التحكيم اليدوي وتوثيق القرار.</p></div>
+      ${!exp ? '<div><a href="/workspace#processing">معالجة ملف</a><p>فحص المستندات وقراءة صفحاتها وتفريغ الصوت.</p></div><div><a href="/workspace#rag">البحث في المجموعة</a><p>استرجاع مقاطع من الملفات مع مصادرها.</p></div>' : ""}
+    </section>
+    ${state.mode ? `<p class="security-note">وضع تفويض الإرسال <bdi>${escapeHtml(state.mode)}</bdi></p>` : ""}
+    <dialog id="experiment-details" aria-label="تفاصيل التجربة"><div id="details-content"></div><form method="dialog"><button>إغلاق</button></form></dialog>
+  </main>`;
 }
 
 function renderSynthesisCard(provider, state) {

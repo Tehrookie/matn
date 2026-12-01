@@ -2,7 +2,7 @@ import { comparisonManifest, ensureSession, makeDownloadControls, reviewRequest 
 import { renderDocumentIr } from "/document-ir-preview.js";
 import { fetchListPages } from "/list-pages.js";
 import { createPdfUpload } from "/pdf-ingestion.js";
-import { readAppearance, saveAppearance } from "/appearance.js";
+import "/masthead.js";
 import { escapeHtml, renderSynthesis } from "./variant-d.js";
 
 const state = {
@@ -11,9 +11,6 @@ const state = {
   caseId: "",
   blind: true,
   randomOrder: true,
-  darkTheme: readAppearance("theme", "light") === "dark",
-  thmanyahFont: false,
-  fontAvailable: false,
   mode: "",
   message: "",
   busy: false,
@@ -39,27 +36,6 @@ let observation = 0;
 let pendingUpload;
 let startKey;
 let selectionCommand;
-
-function shell(content, active = "التجارب", topbarControls = "") {
-  const nav = [
-    ["الرئيسية", "/", "⌂"], ["المعالجة", "/workspace#processing", "↻"],
-    ["التجارب", state.experiment ? `/?experiment=${encodeURIComponent(state.experiment.id)}` : "/", "◫"], ["الـArtifacts", "/workspace#artifacts", "◇"], ["الإعدادات", "/workspace#settings", "⚙"],
-  ];
-  return `
-    <div class="app-shell">
-      <aside class="rail" aria-label="التنقل الرئيسي">
-        <a class="brand" href="/" aria-label="متن">م</a>
-        ${nav.map(([item, href, icon]) => `<a class="rail-item ${item === active ? "active" : ""}" href="${href}" title="${item}"><span aria-hidden="true">${icon}</span><small>${item}</small></a>`).join("")}
-      </aside>
-      <div class="workspace">
-        <header class="topbar">
-          <div>${state.experiment ? '<span class="eyebrow">تجربة مقارنة</span>' : ""}<strong>${escapeHtml(state.experiment?.name ?? "متن")}</strong></div>
-          <div class="top-actions">${state.mode ? `<span class="mode" role="status"><i></i> ${state.mode}</span>` : ""}${topbarControls}</div>
-        </header>
-        ${content}
-      </div>
-    </div>`;
-}
 
 function renderDisclosureBanner() {
   const waiting = providers.find(provider => provider.state === "AwaitingApproval" && provider.trial.operationRunId);
@@ -172,10 +148,13 @@ function render() {
   const cases = experiment?.manifest.inputSet.cases ?? [];
   state.caseOptions = cases.length > 1 ? `<label>الحالة <select id="case-select">${cases.map(item =>
     `<option value="${escapeHtml(item.caseId)}"${item.caseId === state.caseId ? " selected" : ""}>${escapeHtml(item.name)}</option>`).join("")}</select></label>` : "";
-  document.documentElement.dataset.variant = "D";
-  document.documentElement.dataset.theme = state.darkTheme ? "dark" : "light";
-  document.documentElement.dataset.font = state.thmanyahFont ? "thmanyah" : "system";
-  app.innerHTML = renderSynthesis({ providers, state, shell, renderDisclosureBanner });
+  const focused = document.activeElement;
+  app.innerHTML = renderSynthesis({ providers, state, renderDisclosureBanner });
+  if (focused?.dataset.action) {
+    const replacement = [...app.querySelectorAll("button[data-action]")].find(button =>
+      button.dataset.action === focused.dataset.action && button.dataset.provider === focused.dataset.provider);
+    replacement?.focus({ preventScroll: true });
+  }
   mountCards();
 }
 
@@ -439,14 +418,6 @@ app.addEventListener("click", event => {
       break;
     case "clear-selection": state.selected = null; break;
     case "toggle-blind": state.blind = !state.blind; break;
-    case "toggle-theme":
-      state.darkTheme = !state.darkTheme;
-      saveAppearance("theme", state.darkTheme ? "dark" : "light");
-      break;
-    case "toggle-font":
-      state.thmanyahFont = !state.thmanyahFont;
-      saveAppearance("font", state.thmanyahFont ? "thmanyah" : "system");
-      break;
     case "toggle-random": state.randomOrder = !state.randomOrder; break;
   }
   render();
@@ -477,13 +448,6 @@ app.addEventListener("submit", event => {
 
 try { state.recent = localStorage.getItem("matn.recentExperiment"); } catch {}
 render();
-const font = new FontFace("ThmanyahLive", 'local("thmanyahsans-Regular")');
-void font.load().then(face => {
-  document.fonts.add(face);
-  state.fontAvailable = true;
-  state.thmanyahFont = readAppearance("font", "thmanyah") === "thmanyah";
-  render();
-}).catch(() => {});
 void (async () => {
   const id = new URL(location.href).searchParams.get("experiment");
   if (id) {

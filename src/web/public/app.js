@@ -2,48 +2,29 @@ import { fetchListPages } from "./list-pages.js";
 import { followOperationEvents } from "./operation-events.js";
 import { createUpload, uploadArtifact } from "./pdf-ingestion.js";
 import { ensureSession, makeDownloadControls, reviewRequest } from "./experiment-client.js";
-import { readAppearance, saveAppearance } from "./appearance.js";
+import "./masthead.js";
 
 function showPanel() {
   const panels = [...document.querySelectorAll("[data-panel]")];
   const requestedPanel = location.hash.slice(1);
   const panel = panels.some(section => section.dataset.panel === requestedPanel) ? requestedPanel : "processing";
   for (const section of panels) section.hidden = section.dataset.panel !== panel;
-  for (const link of document.querySelectorAll(".rail-item")) {
-    if (link.getAttribute("href") === ("/workspace#" + panel)) link.setAttribute("aria-current", "page");
-    else link.removeAttribute("aria-current");
-  }
 }
 showPanel();
 window.addEventListener("hashchange", showPanel);
 
-const themeButton = document.querySelector("#theme-button");
-const fontButton = document.querySelector("#font-button");
-
-function applyAppearance(button, cssClass, selected) {
-  document.body.classList.toggle(cssClass, selected);
-  button.setAttribute("aria-pressed", String(selected));
+const toolIndex = document.querySelector("#tool-index");
+function selectTool(id) {
+  for (const tool of document.querySelectorAll("[data-tool]")) tool.hidden = tool.dataset.tool !== id;
+  for (const button of toolIndex.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.value === id));
+  }
 }
-
-applyAppearance(themeButton, "dark-theme", readAppearance("theme", "light") === "dark");
-themeButton.addEventListener("click", () => {
-  const dark = !document.body.classList.contains("dark-theme");
-  applyAppearance(themeButton, "dark-theme", dark);
-  saveAppearance("theme", dark ? "dark" : "light");
+toolIndex.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (button) selectTool(button.value);
 });
-
-const localFont = new FontFace("MatnThmanyah", 'local("thmanyahsans-Regular")');
-localFont.load().then(face => {
-  document.fonts.add(face);
-  fontButton.disabled = false;
-  fontButton.removeAttribute("title");
-  applyAppearance(fontButton, "local-font", readAppearance("font", "system") === "thmanyah");
-}).catch(() => {});
-fontButton.addEventListener("click", () => {
-  const selected = !document.body.classList.contains("local-font");
-  applyAppearance(fontButton, "local-font", selected);
-  saveAppearance("font", selected ? "thmanyah" : "system");
-});
+selectTool("ocr");
 
 const summary = document.querySelector("#summary");
 

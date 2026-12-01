@@ -64,8 +64,9 @@ test("review shows and saves the same repetition without changing evaluation or 
     try {
       check(document.title.startsWith("متن") && !document.querySelector("main").textContent.includes("INV-008"),
         "production home omits the prototype invoice");
-      check(getComputedStyle(document.querySelector(".synthesis-heading")).display === "flex",
-        "approved D stylesheet loads");
+      check(document.querySelector('.masthead nav a[href="/workspace#rag"]') &&
+        getComputedStyle(document.querySelector(".synthesis-heading")).display === "flex",
+        "review navigation and styles load");
       const file = new DataTransfer();
       file.items.add(new File(["%PDF-1.4"], "browser-upload.pdf", { type: "application/pdf" }));
       element("experiment-file").files = file.files;
@@ -85,6 +86,7 @@ test("review shows and saves the same repetition without changing evaluation or 
       const order = () => [...document.querySelectorAll(".result-card")].map(c => c.dataset.variantId).join();
       const before = order();
       change("theme-select", "dark");
+      check(document.documentElement.dataset.theme === "dark" && localStorage.getItem("matn.appearance.theme") === "dark", "review theme applied and saved");
       check(order() === before && element("blinding-toggle").checked && element("randomize-toggle").checked, "appearance independence");
       const ineligible = document.querySelector('[data-variant-id="ineligible"]');
       await wait(() => ineligible.querySelector("table"));
@@ -246,7 +248,7 @@ test("review shows and saves the same repetition without changing evaluation or 
       }
       if (url.pathname.startsWith("/api/")) return json({ error: { message: "Not found" } }, 404);
       const path = url.pathname === "/" ? "experiment-review.html" : url.pathname.slice(1);
-      if (!["experiment-review.html", "experiment-review.js", "document-ir-preview.js", "list-pages.js", "pdf-ingestion.js", "experiment-client.js", "appearance.js", "platform.css", "design-d.css"].includes(path)) return json({}, 404);
+      if (!["experiment-review.html", "experiment-review.js", "document-ir-preview.js", "list-pages.js", "pdf-ingestion.js", "experiment-client.js", "appearance.js", "masthead.js", "platform.css", "design-d.css"].includes(path)) return json({}, 404);
       let content = await readFile(new URL(path, assets), "utf8");
       if (path.endsWith("html")) content = content.replace("</body>", `<script type="module">${harness}</script></body>`);
       response.writeHead(200, { "content-type": path.endsWith("html") ? "text/html; charset=utf-8" : path.endsWith("css") ? "text/css" : "text/javascript" });
