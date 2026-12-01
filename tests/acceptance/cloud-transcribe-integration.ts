@@ -163,6 +163,7 @@ export async function verifyCloudTranscriptionIntegration(databaseUrl: string, r
       const view = await repository.getOperationRun({ operationRunId, clientIdentityId: identity });
       if(simulateTimeout) {
         assert.equal(view?.status,"Failed",JSON.stringify(view));
+        assert.equal(view.error?.message, "The audio transcription could not be completed safely.");
         // Crash-state fixture: Worker died after recording IDs, before store.fail; the
         // local lease reconciler has since made the Operation Run terminal.
         await pool.query("UPDATE execution.cloud_transcribe_submissions SET state='Submitted',failure_evidence=NULL WHERE operation_run_id=$1",[operationRunId]);

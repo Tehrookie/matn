@@ -166,6 +166,7 @@ const operationRunSelect = `
 
 function operationRunView(row: OperationRunRow): OperationRunView {
   const supports = row.job_replay_safety === "ReplaySafe" && !!checkpointProtocol(row.checkpoint_protocol, row.adapter_revision);
+  const operationDescription = row.capability_id === "Transcribe" ? "audio transcription" : "PDF inspection";
   return {
     schemaVersion: row.schema_version,
     id: row.id,
@@ -213,8 +214,8 @@ function operationRunView(row: OperationRunRow): OperationRunView {
       error: {
         code: row.safe_error_code,
         message: row.safe_error_code === "candidate_validation_failed"
-          ? "The PDF inspection result did not satisfy the Capability contract."
-          : "The PDF inspection could not be completed safely.",
+          ? `The ${operationDescription} result did not satisfy the Capability contract.`
+          : `The ${operationDescription} could not be completed safely.`,
       },
     }),
   };
