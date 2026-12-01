@@ -28,7 +28,7 @@ export interface ChunkSetChunk {
   id: string;
   chunkIndex: number;
   text: string;
-  pageIndex: number;
+  pageIndex?: number | undefined;
   pageLabel?: string | undefined;
   regionIds: string[];
   elementIds: string[];
@@ -37,9 +37,13 @@ export interface ChunkSetChunk {
 
 export interface ChunkSetArtifact {
   schemaVersion: "chunk-set-v1";
-  strategy: {
+  strategy: ({
     id: "document-ir-elements-v1";
     revision: "chunk-strategy-elements-v1" | "chunk-strategy-elements-v2";
+  } | {
+    id: "plain-text-v1";
+    revision: "chunk-strategy-plain-text-v1";
+  }) & {
     maxTokens: number;
     overlapTokens: number;
   };
@@ -69,6 +73,8 @@ export interface CollectionRecord {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export type CollectionSummary = Pick<CollectionRecord, "id" | "name" | "currentRevision">;
 
 export interface CollectionRevisionRecord {
   id: string;
@@ -130,7 +136,7 @@ export interface RetrievalHit {
   documentRevisionId: string;
   chunkId: string;
   text: string;
-  pageIndex: number;
+  pageIndex?: number | undefined;
   pageLabel?: string | undefined;
   regionIds: string[];
   score: number;

@@ -83,6 +83,7 @@ function platform(overrides: Partial<PlatformInterface>): PlatformInterface {
     restoreWorkflowStepResult: unused,
     createCollection: unused,
     getCollection: unused,
+    listCollections: unused,
     addDocumentToCollection: unused,
     removeDocumentFromCollection: unused,
     rebuildCollectionIndex: unused,

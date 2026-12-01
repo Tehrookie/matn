@@ -83,6 +83,7 @@ try {
 const inspectionForm = document.querySelector("#pdf-inspection-form");
 const operationStatus = document.querySelector("#operation-status");
 const operationDetails = document.querySelector("#operation-details");
+const operationCollection = document.querySelector("#operation-collection");
 const operationDownloads = document.querySelector("#operation-downloads");
 const cancellationForm = document.querySelector("#operation-cancellation");
 const approvalForm = document.querySelector("#disclosure-approval");
@@ -101,6 +102,12 @@ function renderOperation(operationRun) {
   operationStatus.dataset.state = operationRun.status === "Succeeded" ? "ready"
     : operationRun.status === "Failed" ? "not_ready" : "";
   operationDetails.hidden = false;
+  const indexable = collectionArtifact(operationRun);
+  if (operationCollection.dataset.artifactId !== indexable) {
+    operationCollection.replaceChildren(...(indexable ? [makeCollectionControls(indexable)] : []));
+    operationCollection.dataset.artifactId = indexable ?? "";
+  }
+  operationCollection.hidden = !indexable;
   operationDownloads.replaceChildren();
   operationDownloads.hidden = true;
   if (operationRun.status === "Succeeded" && ["media-fetch-v1", "transcribe-v1"].includes(operationRun.result?.schemaVersion)) {
@@ -235,6 +242,92 @@ async function processingCommand(path, payload) {
   }
 }
 
+function collectionArtifact(run) {
+  if (run.status !== "Succeeded") return;
+  const outputs = run.outputManifest?.outputs;
+  if (run.result?.sourceTranscript) return outputs?.media?.[0];
+  if (run.result?.schemaVersion === "transcribe-v1" && run.result.transcript?.trim()) return outputs?.transcript?.[0];
+  return outputs?.documentIr?.[0];
+}
+
+function makeCollectionControls(artifactId) {
+  const details = document.querySelector("#collection-add-template").content.firstElementChild.cloneNode(true);
+  const form = details.querySelector("form");
+  const fields = form.querySelector("fieldset");
+  const { collectionId, collectionName } = form.elements;
+  const status = details.querySelector('[role="status"]');
+  const newCollection = "new";
+  let loading = false;
+
+  function showCollectionName() {
+    const creating = collectionId.value === newCollection;
+    collectionName.parentElement.hidden = !creating;
+    collectionName.disabled = !creating;
+    collectionName.required = creating;
+  }
+  collectionId.addEventListener("change", showCollectionName);
+
+  details.addEventListener("toggle", async () => {
+    if (!details.open || !form.hidden || loading) return;
+    loading = true;
+    status.textContent = "جارٍ تحميل مجموعات البحث…";
+    try {
+      await ensureSession();
+      const { collections } = await reviewRequest("collections");
+      collectionId.replaceChildren(new Option("اختر مجموعة", ""));
+      for (const collection of collections) collectionId.add(new Option(collection.name, collection.id));
+      collectionId.add(new Option("أنشئ مجموعة جديدة", newCollection));
+      if (!collections.length) collectionId.value = newCollection;
+      showCollectionName();
+      form.hidden = false;
+      status.textContent = "";
+    } catch {
+      status.textContent = "تعذر عرض المجموعات. أغلق الخيار وافتحه للمحاولة مرة أخرى.";
+    } finally {
+      loading = false;
+    }
+  });
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (fields.disabled || !collectionId.value) return;
+    const name = collectionName.value.trim();
+    if (collectionId.value === newCollection && !name) {
+      status.textContent = "اكتب اسم المجموعة الجديدة.";
+      return;
+    }
+    fields.disabled = true;
+    status.textContent = "جارٍ إضافة النتيجة وفهرستها…";
+    try {
+      await ensureSession();
+      if (collectionId.value === newCollection) {
+        const created = await processingCommand("collections", { name });
+        collectionId.add(new Option(created.name, created.id), collectionId.lastElementChild);
+        collectionId.value = created.id;
+        showCollectionName();
+      }
+      const path = `collections/${encodeURIComponent(collectionId.value)}`;
+      const collection = await reviewRequest(path);
+      if (!collection.memberships.some(membership => membership.documentRevisionId === artifactId)) {
+        await processingCommand(path + "/memberships", {
+          documentRevisionId: artifactId, expectedRevision: collection.currentRevision,
+        });
+      }
+      status.textContent = `النتيجة موجودة في مجموعة «${collection.name}».`;
+    } catch (error) {
+      const messages = {
+        document_already_in_collection: "النتيجة موجودة في هذه المجموعة.",
+        empty_plain_text: "النتيجة ما فيها نص للفهرسة.",
+        version_conflict: "تغيّرت المجموعة أثناء الإضافة. اضغط «أضف النتيجة» مرة ثانية.",
+      };
+      status.textContent = Object.hasOwn(messages, error.code) ? messages[error.code] : "تعذرت الإضافة إلى قاعدة البحث. حاول مرة ثانية.";
+    } finally {
+      fields.disabled = false;
+    }
+  });
+  return details;
+}
+
 async function runProcessing(payload) {
   const run = await processingCommand("operation-runs", payload);
   renderOperation(run);
@@ -257,6 +350,7 @@ function bindProcessingSubmit(form, run) {
     if (button.disabled) return;
     button.disabled = true;
     operationDetails.hidden = true;
+    operationCollection.hidden = true;
     operationDownloads.hidden = true;
     operationStatus.textContent = "جارٍ تجهيز المعالجة…";
     try {
@@ -766,6 +860,8 @@ localOcrForm.addEventListener("submit", async (event) => {
             details.textContent = JSON.stringify(current.result, null, 2);
             item.append(details);
           }
+          const indexable = collectionArtifact(current);
+          if (profiles.length > 1 && indexable) item.append(makeCollectionControls(indexable));
         },
       }).catch(() => { item.append(" · تعذر تحديث الحالة"); });
     }

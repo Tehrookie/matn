@@ -25,6 +25,7 @@ import { LexicalSpaceMismatchError, type LexicalSpace } from "../retrieval/lexic
 import type { RetrievalProfileName, SearchMode } from "../retrieval/profile.js";
 import type {
   CollectionView,
+  CollectionSummary,
   CollectionMembershipRecord,
   EmbeddingSpace,
   IndexGenerationRecord,
@@ -382,6 +383,10 @@ export interface PlatformInterface {
     collectionId: string;
     context: RequestContext;
   }): Promise<CollectionView>;
+  listCollections(input: {
+    sessionToken: string;
+    context: RequestContext;
+  }): Promise<{ collections: CollectionSummary[] }>;
   addDocumentToCollection(input: {
     sessionToken: string;
     idempotencyKey: string;
@@ -2166,6 +2171,7 @@ export function createPlatformInterface(dependencies: {
         queryHref: "/collections/" + command.resourceId,
         execute: async () => {
           const view = await dependencies.retrieval.createCollection({
+            id: command.resourceId,
             name,
             ...(description !== undefined ? { description } : {}),
           });
@@ -2181,6 +2187,15 @@ export function createPlatformInterface(dependencies: {
         causeChain: context.causeChain,
       });
       return authorizeCollectionView(await dependencies.retrieval.getCollection(collectionId), client.availableActions);
+    },
+
+    async listCollections({ sessionToken, context }) {
+      await dependencies.access.authorize({
+        sessionToken,
+        action: "GetCollection",
+        causeChain: context.causeChain,
+      });
+      return { collections: await dependencies.retrieval.listCollections() };
     },
 
     async addDocumentToCollection({

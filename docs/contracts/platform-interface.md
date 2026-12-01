@@ -531,13 +531,14 @@ The platform provides an immutable revision and membership model for organizing 
 - **HTTP**: `GET /collections/:id`
 - **Headers**: `Authorization: Bearer <session token>`
 - **Response**: HTTP 200 with `CollectionView`.
+- `GET /collections` uses the same `GetCollection` authorization and returns `{ "collections": [{ "id", "name", "currentRevision" }] }`.
 
 #### 3. Add Document to Collection
 - **HTTP**: `POST /collections/:id/memberships`
 - **Headers**: `Idempotency-Key`, `Authorization: Bearer <session token>`
 - **Body**: `{"documentRevisionId": "<uuidv7>", "expectedRevision": <number>, "embeddingSpace": {...}, "lexicalSpace": {...}}` (`expectedRevision` is required; spaces are optional).
 - **Behavior**:
-  - Validates `documentRevisionId` exists as a valid `document-ir-v1` artifact.
+  - Validates `documentRevisionId` is an available Document IR or nonempty UTF-8 plain-text artifact. Plain-text results keep the original Artifact ID and have no page references.
   - Enforces `expectedRevision` optimistic locking (`version_conflict` on mismatch).
   - Validates exact embedding space identity (`embedding_space_mismatch` on mismatch).
   - Runs deterministic chunking to produce `chunk-set-v1` artifact.

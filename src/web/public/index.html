@@ -81,8 +81,8 @@
                     Paddle السريع.
                   </p>
                   <button type="submit">شغّل المحركات المحددة</button>
-                  <ul id="ocr-runs" aria-live="polite"></ul>
                 </form>
+                <ul id="ocr-runs" aria-live="polite"></ul>
               </div>
               <div class="landing-card">
                 <form id="pdf-inspection-form">
@@ -213,7 +213,27 @@
                     لم يبدأ تشغيل بعد.
                   </p>
                   <div id="operation-details" hidden></div>
+                  <div id="operation-collection" hidden></div>
                   <div id="operation-downloads" hidden></div>
+                  <template id="collection-add-template">
+                    <details>
+                      <summary>إضافة إلى قاعدة البحث</summary>
+                      <form hidden>
+                        <fieldset>
+                          <label>
+                            مجموعة البحث
+                            <select name="collectionId" required></select>
+                          </label>
+                          <label hidden>
+                            اسم المجموعة الجديدة
+                            <input name="collectionName" autocomplete="off" />
+                          </label>
+                          <button type="submit">أضف النتيجة</button>
+                        </fieldset>
+                      </form>
+                      <p role="status" aria-live="polite"></p>
+                    </details>
+                  </template>
                   <form id="operation-diagnostics-form">
                     <label for="diagnostics-operation-id"
                       >معرّف Operation Run للتشخيص</label

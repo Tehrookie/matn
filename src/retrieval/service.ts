@@ -1,13 +1,12 @@
 import { createHash } from "node:crypto";
 import { Readable } from "node:stream";
 
-import type { DocumentIr } from "../documents/document-ir.js";
 import { validateDocumentIr } from "../documents/document-ir.js";
 import { ArtifactError, type createArtifactService } from "../artifacts/service.js";
 import type { PayloadStore } from "../ingestion/service.js";
 import type { RetrievalRepository } from "./repository.js";
 import { orderMiniLM } from "./minilm-ordering.js";
-import { chunkDocumentIr } from "./chunking.js";
+import { chunkDocumentIr, chunkPlainText } from "./chunking.js";
 import {
   assertEmbeddingSpacesMatch,
   DEFAULT_E5_EMBEDDING_SPACE,
@@ -80,15 +79,20 @@ export function createRetrievalService(dependencies: RetrievalServiceDependencie
     return { sha256, storageKey };
   }
 
-  async function readArtifactJson(artifactId: string): Promise<unknown> {
-    const available = await dependencies.artifacts.getAvailable(artifactId);
-    if (!available) throw new ArtifactError("artifact_not_available");
+  async function readArtifactBytes(available: { storageKey: string; sizeBytes: number }): Promise<Buffer> {
+    if (available.sizeBytes === 0) return Buffer.alloc(0);
     const content = await dependencies.payloadStore.read(available.storageKey, 0, available.sizeBytes - 1);
     const chunks: Buffer[] = [];
     for await (const chunk of content) {
       chunks.push(Buffer.from(chunk));
     }
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    return Buffer.concat(chunks);
+  }
+
+  async function readArtifactJson(artifactId: string): Promise<unknown> {
+    const available = await dependencies.artifacts.getAvailable(artifactId);
+    if (!available) throw new ArtifactError("artifact_not_available");
+    return JSON.parse((await readArtifactBytes(available)).toString("utf8"));
   }
 
   const MAX_CHUNK_SET_CACHE_SIZE = 500;
@@ -109,15 +113,28 @@ export function createRetrievalService(dependencies: RetrievalServiceDependencie
     return json;
   }
 
-  async function readDocumentRevision(artifactId: string): Promise<DocumentIr> {
+  async function readDocumentChunks(artifactId: string, space: EmbeddingSpace): Promise<ChunkSetArtifact> {
     const available = await dependencies.artifacts.getAvailable(artifactId);
     if (!available) throw new ArtifactError("artifact_not_available");
+    if (available.mediaType === "text/plain" || available.mediaType === "text/plain; charset=utf-8") {
+      const bytes = await readArtifactBytes(available);
+      let text: string;
+      try {
+        text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      } catch {
+        throw new RetrievalError("invalid_plain_text", "The text artifact is not valid UTF-8.");
+      }
+      const chunkSet = chunkPlainText(text, artifactId, space.maxTokens);
+      if (!chunkSet.chunks.length) throw new RetrievalError("empty_plain_text", "The text artifact is empty.");
+      return chunkSet;
+    }
     if (available.mediaType !== "application/vnd.personal-platform.document-ir+json"
       && available.mediaType !== "application/json") {
-      throw new RetrievalError("invalid_document_ir", "Document Revision must be a Document IR Artifact.");
+      throw new RetrievalError("invalid_document_ir", "Choose a Document IR or UTF-8 plain-text Artifact.");
     }
     try {
-      return validateDocumentIr(await readArtifactJson(artifactId));
+      const bytes = await readArtifactBytes(available);
+      return chunkDocumentIr(validateDocumentIr(JSON.parse(bytes.toString("utf8"))), artifactId);
     } catch (error) {
       if (error instanceof ArtifactError) throw error;
       throw new RetrievalError("invalid_document_ir", "Input artifact must be a valid supported Document IR payload.");
@@ -280,13 +297,14 @@ export function createRetrievalService(dependencies: RetrievalServiceDependencie
       await dependencies.repository.recordArtifactDeletionReconciliation(artifactId, dependencies.clock());
     },
     async createCollection(input: {
+      id?: string | undefined;
       name: string;
       description?: string | undefined;
     }): Promise<CollectionView> {
       if (!input.name || typeof input.name !== "string" || input.name.trim().length === 0) {
         throw new RetrievalError("invalid_request", "A non-empty collection name is required.");
       }
-      const collectionId = dependencies.createId();
+      const collectionId = input.id ?? dependencies.createId();
       const now = dependencies.clock();
       await dependencies.repository.createCollection({
         id: collectionId,
@@ -299,6 +317,10 @@ export function createRetrievalService(dependencies: RetrievalServiceDependencie
 
     async getCollection(id: string): Promise<CollectionView> {
       return buildCollectionView(id);
+    },
+
+    async listCollections() {
+      return dependencies.repository.listCollections();
     },
 
     async addDocumentToCollection(input: {
@@ -329,13 +351,9 @@ export function createRetrievalService(dependencies: RetrievalServiceDependencie
       assertEmbeddingSpacesMatch(expectedSpace, effectiveSpace);
       assertLexicalSpacesMatch(defaultLexicalSpace, input.lexicalSpace ?? defaultLexicalSpace);
 
-      // Load and validate Document IR
-      const docIr = await readDocumentRevision(input.documentRevisionId);
-
+      const chunkSet = await readDocumentChunks(input.documentRevisionId, effectiveSpace);
       const now = dependencies.clock();
 
-      // Step 1: Run Chunking Strategy
-      const chunkSet = chunkDocumentIr(docIr, input.documentRevisionId, { now: () => now });
       const chunkSetBytes = Buffer.from(JSON.stringify(chunkSet), "utf8");
       const chunkSetPayload = await persistPayload(chunkSetBytes);
       const chunkSetArtifactId = dependencies.createId();

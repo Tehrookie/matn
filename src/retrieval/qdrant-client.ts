@@ -5,7 +5,7 @@ export interface QdrantPointPayload {
   documentRevisionId: string;
   chunkId: string;
   text: string;
-  pageIndex: number;
+  pageIndex?: number | undefined;
   pageLabel?: string | undefined;
   regionIds: string[];
   embeddingSpaceId: string;

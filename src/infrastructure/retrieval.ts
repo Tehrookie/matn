@@ -5,6 +5,7 @@ import {
   type CollectionMembershipRecord,
   type CollectionRecord,
   type CollectionRevisionRecord,
+  type CollectionSummary,
   type EmbeddingSpace,
   type IndexGenerationRecord,
   type ReconciliationOperationRecord,
@@ -29,6 +30,7 @@ export function createPostgresRetrievalRepository(pool: Pool): RetrievalReposito
         const res = await client.query(
           `INSERT INTO collections.collections (id, name, description, current_revision, created_at, updated_at)
            VALUES ($1, $2, $3, 0, $4, $4)
+           ON CONFLICT (id) DO UPDATE SET id = EXCLUDED.id
            RETURNING id, name, description, current_revision, created_at, updated_at`,
           [input.id, input.name, input.description ?? null, input.createdAt],
         );
@@ -66,6 +68,14 @@ export function createPostgresRetrievalRepository(pool: Pool): RetrievalReposito
         createdAt: row.created_at,
         updatedAt: row.updated_at,
       };
+    },
+
+    async listCollections() {
+      const { rows } = await pool.query<CollectionSummary>(
+        `SELECT id, name, current_revision AS "currentRevision"
+           FROM collections.collections ORDER BY name, id`,
+      );
+      return rows;
     },
 
     async getCurrentRevision(collectionId) {

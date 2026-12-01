@@ -16,6 +16,48 @@ function estimateTokens(text: string): number {
   return Math.max(1, Math.ceil(words.length * 1.3));
 }
 
+export function chunkPlainText(text: string, documentRevisionId: string, maxTokens: number): ChunkSetArtifact {
+  // Budget for the model prefix and special tokens. UTF-8 bytes also bound
+  // segments containing Arabic, emoji or unbroken text more safely than word counts.
+  const byteBudget = maxTokens - 16;
+  const chunks: ChunkSetChunk[] = [];
+  let pending = "";
+  let pendingBytes = 0;
+  const append = (value: string) => {
+    const text = value.trim();
+    if (!text) return;
+    const chunkIndex = chunks.length;
+    chunks.push({
+      id: deterministicUuid(`${documentRevisionId}:${chunkIndex}:${text}`),
+      chunkIndex, text, regionIds: [], elementIds: [], tokenEstimate: estimateTokens(text),
+    });
+  };
+  for (const character of text.normalize("NFKC").trim().replace(/\s+/gu, " ")) {
+    const bytes = Buffer.byteLength(character);
+    if (pendingBytes + bytes > byteBudget) {
+      const boundary = character === " " ? pending.length : pending.lastIndexOf(" ");
+      const splitAt = boundary > 0 ? boundary : pending.length;
+      append(pending.slice(0, splitAt));
+      pending = pending.slice(splitAt).trimStart();
+      pendingBytes = Buffer.byteLength(pending);
+      if (pendingBytes + bytes > byteBudget) {
+        append(pending);
+        pending = "";
+        pendingBytes = 0;
+      }
+    }
+    if (pending || character !== " ") {
+      pending += character;
+      pendingBytes += bytes;
+    }
+  }
+  append(pending);
+  return {
+    schemaVersion: "chunk-set-v1", documentRevisionId, chunks,
+    strategy: { id: "plain-text-v1", revision: "chunk-strategy-plain-text-v1", maxTokens, overlapTokens: 0 },
+  };
+}
+
 function splitTextIntoBoundedSegments(text: string, maxTokens: number): string[] {
   const trimmed = text.trim();
   if (!trimmed) return [];

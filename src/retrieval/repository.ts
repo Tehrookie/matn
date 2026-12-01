@@ -3,6 +3,7 @@ import {
   type CollectionMembershipRecord,
   type CollectionRecord,
   type CollectionRevisionRecord,
+  type CollectionSummary,
   type EmbeddingSpace,
   type IndexGenerationRecord,
   type ReconciliationOperationRecord,
@@ -21,6 +22,8 @@ export interface RetrievalRepository {
   }): Promise<CollectionRecord>;
 
   getCollection(id: string): Promise<CollectionRecord | null>;
+
+  listCollections(): Promise<CollectionSummary[]>;
 
   getCurrentRevision(collectionId: string): Promise<CollectionRevisionRecord | null>;
 

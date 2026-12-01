@@ -106,6 +106,7 @@ export function unavailableDomainServices(): {
       noteArtifactDeletion: unavailable,
       createCollection: unavailable,
       getCollection: unavailable,
+      listCollections: unavailable,
       addDocumentToCollection: unavailable,
       removeDocumentFromCollection: unavailable,
       rebuildIndex: unavailable,

@@ -277,6 +277,10 @@ function createInMemoryRetrievalFixture() {
       return collections.get(id) ?? null;
     },
 
+    async listCollections() {
+      return [...collections.values()].map(({ id, name, currentRevision }) => ({ id, name, currentRevision }));
+    },
+
     async getCurrentRevision(collectionId) {
       const col = collections.get(collectionId);
       if (!col || col.currentRevision === 0) return null;

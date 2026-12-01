@@ -194,6 +194,8 @@ function sendDomainError(response: ServerResponse, error: unknown): void {
         || code === "embedding_space_mismatch"
         || code === "lexical_space_mismatch"
         || code === "invalid_document_ir"
+        || code === "invalid_plain_text"
+        || code === "empty_plain_text"
         || code === "index_verification_failed"
         || code === "invalid_variant"
         || code === "promotion_gates_failed"
@@ -374,7 +376,7 @@ function sendDomainError(response: ServerResponse, error: unknown): void {
   }
   if (error instanceof RetrievalError) {
     const status = error.code === "collection_not_found" || error.code === "membership_not_found" ? 404
-      : error.code === "embedding_space_mismatch" || error.code === "invalid_document_ir" || error.code === "index_verification_failed" ? 422
+      : ["embedding_space_mismatch", "invalid_document_ir", "invalid_plain_text", "empty_plain_text", "index_verification_failed"].includes(error.code) ? 422
       : error.code === "version_conflict" || error.code === "active_index_binding_conflict" || error.code === "collection_is_empty" || error.code === "document_already_in_collection" ? 409
       : error.code === "no_active_index" || error.code === "index_not_current" ? 409
       : 400;
@@ -1834,6 +1836,18 @@ export function createApiServer(dependencies: ApiDependencies) {
             message: "Platform status is temporarily unavailable.",
           },
         });
+      }
+      return;
+    }
+
+    if (request.method === "GET" && pathname === "/collections") {
+      const sessionToken = ownerSessionToken(request.headers.authorization, response);
+      if (!sessionToken) return;
+      try {
+        sendJson(response, 200, await dependencies.platform.listCollections({ sessionToken, context }));
+      } catch (error) {
+        if (error instanceof AccessDeniedError) sendAccessError(response, error);
+        else sendDomainError(response, error);
       }
       return;
     }

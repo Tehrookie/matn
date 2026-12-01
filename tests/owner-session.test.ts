@@ -86,6 +86,7 @@ function createTestApiServer(dependencies: {
       async restoreWorkflowStepResult() { throw new Error("workflow was not requested"); },
       async createCollection() { throw new Error("retrieval was not requested"); },
       async getCollection() { throw new Error("retrieval was not requested"); },
+      async listCollections() { throw new Error("retrieval was not requested"); },
       async addDocumentToCollection() { throw new Error("retrieval was not requested"); },
       async removeDocumentFromCollection() { throw new Error("retrieval was not requested"); },
       async rebuildCollectionIndex() { throw new Error("retrieval was not requested"); },

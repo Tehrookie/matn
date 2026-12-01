@@ -7441,6 +7441,53 @@ test("Platform Default: Transcribe runs the approved local model by default when
     assert.equal(cacheCompleted.status, "Succeeded");
     assert.equal(cacheCompleted.resultSource?.kind, "ResultCache");
     assert.equal(cacheCompleted.resultSource?.operationRunId, started.id);
+
+    // Publishing a transcript alone never indexes it. The Web action uses these
+    // authenticated Collection endpoints to add the exact chosen Artifact.
+    const beforeAdd = await pool.query(
+      "SELECT 1 FROM collections.collection_memberships WHERE document_revision_id = ANY($1::uuid[])",
+      [[transcriptArtifactId, scoringViewArtifactId]],
+    );
+    assert.equal(beforeAdd.rowCount, 0);
+    const collectionsPath = `${baseUrl}/api/collections`;
+    assert.equal((await fetch(collectionsPath)).status, 401);
+    const command = (url: string, idempotencyKey: string, body: object) => fetch(url, {
+      method: "POST",
+      headers: { cookie: sessionCookie, "content-type": "application/json", "idempotency-key": idempotencyKey },
+      body: JSON.stringify(body),
+    });
+    const createKey = `acceptance-transcript-collection-${journeyId}`;
+    const createResponse = await command(collectionsPath, createKey, { name: "تفريغ قابل للبحث" });
+    assert.equal(createResponse.status, 201);
+    const collection = await createResponse.json();
+    assert.equal(collection.id, collection.commandReceipt.resourceId);
+    const replay = await command(collectionsPath, createKey, { name: collection.name });
+    assert.equal(replay.status, 201);
+    assert.equal((await replay.json()).id, collection.id);
+    const list = await fetch(collectionsPath, { headers: { cookie: sessionCookie } });
+    assert.equal(list.status, 200);
+    assert.deepEqual((await list.json()).collections.filter((item: { id: string }) => item.id === collection.id),
+      [{ id: collection.id, name: collection.name, currentRevision: 0 }]);
+
+    const collectionPath = `${collectionsPath}/${collection.id}`;
+    const add = await command(collectionPath + "/memberships", `acceptance-index-transcript-${journeyId}`, {
+      documentRevisionId: transcriptArtifactId, expectedRevision: 0,
+    });
+    const indexed = await add.json();
+    assert.equal(add.status, 201, JSON.stringify(indexed));
+    assert.equal(indexed.collection.currentRevision, 1);
+    assert.equal(indexed.collection.activeIndex.pointCount, 1);
+    assert.equal(indexed.membership.documentRevisionId, transcriptArtifactId);
+    const search = await command(collectionPath + "/search", `acceptance-search-transcript-${journeyId}`, {
+      query: succeeded.result.transcript, mode: "hybrid", enableRerank: false,
+    });
+    assert.equal(search.status, 200);
+    const [hit] = (await search.json()).hits;
+    assert.equal(hit.documentRevisionId, transcriptArtifactId);
+    assert.equal(hit.text, succeeded.result.transcript);
+    assert.equal(hit.pageIndex, undefined);
+    assert.deepEqual(hit.regionIds, []);
+    assert(hit.stages.vector && hit.stages.lexical);
   } finally {
     await pool.end();
   }
