@@ -323,6 +323,24 @@ export function createRetrievalService(dependencies: RetrievalServiceDependencie
       return dependencies.repository.listCollections();
     },
 
+    async getCollectionChunk(collectionId: string, membershipId: string, chunkId: string) {
+      const revision = await dependencies.repository.getCurrentRevision(collectionId);
+      if (!revision) return null;
+      const membership = (await dependencies.repository.getMemberships(revision.id)).find(entry => entry.id === membershipId);
+      if (!membership) return null;
+      try {
+        if (!await dependencies.artifacts.getAvailable(membership.documentRevisionId)) return null;
+        const chunk = (await readChunkSet(membership.chunkSetArtifactId)).chunks.find(entry => entry.id === chunkId);
+        if (!chunk) return null;
+        const current = await dependencies.repository.getCurrentRevision(collectionId);
+        if (current?.id !== revision.id || !await dependencies.artifacts.getAvailable(membership.documentRevisionId)) return null;
+        return { ...chunk, membershipId, chunkId, documentRevisionId: membership.documentRevisionId };
+      } catch (error) {
+        if (error instanceof ArtifactError && ["artifact_quarantined", "artifact_not_available"].includes(error.code)) return null;
+        throw error;
+      }
+    },
+
     async addDocumentToCollection(input: {
       collectionId: string;
       documentRevisionId: string;

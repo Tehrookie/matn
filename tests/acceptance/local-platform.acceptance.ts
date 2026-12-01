@@ -8,6 +8,7 @@ import { verifyArtifactDisplay, verifyArtifactDisplayUpgrade, displayFixture } f
 import { verifyApprovedOcrUpgrade } from "./ocr-upgrade.js";
 import { verifySmallOcrCorpusContracts } from "./ocr-corpus-contracts.js";
 import { verifyCloudTranscriptionIntegration } from "./cloud-transcribe-integration.js";
+import { verifyRagIntegration } from "./rag-integration.js";
 import { suryaNormalizerAsset } from "../../src/execution/ocr-normalizer.js";
 import { isSuryaInferenceProcess, suryaInferenceSocket } from "./surya-process-observer.js";
 import { documentMeasurement, retrievalMeasurements } from "./readiness-measurements.js";
@@ -7491,6 +7492,8 @@ test("Platform Default: Transcribe runs the approved local model by default when
     assert.equal(hit.pageIndex, undefined);
     assert.deepEqual(hit.regionIds, []);
     assert(hit.stages.vector && hit.stages.lexical);
+    await verifyRagIntegration({ baseUrl, sessionCookie, collectionId: collection.id,
+      transcriptArtifactId, transcript: succeeded.result.transcript });
   } finally {
     await pool.end();
   }

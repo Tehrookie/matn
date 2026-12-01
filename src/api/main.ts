@@ -43,6 +43,8 @@ import { createPostgresBackupRepository, createFilePayloadCopier } from "../infr
 import { createRestoreService, RestoreError } from "../backup/restore-service.js";
 import { createRestoreRuntime } from "../backup/restore-runtime.js";
 import { createPostgresRestoreRepository } from "../infrastructure/restore.js";
+import { createRagHttp } from "../rag/http.js";
+import { createRagService } from "../rag/service.js";
 
 const webActions: readonly PlatformAction[] = [
   "OpenOwnerSession",
@@ -476,6 +478,10 @@ const restore = restorePool && restoreRedis
   });
 
 const server = createApiServer({
+  rag: createRagHttp({
+    service: createRagService({ retrieval, redis, env: process.env }),
+    authorizeOwner: (sessionToken, action, causeChain) => access.authorize({ sessionToken, action, causeChain }),
+  }),
   platform: createPlatformInterface({
     paginationKey: createHash("sha256").update("list-pagination-v1\0").update(platformTokenSecret).digest(),
     access,

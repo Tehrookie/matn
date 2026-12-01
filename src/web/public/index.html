@@ -19,6 +19,9 @@
         <a class="rail-item" href="/workspace#artifacts"
           ><span aria-hidden="true">◇</span><small>الملفات</small></a
         >
+        <a class="rail-item" href="/workspace#rag"
+          ><span aria-hidden="true">⌕</span><small>البحث</small></a
+        >
         <a class="rail-item" href="/workspace#settings"
           ><span aria-hidden="true">⚙</span><small>الإعدادات</small></a
         >
@@ -318,6 +321,48 @@
               </div>
             </div>
           </section>
+          <section data-panel="rag" hidden>
+            <h1 id="rag">اسأل مجموعات البحث</h1>
+            <label for="rag-collection">مجموعة البحث</label>
+            <select id="rag-collection" required></select>
+            <p id="rag-status" role="status" aria-live="polite"></p>
+            <div class="matn-grid">
+              <div class="landing-card">
+                <h2>اسأل من متن عبر API</h2>
+                <form id="rag-question-form">
+                  <label for="rag-provider">مزوّد الإجابة</label>
+                  <select id="rag-provider" name="provider" required></select>
+                  <label for="rag-model">معرّف الموديل</label>
+                  <input id="rag-model" name="model" required maxlength="200" dir="ltr" autocomplete="off" />
+                  <label for="rag-question">سؤالك</label>
+                  <textarea id="rag-question" name="question" required maxlength="2000" rows="3"></textarea>
+                  <button type="submit">اعرض المقاطع</button>
+                </form>
+                <section id="rag-preview" hidden>
+                  <p id="rag-destination"></p>
+                  <ol id="rag-sources"></ol>
+                  <button id="rag-approve" type="button">أرسل السؤال والمقاطع</button>
+                </section>
+                <p id="rag-answer-status" role="status" aria-live="polite"></p>
+                <p id="rag-answer" style="white-space: pre-wrap" hidden></p>
+              </div>
+              <div class="landing-card">
+                <h2>اربط برنامجًا خارجيًا</h2>
+                <dl>
+                  <dt>API · POST</dt><dd><code id="rag-api-url" dir="ltr"></code></dd>
+                  <dt>MCP · Streamable HTTP</dt><dd><code id="rag-mcp-url" dir="ltr"></code></dd>
+                </dl>
+                <p>رمز Bearer للقراءة فقط من المجموعة المختارة. إنشاء رمز جديد يلغي الرمز السابق.</p>
+                <p id="rag-connection-status" role="status" aria-live="polite"></p>
+                <button id="rag-issue" type="button" disabled>أنشئ رمز ربط</button>
+                <button id="rag-revoke" type="button" hidden>ألغِ رمز الربط</button>
+                <label id="rag-token-wrap" hidden>
+                  انسخ الرمز. يظهر مرة واحدة.
+                  <input id="rag-token" dir="ltr" type="text" readonly autocomplete="off" spellcheck="false" />
+                </label>
+              </div>
+            </div>
+          </section>
           <section data-panel="settings">
             <h2 id="settings">الإعدادات</h2>
             <div class="matn-grid">
@@ -421,5 +466,6 @@
       </div>
     </div>
     <script type="module" src="/app.js"></script>
+    <script type="module" src="/rag.js"></script>
   </body>
 </html>

@@ -3,6 +3,10 @@ services:
     ports: !reset []
     environment:
       PG_QUERY_TIMEOUT_MS: 120000
+      OPENROUTER_API_KEY: ""
+      MATN_RAG_OLLAMA_URL: http://acceptance:8098/v1
+      MATN_RAG_LM_STUDIO_URL: http://acceptance:8098/v1
+      MATN_RAG_CITATION_ORIGIN: http://web:8080
       AZURE_DI_ENDPOINT: https://acceptance.cognitiveservices.azure.com
       AZURE_DI_REGION: acceptance-region
       AZURE_DI_COST_PER_PAGE_USD: "0.01"

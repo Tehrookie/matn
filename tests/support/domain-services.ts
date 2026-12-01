@@ -107,6 +107,7 @@ export function unavailableDomainServices(): {
       createCollection: unavailable,
       getCollection: unavailable,
       listCollections: unavailable,
+      getCollectionChunk: unavailable,
       addDocumentToCollection: unavailable,
       removeDocumentFromCollection: unavailable,
       rebuildIndex: unavailable,

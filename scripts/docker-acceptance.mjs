@@ -208,6 +208,7 @@ try {
       "test",
       "run",
       "--no-deps",
+      "--use-aliases",
       "--env", `ACCEPTANCE_SUITE=${suite}`,
       ...(process.env.ACCEPTANCE_DIGITAL_CORPUS_ONLY === "1" ? ["--env", "ACCEPTANCE_DIGITAL_CORPUS_ONLY=1"] : []),
       "--volume", `${reportDirectory}:/readiness`,

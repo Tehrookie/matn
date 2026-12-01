@@ -24,19 +24,22 @@ async function proxyToApi(
   apiUrl: string,
   authorization?: string,
 ): Promise<void> {
-  const target = new URL(request.url?.replace(/^\/api/, "") ?? "/", apiUrl);
+  const incoming = new URL(request.url ?? "/", "http://localhost");
+  const target = new URL(apiUrl);
+  target.pathname = incoming.pathname.replace(/^\/api\//, "/");
+  target.search = incoming.search;
   const headers: Record<string, string> = { "x-cause-id": createUuidV7() };
   if (authorization) headers.authorization = authorization;
   for (const name of [
     "content-type", "content-length", "idempotency-key", "range", "x-download-token",
-    "accept", "last-event-id", "if-match",
+    "accept", "last-event-id", "if-match", "mcp-protocol-version", "mcp-session-id",
   ]) {
     const value = request.headers[name];
     if (typeof value === "string") headers[name] = value;
   }
   const method = request.method ?? "GET";
   const init: RequestInit & { duplex?: "half" } = { method, headers };
-  const search = method === "POST" && /^\/collections\/[^/]+\/search$/.test(target.pathname);
+  const search = method === "POST" && (/^\/collections\/[^/]+\/search$/.test(target.pathname) || target.pathname.startsWith("/rag/"));
   const abort = new AbortController();
   const cancel = () => { if (!response.writableEnded) abort.abort(); };
   if (search) {
@@ -51,7 +54,7 @@ async function proxyToApi(
     const upstream = await fetch(target, init);
     const responseHeaders: Record<string, string> = {};
     for (const name of [
-      "content-type", "content-length", "content-range", "accept-ranges", "cache-control", "connection",
+      "content-type", "content-length", "content-range", "accept-ranges", "cache-control", "connection", "mcp-session-id", "www-authenticate",
     ]) {
       const value = upstream.headers.get(name);
       if (value) responseHeaders[name] = value;
@@ -148,11 +151,13 @@ export function createWebServer(options: {
 
       if (request.url?.startsWith("/api/")) {
         const sessionToken = ownerSessionCookie(request);
+        const pathname = new URL(request.url, "http://localhost").pathname;
+        const externalRag = ["/api/rag/search", "/api/rag/source", "/api/rag/mcp"].includes(pathname);
         await proxyToApi(
           request,
           response,
           options.apiUrl,
-          sessionToken ? `Bearer ${sessionToken}` : undefined,
+          externalRag ? request.headers.authorization : sessionToken ? `Bearer ${sessionToken}` : undefined,
         );
         return;
       }
@@ -165,7 +170,7 @@ export function createWebServer(options: {
         : designAssets.includes(pathname) ? pathname.slice(1)
         : pathname === "/workspace" ? "index.html"
         : ["/app.js", "/platform.css", "/design-d.css", "/list-pages.js", "/operation-events.js", "/pdf-ingestion.js",
-          "/experiment-review.js", "/experiment-client.js", "/appearance.js", "/document-ir-preview.js"].includes(pathname) ? pathname.slice(1)
+          "/experiment-review.js", "/experiment-client.js", "/appearance.js", "/document-ir-preview.js", "/rag.js"].includes(pathname) ? pathname.slice(1)
         : undefined;
       if (!requestedPath) {
         response.writeHead(404, { "content-type": "text/plain; charset=utf-8" });

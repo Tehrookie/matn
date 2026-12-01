@@ -29,10 +29,12 @@ import { CorpusError } from "../experiments/corpus.js";
 import { EasyModeError } from "../security/easy-mode.js";
 import { BackupError } from "../backup/service.js";
 import { RestoreError } from "../backup/restore-service.js";
+import type { createRagHttp } from "../rag/http.js";
 
 export interface ApiDependencies {
   platform: PlatformInterface;
   queryHealth: PlatformStatusQuery;
+  rag?: ReturnType<typeof createRagHttp>;
 }
 
 function listPageRequest(url: URL): PageRequest {
@@ -558,6 +560,10 @@ export function createApiServer(dependencies: ApiDependencies) {
     }
     const url = new URL(request.url ?? "/", "http://platform.local");
     const pathname = url.pathname;
+    if (pathname.startsWith("/rag/") && dependencies.rag) {
+      await dependencies.rag({ request, response, url, causeChain: context.causeChain, readJson: () => readJson(request) });
+      return;
+    }
     if (request.method === "POST" && request.url === "/owner/sessions") {
       const contentLength = Number.parseInt(request.headers["content-length"] ?? "0", 10);
       if (contentLength > 0 || request.headers["transfer-encoding"] !== undefined) {
