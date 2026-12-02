@@ -44,6 +44,12 @@ let currentWorkflowRun = null;
 let currentGateStepId = null;
 let gateStepIds = [];
 
+const manualElement = id => document.getElementById(`manual-${id}`);
+let manualAudit = null;
+let manualPresentation = null;
+let manualLoadRevision = 0;
+let manualRequestPending = false;
+
 let currentExperiment = null;
 let randomizedVariants = []; // stable randomized order computed on load or toggle
 let renderRevision = 0;
@@ -161,6 +167,15 @@ function updateProgress() {
 }
 
 function resetReview() {
+  document.querySelector(".review").classList.remove("has-experiment");
+  document.querySelector("#comparison-title").textContent = ui("مقارنة المستندات");
+  document.querySelector("#review-progress").hidden = true;
+  document.querySelector("#comparison-description").textContent = ui("قارن قراءتين للمستند نفسه. ارفع ملف PDF، وراجع النص المستخرج من كل محرك قبل اعتماد النتيجة.");
+  selectionForm.reset();
+  manualElement("review-section").open = false;
+  closeManualReview();
+  manualElement("id").value = "";
+  manualElement("status").textContent = "";
   currentExperiment = null;
   currentWorkflowRun = null;
   currentProposal = null;
@@ -249,7 +264,7 @@ function showRecentExperiment(id = null) {
     if (id) localStorage.setItem(recentKey, id);
     const recent = id ?? localStorage.getItem(recentKey);
     recentLink.hidden = !recent || recent === currentExperiment?.id;
-    if (recent) recentLink.href = `/?experiment=${encodeURIComponent(recent)}`;
+    if (recent) recentLink.href = `/compare?experiment=${encodeURIComponent(recent)}`;
   } catch {
     recentLink.hidden = true;
   }
@@ -312,6 +327,10 @@ function showExperiment(exp) {
   stopMonitoring();
   resetReview();
   currentExperiment = exp;
+  document.querySelector(".review").classList.add("has-experiment");
+  document.querySelector("#comparison-title").textContent = exp.name;
+  document.querySelector("#comparison-description").textContent = ui("اقرأ مخرجات المحركات جنبًا إلى جنب، ثم وثّق اختيارك.");
+  document.querySelector("#review-progress").hidden = false;
   const url = new URL(location.href);
   url.searchParams.set("experiment", exp.id);
   history.replaceState(null, "", url);
@@ -574,6 +593,11 @@ function renderCurrentExperiment() {
   const revision = ++renderRevision;
   const exp = currentExperiment;
   const isBlinded = blindingToggle.checked;
+  const manifest = isBlinded ? {
+    ...exp.manifest,
+    variants: exp.manifest.variants.map((_, index) => ({ name: ui("المحرك {0}", index + 1) })),
+  } : exp.manifest;
+  document.querySelector("#experiment-manifest").textContent = JSON.stringify({ manifestFingerprint: exp.manifestFingerprint, ...manifest }, null, 2);
   const isRandomized = randomizeToggle.checked;
   const variants = exp.manifest.variants;
   updateProgress();
@@ -714,6 +738,13 @@ function renderCurrentExperiment() {
     }
     card.appendChild(contentSection);
 
+    const details = document.createElement("details");
+    details.className = "result-details";
+    const summary = document.createElement("summary");
+    summary.textContent = ui("المقاييس والتحذيرات");
+    details.appendChild(summary);
+    card.appendChild(details);
+
     // Metrics for the same input case shown in each card.
     {
       const metricsSection = document.createElement("div");
@@ -730,7 +761,7 @@ function renderCurrentExperiment() {
           renderMetricRow(metricsSection, def.name, formatMetric(def, val), { isBest });
         }
       }
-      card.appendChild(metricsSection);
+      details.appendChild(metricsSection);
     }
 
     // Resources
@@ -750,7 +781,7 @@ function renderCurrentExperiment() {
       noRes.textContent = ui("لا توجد بيانات موارد");
       resourceSection.appendChild(noRes);
     }
-    card.appendChild(resourceSection);
+    details.appendChild(resourceSection);
 
     // Cost is shown only when the evaluation contract recorded a cost metric.
     const costSection = document.createElement("div");
@@ -764,7 +795,7 @@ function renderCurrentExperiment() {
       const value = succeededTrial?.evaluationOutcome?.metrics[metric.metricId];
       renderMetricRow(costSection, metric.name, value == null ? ui("مفقود") : `${value} ${metric.unit}`, { isMissing: value == null });
     }
-    card.appendChild(costSection);
+    details.appendChild(costSection);
 
     // Warnings
     const warnSection = document.createElement("div");
@@ -795,7 +826,7 @@ function renderCurrentExperiment() {
     if (failedTrials.length === 0 && ineligibleTrials.length === 0 && !awaitingApproval && !isRunning) {
       renderMetricRow(warnSection, ui("حالة التشغيل"), ui("لا توجد تحذيرات"), { color: "var(--accent)" });
     }
-    card.appendChild(warnSection);
+    details.appendChild(warnSection);
 
     if (chooseButton) card.appendChild(chooseButton);
 
@@ -1349,11 +1380,6 @@ gateApplyForm.addEventListener("submit", async (event) => {
 
 
 // Manual review is a sidecar to the saved Experiment. It never creates Selection/Promotion.
-const manualElement = id => document.getElementById(`manual-${id}`);
-let manualAudit = null;
-let manualPresentation = null;
-let manualLoadRevision = 0;
-let manualRequestPending = false;
 function populateManualSample() {
   manualElement("sample").replaceChildren();
   for (const trial of currentExperiment?.trials ?? []) {
@@ -1391,13 +1417,14 @@ manualElement("create").addEventListener("submit", async event => {
     await loadManualReview();
   } catch(error) { manualError(error); } finally { manualRequestPending = false; }
 });
-manualElement("close").addEventListener("click", () => {
+function closeManualReview() {
   ++manualLoadRevision;
   manualPresentation = null;
   manualAudit = null;
   manualElement("workspace").hidden = true;
   document.body.classList.remove("manual-review-active");
-});
+}
+manualElement("close").addEventListener("click", closeManualReview);
 manualElement("load").addEventListener("submit", event => { event.preventDefault(); void loadManualReview().catch(manualError); });
 manualElement("item").addEventListener("change", () => { void loadManualItem().catch(manualError); });
 function manualHead(itemId) {

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { createUuidV7 } from "../shared/identity.js";
 
 const contentTypes: Record<string, string> = {
-  ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -163,12 +163,16 @@ export function createWebServer(options: {
         return;
       }
 
-      const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
-      const designAssets = ["/design-d/variant-d.css", "/design-d/app.js", "/design-d/variant-d.js",
-        "/fonts/amiri-arabic-400-normal.woff2", "/fonts/noto-sans-arabic-arabic-wght-normal.woff2"];
-      const requestedPath = pathname === "/" ? "design-d/index.html"
-        : pathname === "/experiment-review" ? "experiment-review.html"
-        : designAssets.includes(pathname) ? pathname.slice(1)
+      const url = new URL(request.url ?? "/", "http://localhost");
+      const { pathname } = url;
+      if (pathname === "/" || pathname === "/experiment-review") {
+        const comparison = pathname === "/experiment-review" || url.searchParams.has("experiment") || url.searchParams.has("workflowRun");
+        response.writeHead(302, { location: (comparison ? "/compare" : "/workspace") + url.search });
+        response.end();
+        return;
+      }
+      const requestedPath = pathname === "/compare" ? "experiment-review.html"
+        : /^\/fonts\/Tajawal-(Regular|Medium|Bold|ExtraBold)\.ttf$/.test(pathname) ? pathname.slice(1)
         : pathname === "/workspace" ? "index.html"
         : ["/app.js", "/platform.css", "/design-d.css", "/list-pages.js", "/operation-events.js", "/pdf-ingestion.js",
           "/experiment-review.js", "/experiment-client.js", "/appearance.js", "/masthead.js", "/locale.js", "/document-ir-preview.js", "/rag.js"].includes(pathname) ? pathname.slice(1)

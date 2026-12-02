@@ -5,7 +5,7 @@ The project's original source is covered by the [MIT license](LICENSE). The foll
 | Material | Source and terms |
 | --- | --- |
 | Surya OCR prompt in `src/execution/adapters/surya_pdf.py` and image scaling in `surya_preprocess.py` | Adapted into the local CPU/PDF adapter from datalab-to/surya at `a2363d3311773a2b6145a40458043211c50c52f4`. The upstream Apache License 2.0 text accompanies this source. [Upstream revision](https://github.com/datalab-to/surya/tree/a2363d3311773a2b6145a40458043211c50c52f4) · [Included license](LICENSE-Surya) |
-| Arabic interface fonts | Amiri and Noto Sans Arabic, distributed locally under the SIL Open Font License. [Amiri license](src/web/public/fonts/Amiri-OFL.txt) · [Noto Sans Arabic license](src/web/public/fonts/NotoSansArabic-OFL.txt) |
+| Interface font | Tajawal, bundled under the [SIL Open Font License](src/web/public/fonts/Tajawal-OFL.txt). [Source](https://github.com/google/fonts/tree/main/ofl/tajawal) |
 | Arabic and mixed speech WAVs | Project acceptance fixtures published with the rights holder's permission. The silence fixture is generated PCM silence. |
 | Retrieval and readiness fixtures | Synthetic texts, replay data prepared for behavioral tests, and synthetic contract records. The public fixture index lists paths and hashes. [Fixture documentation](tests/fixtures/review-baselines/README.md) |
 | npm dependencies | The lockfile pins the packages installed by npm. The packages carry their own licenses and notices. [Lockfile](package-lock.json) |

@@ -64,9 +64,12 @@ test("review shows and saves the same repetition without changing evaluation or 
     try {
       check(document.title.startsWith("متن") && !document.querySelector("main").textContent.includes("INV-008"),
         "production home omits the prototype invoice");
-      check(document.querySelector('.masthead nav a[href="/workspace#rag"]') &&
+      check([...document.querySelectorAll(".masthead nav a")].map(a => a.getAttribute("href")).join() ===
+        "/workspace#processing,/workspace#rag,/workspace#artifacts,/compare,/workspace#settings" &&
+        document.querySelector(".masthead nav [aria-current]").pathname === "/compare" &&
         getComputedStyle(document.querySelector(".synthesis-heading")).display === "flex",
         "review navigation and styles load");
+      element("open-create").click();
       const file = new DataTransfer();
       file.items.add(new File(["%PDF-1.4"], "browser-upload.pdf", { type: "application/pdf" }));
       element("experiment-file").files = file.files;
@@ -121,6 +124,10 @@ test("review shows and saves the same repetition without changing evaluation or 
       element("load-form").requestSubmit();
       await wait(() => element("security-state").textContent.includes("منحة سارية"));
       check(element("security-state").textContent.includes("Strict / Easy"), "active scoped grants");
+      const details = card().querySelector(".result-details");
+      check(!details.open && details.querySelector(".metric-row"), "metrics use the existing comparison");
+      details.querySelector("summary").click();
+      element("manual-review-section").querySelector("summary").click();
       element("manual-sample").options[0].selected = true;
       [...element("manual-sample").options].find(o => JSON.parse(o.value).trialId === "other").selected = true;
       element("manual-approve").checked = true;
@@ -133,7 +140,7 @@ test("review shows and saves the same repetition without changing evaluation or 
       const manualOrder = () => [...element("manual-item").options].map(o => o.value).join();
       const manualBefore = manualOrder();
       change("theme-select", "light");
-      change("font-select", "system");
+      check(!element("font-select"), "typography is automatic");
       element("blinding-toggle").checked = false; element("blinding-toggle").dispatchEvent(new Event("change"));
       check(manualOrder() === manualBefore && element("manual-protocol-state").textContent.includes("تعمية مفعلة"), "manual protocol independent of appearance and later comparison toggles");
       const optionsManual = [...element("manual-decision").options].map(o => o.value).filter(Boolean);
@@ -247,7 +254,7 @@ test("review shows and saves the same repetition without changing evaluation or 
         });
       }
       if (url.pathname.startsWith("/api/")) return json({ error: { message: "Not found" } }, 404);
-      const path = url.pathname === "/" ? "experiment-review.html" : url.pathname.slice(1);
+      const path = url.pathname === "/compare" ? "experiment-review.html" : url.pathname.slice(1);
       if (!["experiment-review.html", "experiment-review.js", "document-ir-preview.js", "list-pages.js", "pdf-ingestion.js", "experiment-client.js", "appearance.js", "masthead.js", "locale.js", "platform.css", "design-d.css"].includes(path)) return json({}, 404);
       let content = await readFile(new URL(path, assets), "utf8");
       if (path.endsWith("html")) content = content.replace("</body>", `<script type="module">${harness}</script></body>`);
@@ -260,7 +267,7 @@ test("review shows and saves the same repetition without changing evaluation or 
     const browserProfile = browser.endsWith(".exe") ? (await execute("wslpath", ["-w", profile])).stdout.trim() : profile;
     const { stdout } = await execute(browser, ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
       `--user-data-dir=${browserProfile}`, "--dump-dom", "--virtual-time-budget=15000",
-      `http://127.0.0.1:${server.address().port}/`], { timeout: 60_000, maxBuffer: 2_000_000 });
+      `http://127.0.0.1:${server.address().port}/compare`], { timeout: 60_000, maxBuffer: 2_000_000 });
     const result = stdout.match(/<pre id="browser-test-result">([^<]*)<\/pre>/);
     assert(result, "Browser did not finish the UI checks");
     assert.deepEqual(JSON.parse(result[1]), []);

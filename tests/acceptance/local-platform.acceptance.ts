@@ -4195,12 +4195,15 @@ test("PDF inspection runs through the real worker and rejects an invalid Candida
   const homeResponse = await fetch(baseUrl);
   assert.equal(homeResponse.status, 200);
   const home = await homeResponse.text();
-  assert.match(home, /<base href="\/design-d\/"/);
-  assert.match(home, /href="\.\/variant-d\.css"/);
-  assert.doesNotMatch(home, /INV-008|EXP-024|نموذج أولي/);
-  const design = await fetch(`${baseUrl}/design-d/variant-d.js`);
-  assert.equal(design.status, 200);
-  assert.match(await design.text(), /function renderSynthesis/);
+  assert.equal(new URL(homeResponse.url).pathname, "/workspace");
+  assert.match(home, /id="pdf-task"/);
+  for (const path of ["/?experiment=saved", "/experiment-review?experiment=saved", "/compare?experiment=saved"]) {
+    const comparison = await fetch(baseUrl + path);
+    assert.equal(new URL(comparison.url).pathname + new URL(comparison.url).search, "/compare?experiment=saved");
+    const page = await comparison.text();
+    assert.match(page, /id="create-experiment-form"/);
+    assert.match(page, /id="manual-review-section"/);
+  }
 
   const workspaceResponse = await fetch(`${baseUrl}/workspace`);
   assert.equal(workspaceResponse.status, 200);

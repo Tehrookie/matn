@@ -2,6 +2,7 @@ import { readAppearance, saveAppearance } from "./appearance.js";
 
 export const language = readAppearance("language", "ar");
 const english = {
+  "المقاييس والتحذيرات": "Metrics and warnings",
   "متن لمقارنة نتائج المحركات وتوثيق الاختيار.": "Compare processing engines and record your selection in Matn.",
   "متن | مقارنة نتائج معالجة المستندات": "Matn | Document comparison",
   "مراجعة التجارب": "Experiment review",
@@ -215,10 +216,6 @@ const english = {
   "الوضع": "Mode",
   "فاتح": "Light",
   "داكن": "Dark",
-  "الخط": "Font",
-  "خط الواجهة": "Interface font",
-  "ثمانية (يتطلب تثبيتًا محليًا)": "Thmanyah (local installation required)",
-  "خط ثمانية": "Thmanyah",
   "ترتيب عشوائي": "Randomize order",
   "مقارنة المحركات": "Compare engines",
   "متابعة سير العمل": "Continue workflow",

@@ -10,15 +10,47 @@
   <body>
     <header class="masthead"></header>
     <main class="page review" id="main-content" tabindex="-1">
-    <header class="page-heading synthesis-heading">
-      <div><h1>مراجعة التجارب</h1><p>افحص النصوص والمقاييس، وسجّل سبب اختيار النتيجة.</p></div>
-      <div id="security-state" class="security-state" role="status"><strong>جارٍ قراءة حالة التفويض…</strong><small></small></div>
-    </header>
-    <div class="heading-actions">
-      <button type="button" id="open-create" class="primary" aria-controls="create-experiment-panel" aria-expanded="true">مقارنة PDF جديدة</button>
-      <button type="button" id="open-existing" aria-controls="load-experiment-panel" aria-expanded="false">فتح تجربة محفوظة</button>
+    <div class="comparison-intro">
+      <header class="page-heading synthesis-heading">
+        <div><h1 id="comparison-title">مقارنة المستندات</h1><p id="comparison-description">قارن قراءتين للمستند نفسه. ارفع ملف PDF، وراجع النص المستخرج من كل محرك قبل اعتماد النتيجة.</p></div>
+      </header>
+      <div class="heading-actions">
+        <button type="button" id="open-create" class="primary" aria-controls="create-experiment-panel" aria-expanded="false">مقارنة PDF جديدة</button>
+        <button type="button" id="open-existing" aria-controls="load-experiment-panel" aria-expanded="false">فتح تجربة محفوظة</button>
+      </div>
+      <section class="experiment-setup" id="create-experiment-panel" aria-labelledby="open-create" hidden>
+        <form class="load-form" id="create-experiment-form">
+          <div>
+            <label for="experiment-file">ملف PDF</label>
+            <input id="experiment-file" type="file" accept="application/pdf,.pdf" required />
+            <p>تجري المقارنة محليًا بين Surya وPaddle، حتى 20 صفحة.</p>
+          </div>
+          <button type="submit">ارفع وابدأ المقارنة</button>
+        </form>
+      </section>
+      <p id="create-status" role="status"></p>
+
+      <section class="experiment-setup" id="load-experiment-panel" aria-labelledby="open-existing" hidden>
+        <form class="load-form" id="load-form">
+          <div>
+            <label for="experiment-id">معرّف التجربة</label>
+            <input id="experiment-id" type="text" autocomplete="off" dir="ltr" required />
+          </div>
+          <button id="load-btn" type="submit">فتح التجربة</button>
+        </form>
+      </section>
+      <div class="experiment-actions">
+        <a id="recent-experiment" hidden>آخر تجربة فتحتها على هذا الجهاز</a>
+        <button type="button" id="start-experiment" hidden>ابدأ تشغيل التجربة</button>
+      </div>
+
     </div>
-    <ol id="review-progress" class="review-progress synthesis-steps" aria-label="مراحل مراجعة التجربة">
+    <div class="manuscript" aria-hidden="true">
+      <div class="orbit"></div><div class="leaf verso"><i></i></div>
+      <div class="leaf recto"><div class="folio-mark">مَـتن</div><i></i></div>
+    </div>
+      <div id="security-state" class="security-state" role="status"><strong>جارٍ قراءة حالة التفويض…</strong><small></small></div>
+    <ol id="review-progress" hidden class="review-progress synthesis-steps" aria-label="مراحل مراجعة التجربة">
       <li class="current"><span class="step-dot">1</span> إعداد التجربة</li>
       <li><span class="step-dot">2</span> موافقة الإرسال</li>
       <li><span class="step-dot">3</span> مقارنة النتائج</li>
@@ -27,32 +59,6 @@
     </ol>
 
     <div id="status-message" role="status" aria-live="polite"></div>
-
-    <section class="experiment-setup" id="create-experiment-panel" aria-labelledby="open-create">
-      <form class="load-form" id="create-experiment-form">
-        <div>
-          <label for="experiment-file">ملف PDF</label>
-          <input id="experiment-file" type="file" accept="application/pdf,.pdf" required />
-          <p>تجري المقارنة محليًا بين Surya وPaddle، حتى 20 صفحة.</p>
-        </div>
-        <button type="submit">ارفع وابدأ المقارنة</button>
-      </form>
-    </section>
-    <p id="create-status" role="status"></p>
-
-    <section class="experiment-setup" id="load-experiment-panel" aria-labelledby="open-existing" hidden>
-      <form class="load-form" id="load-form">
-        <div>
-          <label for="experiment-id">معرّف التجربة</label>
-          <input id="experiment-id" type="text" autocomplete="off" dir="ltr" required />
-        </div>
-        <button id="load-btn" type="submit">فتح التجربة</button>
-      </form>
-    </section>
-    <div class="experiment-actions">
-      <a id="recent-experiment" hidden>آخر تجربة فتحتها على هذا الجهاز</a>
-      <button type="button" id="start-experiment" hidden>ابدأ تشغيل التجربة</button>
-    </div>
 
     <div class="evaluation-controls" id="comparison-controls" hidden>
       <strong>خيارات التقييم</strong>
@@ -90,6 +96,7 @@
 
       <div id="results-container" class="results-grid synthesis-grid" hidden></div>
 
+      <details class="pareto-section"><summary>تفاصيل التجربة</summary><pre id="experiment-manifest"></pre></details>
       <details id="review-steps-section" class="pareto-section" hidden>
           <summary>خطوات المراجعة</summary>
           <ol class="review-steps">
@@ -112,37 +119,6 @@
       </details>
     </section>
 
-    <details id="manual-review-section" class="review-step">
-      <summary>المراجعة اليدوية وفق معايير التقييم</summary>
-      <p>التفضيل بين نتيجتين وقبول كل نتيجة حكمان مستقلان. لا يغيّر أي منهما الافتراضيات. أنشئ مراجعة لعينة من النتائج المحفوظة أو استأنف مراجعة بمعرفها. المراسي التالية مسودة حتى تعتمدها أنت.</p>
-      <form id="manual-create" class="selection-form">
-        <label for="manual-revision">مراجعة البروتوكول وRubric</label><input id="manual-revision" value="owner-review-v1" required />
-        <label for="manual-instruction">معيار الحكم</label><textarea id="manual-instruction" required>الأمانة للمصدر: احفظ المعنى والأرقام والنص دون إضافة أو حذف مؤثر.</textarea>
-        <label for="manual-low">مرساة: غير كافٍ</label><input id="manual-low" required value="خطأ أو حذف يغيّر المعنى أو رقمًا في المصدر." />
-        <label for="manual-high">مرساة: كافٍ</label><input id="manual-high" required value="المعنى والأرقام محفوظة؛ فروق التنسيق فقط لا تؤثر." />
-        <label for="manual-sample">العينة (نتيجتان أو أكثر من مدخل واحد)</label><select id="manual-sample" multiple required size="4"></select>
-        <label for="manual-seed">بذرة ترتيب المراجعة</label><input id="manual-seed" required value="owner-review-129" />
-        <label><input id="manual-approve" type="checkbox" required /> أعتمد هذه Rubric ومراسيها لهذه المراجعة.</label>
-        <p>تثبت المراجعة حالتي التعمية والعشوائية الحاليتين. تغيير المظهر لا يغيّرها.</p>
-        <button type="submit">اعتماد Rubric وبدء المراجعة</button>
-      </form>
-      <form id="manual-load"><label for="manual-id">معرف المراجعة</label> <input id="manual-id" required /> <button>استئناف</button></form>
-      <p id="manual-status" role="status"></p>
-      <div id="manual-workspace" hidden>
-        <button type="button" id="manual-close">العودة إلى مقارنة النتائج</button>
-        <label for="manual-item">عنصر العرض</label><select id="manual-item"></select>
-        <p id="manual-protocol-state"></p><div id="manual-rubric"></div>
-        <div id="manual-results" class="results-container"></div>
-        <form id="manual-judgment" class="selection-form">
-          <label for="manual-decision">الحكم المستقل لهذا العنصر</label><select id="manual-decision" required></select>
-          <div id="manual-ratings"></div>
-          <label for="manual-reason">ملاحظة اختيارية</label><textarea id="manual-reason" maxlength="4000"></textarea>
-          <button type="submit">حفظ الحكم أو مراجعته</button>
-        </form>
-        <details id="manual-report" hidden><summary>تقرير المراجعة واتساق الأحكام</summary><pre id="manual-report-content"></pre></details>
-      </div>
-    </details>
-
     <!-- Step 3: the quality judgement, recorded as an explicit Result Selection. -->
     <section id="step-selection" class="review-step" hidden>
       <h2><span class="step-number">4</span> الاختيار</h2>
@@ -159,7 +135,7 @@
           <label for="select-output">Artifact ومنفذ الخرج</label>
           <select id="select-output" required></select>
           <label for="select-purpose">الغرض (targetPurpose)</label>
-          <input id="select-purpose" required />
+          <input id="select-purpose" value="document-comparison" required />
           <label for="select-reason">السبب (مطلوب)</label>
           <textarea id="select-reason" required placeholder="لماذا هذا المرشح؟ يجب أن يكون مبررًا واضحًا."></textarea>
           <label for="select-notes">ملاحظات (اختيارية)</label>
@@ -196,9 +172,40 @@
       </div>
     </section>
 
+    <details id="manual-review-section" class="review-step">
+      <summary>المراجعة التفصيلية</summary>
+      <p>التفضيل بين نتيجتين وقبول كل نتيجة حكمان مستقلان. لا يغيّر أي منهما الافتراضيات. أنشئ مراجعة لعينة من النتائج المحفوظة أو استأنف مراجعة بمعرفها. المراسي التالية مسودة حتى تعتمدها أنت.</p>
+      <form id="manual-create" class="selection-form">
+        <label for="manual-revision">مراجعة البروتوكول وRubric</label><input id="manual-revision" value="owner-review-v1" required />
+        <label for="manual-instruction">معيار الحكم</label><textarea id="manual-instruction" required>الأمانة للمصدر: احفظ المعنى والأرقام والنص دون إضافة أو حذف مؤثر.</textarea>
+        <label for="manual-low">مرساة: غير كافٍ</label><input id="manual-low" required value="خطأ أو حذف يغيّر المعنى أو رقمًا في المصدر." />
+        <label for="manual-high">مرساة: كافٍ</label><input id="manual-high" required value="المعنى والأرقام محفوظة؛ فروق التنسيق فقط لا تؤثر." />
+        <label for="manual-sample">العينة (نتيجتان أو أكثر من مدخل واحد)</label><select id="manual-sample" multiple required size="4"></select>
+        <label for="manual-seed">بذرة ترتيب المراجعة</label><input id="manual-seed" required value="owner-review-129" />
+        <label><input id="manual-approve" type="checkbox" required /> أعتمد هذه Rubric ومراسيها لهذه المراجعة.</label>
+        <p>تثبت المراجعة حالتي التعمية والعشوائية الحاليتين. تغيير المظهر لا يغيّرها.</p>
+        <button type="submit">اعتماد Rubric وبدء المراجعة</button>
+      </form>
+      <form id="manual-load"><label for="manual-id">معرف المراجعة</label> <input id="manual-id" required /> <button>استئناف</button></form>
+      <p id="manual-status" role="status"></p>
+      <div id="manual-workspace" hidden>
+        <button type="button" id="manual-close">العودة إلى مقارنة النتائج</button>
+        <label for="manual-item">عنصر العرض</label><select id="manual-item"></select>
+        <p id="manual-protocol-state"></p><div id="manual-rubric"></div>
+        <div id="manual-results" class="results-container"></div>
+        <form id="manual-judgment" class="selection-form">
+          <label for="manual-decision">الحكم المستقل لهذا العنصر</label><select id="manual-decision" required></select>
+          <div id="manual-ratings"></div>
+          <label for="manual-reason">ملاحظة اختيارية</label><textarea id="manual-reason" maxlength="4000"></textarea>
+          <button type="submit">حفظ الحكم أو مراجعته</button>
+        </form>
+        <details id="manual-report" hidden><summary>تقرير المراجعة واتساق الأحكام</summary><pre id="manual-report-content"></pre></details>
+      </div>
+    </details>
+
     <!-- Step 4: passing the pinned selection through the Result Selection Gate. -->
-    <section id="step-continuation" class="review-step" hidden>
-      <h2><span class="step-number">5</span> متابعة Workflow</h2>
+    <details id="step-continuation" class="review-step" hidden>
+      <summary>متابعة Workflow</summary>
       <p class="step-summary">
         البوابة تثبت Result Selection بعينه وتطلق Artifact المختارة فقط. تطبيق اختيار جديد
         ينشئ جيل بوابة جديدًا ويجعل المستهلك السابق Stale.
@@ -218,7 +225,7 @@
         <textarea id="gate-reason" required></textarea>
         <button type="submit" id="gate-apply-btn">تطبيق اختيار جديد</button>
       </form>
-    </section>
+    </details>
 
     </main>
     <script type="module" src="/experiment-review.js"></script>

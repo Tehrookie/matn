@@ -32,3 +32,42 @@ body.manual-review-active :is(#step-results, #step-selection, #manual-create) { 
   .review-progress { gap: .5rem .8rem; }
   .review-progress li { flex: initial; }
 }
+/* A specimen of two manuscript leaves, drawn entirely with type and rules. */
+.manuscript {
+  --plate: #e8e8e8; --paper: #fafafa; --stroke: #848484; --script: #333333;
+  height: clamp(15rem, 22vw, 21rem); position: relative; overflow: hidden; isolation: isolate;
+  background-color: var(--plate);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--stroke) 30%, transparent) .8px, transparent .9px);
+  background-size: 8px 8px; border-block: 1px solid color-mix(in srgb, var(--stroke) 42%, transparent);
+}
+[data-theme="dark"] .manuscript { --plate: #232323; --paper: #2e2e2e; --stroke: #838383; --script: #e2e2e2; }
+.orbit, .orbit::before { position: absolute; border: 1px solid color-mix(in srgb, var(--stroke) 42%, transparent); border-radius: 50%; }
+.orbit { width: 80%; aspect-ratio: 1; left: 10%; top: 50%; transform: translateY(-50%); }
+.orbit::before { content: ""; inset: 7%; }
+.leaf {
+  position: absolute; height: 77%; aspect-ratio: .76; top: 12%;
+  border: 1px solid var(--stroke); background: var(--paper); color: var(--script);
+  display: grid; align-content: center; justify-items: center;
+}
+.leaf::before { content: ""; position: absolute; inset: 5%; border: 1px solid color-mix(in srgb, var(--stroke) 55%, transparent); }
+.verso { left: 28%; transform: rotate(-14deg); }
+.recto { left: 39%; transform: rotate(8deg); }
+.leaf i { width: 58%; height: 23%; min-height: 1.85rem; background: repeating-linear-gradient(to bottom,var(--stroke) 0 1px,transparent 1px 6px); opacity: .7; }
+.verso i { height: 65%; }
+.folio-mark { white-space: nowrap; font: 800 clamp(3rem, 5.5vw, 5.3rem)/1.65 var(--body); padding-block: .1em; }
+
+.review:not(.has-experiment) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: 3rem; }
+.review:not(.has-experiment) > :not(.comparison-intro, .manuscript) { grid-column: 1 / -1; }
+.has-experiment .manuscript { display: none; }
+.comparison-intro { min-width: 0; }
+.security-state { margin-block: 1rem; }
+.result-details > summary { margin-bottom: .5rem; }
+#experiment-manifest { overflow: auto; max-height: 24rem; direction: ltr; text-align: left; }
+.review .synthesis-card { min-width: 0; }
+@media (max-width: 700px) {
+  .review:not(.has-experiment) { display: block; }
+  .manuscript { height: 9rem; margin-block-start: 1.25rem; }
+  .folio-mark { font-size: 1.85rem; }
+}
+.comparison-intro .heading-actions { margin-bottom: 1rem; }
+.review:not(.has-experiment) #manual-create { display: none; }
