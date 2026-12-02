@@ -20,19 +20,7 @@
       "sha256": "6dd40041ebca02eef7e1d2f0ffea55d9801720697eeea9b10382f13375ed7ebc"
     },
     {
-      "path": "tests/fixtures/review-baselines/t95-independent-120/minilm-rep-1.json.gz",
-      "kind": "ranking-replay-with-test-identifiers",
-      "bytes": 55129,
-      "sha256": "a786e70dfc3f5efba870f010a5696f7a2532f7819632085959d30ebff8ae879a"
-    },
-    {
-      "path": "tests/fixtures/review-baselines/t95-independent-120/minilm-rep-2.json.gz",
-      "kind": "ranking-replay-with-test-identifiers",
-      "bytes": 55129,
-      "sha256": "a786e70dfc3f5efba870f010a5696f7a2532f7819632085959d30ebff8ae879a"
-    },
-    {
-      "path": "tests/fixtures/review-baselines/t95-independent-120/minilm-rep-3.json.gz",
+      "path": "tests/fixtures/review-baselines/t95-independent-120/minilm-replay.json.gz",
       "kind": "ranking-replay-with-test-identifiers",
       "bytes": 55129,
       "sha256": "a786e70dfc3f5efba870f010a5696f7a2532f7819632085959d30ebff8ae879a"

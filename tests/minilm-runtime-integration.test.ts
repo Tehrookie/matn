@@ -13,8 +13,8 @@ test("production MiniLM rules replay 360 v6 decisions and 26 Core checks", () =>
   const decisions = json("t95-minilm-v6/decisions.json");
   const labels = new Map<string, any>(json("t95-independent-120/suite.json").questions.map((q: any) => [q.questionId, q]));
   let count = 0;
+  const rows = JSON.parse(gunzipSync(readFileSync(evidence + "t95-independent-120/minilm-replay.json.gz")).toString()).rows;
   for (const rep of [1, 2, 3]) {
-    const rows = JSON.parse(gunzipSync(readFileSync(evidence + `t95-independent-120/minilm-rep-${rep}.json.gz`)).toString()).rows;
     for (const row of rows) {
       const expected = decisions.find((d: any) => d.rep === rep && d.questionId === row.questionId);
       const actual = orderMiniLM(row.candidates, row.modelResult.scores, labels.get(row.questionId).query);
