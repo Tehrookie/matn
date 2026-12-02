@@ -14,7 +14,8 @@ test("UI mode changes hide stale local settings, show corrected notes, and submi
   const form = { elements: { mode, model, artifactId: control("artifact", "audio-id"), sourceFile: { files: [] } },
     addEventListener(event: string, fn: Function) { handlers.set("form:" + event, fn); } };
   let sent: any;
-  const context = createContext({ transcribeForm: form, document: { querySelector: (selector: string) => selector.includes("cloud-options") ? cloud : selector.includes("local-options") ? local : note, createElement: () => control("option") },
+  const { ui } = await import(new URL("../src/web/public/locale.js", import.meta.url).href);
+  const context = createContext({ ui, transcribeForm: form, document: { querySelector: (selector: string) => selector.includes("cloud-options") ? cloud : selector.includes("local-options") ? local : note, createElement: () => control("option") },
     bindProcessingSubmit: (element: typeof form, run: Function) => element.addEventListener("submit", run),
     processingInput: async (element: typeof form) => element.elements.artifactId.value,
     mediaUploadType: () => "audio/wav",
