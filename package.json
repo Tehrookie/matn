@@ -12,7 +12,7 @@
     "azure:encrypt-key": "node scripts/encrypt-azure-key.mjs",
     "hermes:install": "node scripts/install-hermes-mcp.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run build && node --test dist/tests/*.test.js tests/readiness-*.test.mjs tests/experiment-review-preview.test.mjs",
+    "test": "node scripts/test-local.mjs",
     "test:review:browser": "node --test tests/experiment-review-browser.test.mjs",
     "test:security-corpus": "npm run build && node --test --test-concurrency=1 dist/tests/security-corpus.test.js dist/tests/security-boundaries.test.js dist/tests/fetch-broker.test.js dist/tests/ingestion.test.js dist/tests/ingestion-api.test.js dist/tests/media-contracts.test.js dist/tests/security-access.test.js dist/tests/owner-session.test.js dist/tests/azure-di.test.js dist/tests/pdf-recovery.test.js dist/tests/artifact-download.test.js dist/tests/transcribe-contracts.test.js dist/tests/cloud-transcribe.test.js dist/tests/cloud-transcribe-api.test.js dist/tests/local-experiment.test.js",
     "security:corpus": "npm run build && node scripts/run-security-corpus.mjs",

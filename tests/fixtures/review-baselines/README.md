@@ -2,9 +2,10 @@
 
 These files exercise MiniLM ordering and the current-use evaluation contract.
 
-- The Independent120 and script-boundary suites use synthetic text. All three sets
-  of expected MiniLM decisions use the same replay input with the synthetic
-  text, ranks and scores. Stable fixture aliases replace runtime passage
+- The Independent120 and script-boundary suites use synthetic text. The three
+  Independent120 repetitions had identical inputs and expected decisions.
+  The regression replays each of the 120 questions once, including its ranks,
+  scores and expected fallback. Stable fixture aliases replace runtime passage
   identifiers. The replay omits trace and collection identifiers, timing,
   host resource measurements, and archived approval records.
 - The current-use fixtures are entirely synthetic. They model four selected

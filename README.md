@@ -144,13 +144,12 @@ Reuse the returned `ownerRequestId` as `owner_request_id` on follow-ups; retry `
 ### Verification, storage and troubleshooting
 
 ```sh
-npm run typecheck
-npm test                         # builds, then runs local behavioral tests
-npm run docker:check
-npm run test:acceptance:docker    # canonical real integration topology
-# Optional, explicit full digital/retrieval comparisons:
-npm run test:quality:docker
+# While editing, pass the affected local test files:
+npm test -- tests/cloud-transcribe-ui.test.ts tests/experiment-review-preview.test.mjs
+npm test                         # full local behavioral suite
 ```
+
+Both commands type-check the project and reuse the previous local compilation. Use `npm run typecheck` for a standalone type check. For changes crossing HTTP, process, database, queue, storage or sandbox boundaries, run `npm run docker:check` before the change and `npm run test:acceptance:docker` afterward. Use `npm run test:quality:docker` for an explicit full digital-PDF or retrieval comparison.
 
 Docker acceptance covers real HTTP/process/database/queue/storage/sandbox boundaries and writes `acceptance-reports/<run-id>/readiness.json` and `.md`. Its successful exit and the readiness verdict are separate: unmeasured quality gates can remain Missing. The runner isolates development volumes, removes its own topology after success, and retains failures for inspection. Never replace an unavailable run with mocks. See Docker verification before acceptance work or cleanup. `npm run build`, `npm run migrate`, `npm run start:api` and `npm run start:web` are real host commands, but require the configured dependencies/runtime described above; `npm run test:acceptance` assumes an already built/running test topology.
 
@@ -297,13 +296,12 @@ hermes mcp test personal_platform
 ### الاختبارات والتخزين والنسخ وحل المشكلات
 
 ```sh
-npm run typecheck
-npm test
-npm run docker:check
-npm run test:acceptance:docker
-# مقارنة كاملة اختيارية للاستخراج الرقمي والاسترجاع:
-npm run test:quality:docker
+# أثناء التعديل، مرّر ملفات الاختبار المرتبطة به:
+npm test -- tests/cloud-transcribe-ui.test.ts tests/experiment-review-preview.test.mjs
+npm test                         # جميع الاختبارات المحلية
 ```
+
+يفحص الأمران أنواع TypeScript ويستفيدان من البناء المحلي السابق. إذا احتجت فحص الأنواع وحده، استخدم `npm run typecheck`. للتغييرات التي تعبر حدود HTTP أو العمليات أو قاعدة البيانات أو الطابور أو التخزين أو العزل، شغّل `npm run docker:check` قبل التعديل و`npm run test:acceptance:docker` بعده. شغّل `npm run test:quality:docker` عند الحاجة إلى المقارنة الكاملة للاستخراج الرقمي أو الاسترجاع.
 
 اختبار Docker هو المسار القانوني للتحقق من الحدود الحقيقية بين HTTP والعمليات وقاعدة البيانات والطابور والتخزين والعزل. يكتب `acceptance-reports/<run-id>/readiness.json` و`.md`؛ نجاح الأمر منفصل عن حكم الجاهزية، والجودة غير المقاسة قد تبقى Missing. يعزل بيانات التطوير، وينظف موارده عند النجاح ويحتفظ بالفشل للفحص. لا يُستبدل تشغيل متعذر بمحاكاة؛ راجع دليل Docker. أوامر `build` و`migrate` و`start:api` و`start:web` موجودة فعلًا في [package.json](package.json) لكن تشغيلها على المضيف يحتاج البيئة والخدمات المذكورة؛ `test:acceptance` وحده يفترض بناءً وخدمات اختبار جاهزة.
 

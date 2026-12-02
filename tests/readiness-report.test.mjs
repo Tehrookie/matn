@@ -3,13 +3,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildReadinessReport, readinessGates } from "../src/readiness/report.mjs";
 
+const { bundle, scopes } = fixtures();
 const run = events => buildReadinessReport({ runId: "readiness-contract-test", startedAt: "2026-10-03T00:00:00Z",
   completedAt: "2026-10-03T00:01:00Z", environment: {}, revisions: {},
-  stages: [{ name: "docker-acceptance", status: "Passed", exitCode: 0 }], events, reviewBundle: fixtures().bundle });
+  stages: [{ name: "docker-acceptance", status: "Passed", exitCode: 0 }], events, reviewBundle: bundle });
 const successfulJourneys = () => readinessGates.map(([, name]) => ({ type: "journey", name, status: "Passed" }));
 const reviewedEvidence = () => ["document-quality", "retrieval-quality", "retrieval-no-answer", "security-corpus"]
   .map(gateId => ({ type: "evidence", id: `${gateId}-review`, gateId, status: "Passed", journey: readinessGates[0][1],
-    details: { qualityScopes: Object.fromEntries(Object.entries(fixtures().scopes).filter(([scope]) => scope.startsWith(gateId + ":"))) } }));
+    details: { qualityScopes: Object.fromEntries(Object.entries(scopes).filter(([scope]) => scope.startsWith(gateId + ":"))) } }));
 
 test("Readiness cannot approve an interrupted test stream even if its observed gates passed", () => {
   assert.equal(run([...successfulJourneys(), ...reviewedEvidence()]).verdict, "InsufficientCoverage");

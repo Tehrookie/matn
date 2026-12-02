@@ -408,6 +408,12 @@ test("a fully covered corpus reports every axis per slice, without an overall sc
   assert.ok(report.criticalRiskCoverage.every((coverage) => coverage.sufficient));
   assert.ok(report.platformDefaultRuns.length >= 2);
 
+  const ownerCase = report.cases.find((item) => item.role === "OwnerChallenge");
+  assert.ok(ownerCase, "the Owner Challenge Corpus must appear in the report");
+  assert.equal(ownerCase.materialization, "AwaitingOwnerSource");
+  assert.equal(ownerCase.thresholdEligible, false);
+  assert.match(String(ownerCase.thresholdIneligibleReason), /Owner/);
+
   const dimensions = new Set(report.axes.map((axis) => axis.sliceDimension));
   assert.ok(dimensions.has("all") && dimensions.has("language") && dimensions.has("scriptDirection"));
   const overall = new Set(report.axes.filter((axis) => axis.sliceDimension === "all").map((axis) => axis.axis));
@@ -531,6 +537,12 @@ test("a failed Trial is an unresolved correctness anomaly that makes the report 
   assert.equal(report.verdict, "Invalid");
   assert.ok(report.anomalies.some((anomaly) => anomaly.code === "execution_failed" && anomaly.severity === "Blocking"));
   assert.ok(report.unresolvedAnomalyIds.length > 0);
+  assert.ok(report.evidence.some((entry) => entry.startsWith("corpus:document-ocr-corpus:ocr-v1:")));
+  assert.ok(report.evidence.some((entry) => entry.startsWith("experiment:experiment-1:")));
+  assert.ok(report.evidence.some((entry) => entry.startsWith("risk:")));
+  assert.ok(report.evidence.some((entry) => entry.startsWith("operation-run:")));
+  assert.ok(report.evidence.some((entry) => entry.startsWith("anomaly:")));
+
   for (const reason of report.verdictReasons) assert.ok(reason.evidence.length > 0, reason.code);
 });
 
@@ -620,16 +632,6 @@ test("a bad second repetition fails structural and PDF checks with its own Trial
   assert.equal(report.verdict, "Invalid");
   assert.ok(report.anomalies.some((anomaly) => anomaly.code === "pdf_safety_violation"
     && anomaly.repetitionIndex === 2 && anomaly.evidence.includes("trial:trial-2")));
-});
-
-test("an Owner Challenge case is reported as awaiting the Owner instead of being scored", async () => {
-  const report = await build(OCR_CORPUS_REVISION);
-  const ownerCase = report.cases.find((item) => item.role === "OwnerChallenge");
-  assert.ok(ownerCase, "the Owner Challenge Corpus must appear in the report");
-  assert.equal(ownerCase.materialization, "AwaitingOwnerSource");
-  assert.equal(ownerCase.thresholdEligible, false);
-  assert.match(String(ownerCase.thresholdIneligibleReason), /Owner/);
-  assert.equal(report.thresholdCalibration.eligible, true);
 });
 
 test("a reversed reading order is graded on its own axis without becoming a correctness failure", async () => {
@@ -731,17 +733,6 @@ function adjudicationFor(
     createdAt: clock().toISOString(),
   };
 }
-
-test("a corpus report carries evidence references for its verdict", async () => {
-  const report = await build(OCR_CORPUS_REVISION, { failedTrial: true });
-  assert.ok(report.evidence.length > 0);
-  assert.ok(report.evidence.some((entry) => entry.startsWith("corpus:document-ocr-corpus:ocr-v1:")));
-  assert.ok(report.evidence.some((entry) => entry.startsWith("experiment:experiment-1:")));
-  assert.ok(report.evidence.some((entry) => entry.startsWith("risk:")));
-  assert.ok(report.evidence.some((entry) => entry.startsWith("operation-run:")));
-  assert.ok(report.evidence.some((entry) => entry.startsWith("anomaly:")));
-});
-
 
 test("T94 corrects fixture identity without mutating historical references or implicit corpus selection", () => {
   assert.equal(EXTRACT_CORPUS_REVISION.fingerprint, "be491305ed86cb20d2856060c8cd7415756f2c5c17ed228936eb75107a3f167e");

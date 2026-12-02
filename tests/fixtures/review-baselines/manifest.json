@@ -40,8 +40,8 @@
     {
       "path": "tests/fixtures/review-baselines/t95-minilm-v6/decisions.json",
       "kind": "ranking-replay-with-test-identifiers",
-      "bytes": 264909,
-      "sha256": "4203acc60aed133adfaaf1a4abd2f11ee5b02c7de375979d9dfb4768083b8774"
+      "bytes": 86625,
+      "sha256": "9f93d3efae1e9ff02419c8982277b5e7b43bce3005e7c8d4175a4a9efecc9fbf"
     },
     {
       "path": "tests/fixtures/review-baselines/t95-three-support-hypotheses/actual-inputs.json",

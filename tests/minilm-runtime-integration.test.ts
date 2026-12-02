@@ -9,23 +9,22 @@ import { retrievalMeasurements } from "./acceptance/readiness-measurements.js";
 const evidence = "tests/fixtures/review-baselines/";
 const json = (path: string) => JSON.parse(readFileSync(evidence + path, "utf8"));
 
-test("production MiniLM rules replay 360 v6 decisions and 26 Core checks", () => {
-  const decisions = json("t95-minilm-v6/decisions.json");
+test("production MiniLM rules replay 120 distinct v6 decisions and 26 Core checks", () => {
+  const decisions = new Map<string, any>(json("t95-minilm-v6/decisions.json").map((d: any) => [d.questionId, d]));
   const labels = new Map<string, any>(json("t95-independent-120/suite.json").questions.map((q: any) => [q.questionId, q]));
-  let count = 0;
   const rows = JSON.parse(gunzipSync(readFileSync(evidence + "t95-independent-120/minilm-replay.json.gz")).toString()).rows;
-  for (const rep of [1, 2, 3]) {
-    for (const row of rows) {
-      const expected = decisions.find((d: any) => d.rep === rep && d.questionId === row.questionId);
-      const actual = orderMiniLM(row.candidates, row.modelResult.scores, labels.get(row.questionId).query);
-      assert.deepEqual(actual.rankedIds, expected.v6, row.questionId);
-      assert.equal(actual.fallbackApplied, expected.fallbackApplied);
-      assert.equal(actual.reason, expected.fallbackReason);
-      assert.deepEqual(actual.discardedIds, []);
-      count++;
-    }
+  assert.equal(decisions.size, 120);
+  for (const row of rows) {
+    const expected = decisions.get(row.questionId);
+    assert.ok(expected, `Unknown or repeated replay question: ${row.questionId}`);
+    const actual = orderMiniLM(row.candidates, row.modelResult.scores, labels.get(row.questionId).query);
+    assert.deepEqual(actual.rankedIds, expected.v6, row.questionId);
+    assert.equal(actual.fallbackApplied, expected.fallbackApplied, row.questionId);
+    assert.equal(actual.reason, expected.fallbackReason, row.questionId);
+    assert.deepEqual(actual.discardedIds, [], row.questionId);
+    decisions.delete(row.questionId);
   }
-  assert.equal(count, 360);
+  assert.equal(decisions.size, 0, "Every expected question must be replayed");
   const inputs = json("t95-three-support-hypotheses/actual-inputs.json").rows;
   const scores = json("t95-three-support-hypotheses/minilm-run-1.json").rows;
   const coreChecks = json("t95-minilm-v6/core-checks.json");

@@ -58,7 +58,6 @@ for the new deployment. For an existing installation retain its own `.env`.
 
 ```sh
 npm ci
-npm run typecheck
 npm test
 export PLATFORM_PROFILE=ampere-a1
 npm run docker:check

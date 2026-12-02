@@ -1455,55 +1455,34 @@ test("Top 20 candidate ceiling: BGE reranker evaluates only the top 20 candidate
   }
 });
 
-test("Reranker failure safe fallback: returns pre-rerank order with clear warning and no fake scores", async () => {
+test("Reranker failures preserve pre-rerank order and scores and warn the caller", async t => {
   const fixture = createInMemoryRetrievalFixture();
   fixture.addDocument("doc-fail-rerank", sampleDocumentIr());
   const col = await fixture.service.createCollection({ name: "Fail Rerank Collection" });
   await fixture.service.addDocumentToCollection({
-    collectionId: col.id,
-    documentRevisionId: "doc-fail-rerank",
-    expectedRevision: 0,
+    collectionId: col.id, documentRevisionId: "doc-fail-rerank", expectedRevision: 0,
   });
 
-  // First run: without reranker failure (Baseline)
-  const baselineResult = await fixture.service.search({
-    collectionId: col.id,
-    query: "استرجاع المتجهات",
-    profile: "Balanced", enableRerank: false,
-  });
+  const search = { collectionId: col.id, query: "استرجاع المتجهات" };
+  const baseline = await fixture.service.search({ ...search, profile: "Balanced", enableRerank: false });
+  assert.ok(baseline.hits.length > 0);
 
-  // Configure reranker to fail
-  fixture.rerankProvider.shouldFail = true;
-  fixture.rerankProvider.failureMessage = "BGE worker timeout";
-
-  const fallbackResult = await fixture.service.search({
-    collectionId: col.id,
-    query: "استرجاع المتجهات",
-    profile: "Quality",
-  });
-
-  // Does NOT throw; returns results
-  assert.ok(fallbackResult.hits.length > 0);
-  assert.ok(fallbackResult.warnings, "Expected warnings property on search result");
-  assert.ok(
-    fallbackResult.warnings.some((w) => w.includes("Rerank stage failed") && w.includes("Falling back to pre-rerank")),
-    `Warning message unexpected: ${JSON.stringify(fallbackResult.warnings)}`,
-  );
-
-  // Ranks and scores match pre-rerank (Balanced/fusion) results
-  assert.deepEqual(
-    fallbackResult.hits.map((h) => h.chunkId),
-    baselineResult.hits.map((h) => h.chunkId),
-  );
-  assert.deepEqual(
-    fallbackResult.hits.map((h) => h.score),
-    baselineResult.hits.map((h) => h.score),
-  );
-
-  // NO fake rerank scores
-  for (const hit of fallbackResult.hits) {
-    assert.equal(hit.stages?.rerank, undefined, "Hit should NOT contain fake rerank stage");
+  async function assertFallback() {
+    const result = await fixture.service.search({ ...search, profile: "Quality" });
+    assert.ok(result.warnings?.some(w => w.includes("Rerank stage failed") && w.includes("Falling back to pre-rerank")));
+    assert.deepEqual(result.hits.map(h => [h.chunkId, h.score]), baseline.hits.map(h => [h.chunkId, h.score]));
+    for (const hit of result.hits) assert.equal(hit.stages?.rerank, undefined);
   }
+
+  await t.test("provider timeout", async () => {
+    fixture.rerankProvider.rerank = async () => { throw new Error("BGE worker timeout"); };
+    await assertFallback();
+  });
+  await t.test("missing candidate score", async () => {
+    fixture.rerankProvider.rerank = async ({ candidates }) =>
+      candidates.slice(1).map(c => ({ chunkId: c.chunkId, score: 0.99 }));
+    await assertFallback();
+  });
 });
 
 test("Retrieval Trace is redacted: records revisions, timings, candidates without full dense vectors", async () => {
@@ -1700,55 +1679,6 @@ test("LexicalSpace mismatch defensively catches missing parameters, normalizatio
       return true;
     },
   );
-});
-
-test("Reranker returning partial or incomplete candidate scores triggers safe fallback with clear warning and NO fake scores", async () => {
-  const fixture = createInMemoryRetrievalFixture();
-  fixture.addDocument("doc-partial-rerank", sampleDocumentIr());
-  const col = await fixture.service.createCollection({ name: "Partial Rerank Collection" });
-  await fixture.service.addDocumentToCollection({
-    collectionId: col.id,
-    documentRevisionId: "doc-partial-rerank",
-    expectedRevision: 0,
-  });
-
-  // Baseline pre-rerank (Balanced)
-  const baseline = await fixture.service.search({
-    collectionId: col.id,
-    query: "استرجاع المتجهات",
-    profile: "Balanced", enableRerank: false,
-  });
-
-  // Inject reranker that omits the score for one candidate
-  fixture.rerankProvider.rerank = async (input) => {
-    // Return scores for all but the first candidate
-    return input.candidates.slice(1).map((c) => ({ chunkId: c.chunkId, score: 0.99 }));
-  };
-
-  const result = await fixture.service.search({
-    collectionId: col.id,
-    query: "استرجاع المتجهات",
-    profile: "Quality",
-  });
-
-  assert.ok(result.hits.length > 0);
-  assert.ok(result.warnings && result.warnings.length > 0);
-  assert.ok(result.warnings.some((w) => w.includes("Rerank stage failed") && w.includes("Falling back to pre-rerank")));
-
-  // Pre-rerank scores and ranks preserved
-  assert.deepEqual(
-    result.hits.map((h) => h.chunkId),
-    baseline.hits.map((h) => h.chunkId),
-  );
-  assert.deepEqual(
-    result.hits.map((h) => h.score),
-    baseline.hits.map((h) => h.score),
-  );
-
-  // NO synthetic or fake rerank scores
-  for (const hit of result.hits) {
-    assert.equal(hit.stages?.rerank, undefined);
-  }
 });
 
 test("Arabic text normalization strips zero-width and directional control characters preserving word tokens", () => {
