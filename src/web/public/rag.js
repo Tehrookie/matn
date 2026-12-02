@@ -1,3 +1,4 @@
+import { ui } from "./locale.js";
 import { ensureSession, reviewRequest } from "./experiment-client.js";
 
 const byId = id => document.getElementById(id);
@@ -22,20 +23,20 @@ let selectedPreview;
 let viewVersion = 0;
 
 const messages = {
-  index_not_current: "فهرس المجموعة يحتاج تحديثًا قبل البحث.",
-  invalid_model: "أدخل معرّف الموديل كما يظهر عند المزوّد.",
-  question_preview_expired: "انتهت معاينة المقاطع. اعرض المقاطع مرة ثانية.",
-  question_sources_changed: "تغيّرت مصادر السؤال. اعرض المقاطع مرة ثانية.",
-  model_provider_not_configured: "المزوّد يحتاج إعدادًا على أوراكل.",
-  model_credential_rejected: "مزوّد الإجابة رفض المفتاح.",
-  model_credit_required: "المزوّد يطلب رصيدًا لإكمال الطلب.",
-  model_rate_limited: "تجاوزت حد طلبات المزوّد. جرّب لاحقًا.",
-  model_unavailable: "تعذر الاتصال بمزوّد الإجابة.",
-  model_not_found: "الموديل غير متاح عند المزوّد.",
-  model_response_invalid: "المزوّد رجّع نتيجة بصيغة غير مدعومة.",
+  index_not_current: ui("فهرس المجموعة يحتاج تحديثًا قبل البحث."),
+  invalid_model: ui("أدخل معرّف الموديل كما يظهر عند المزوّد."),
+  question_preview_expired: ui("انتهت معاينة المقاطع. اعرض المقاطع مرة ثانية."),
+  question_sources_changed: ui("تغيّرت مصادر السؤال. اعرض المقاطع مرة ثانية."),
+  model_provider_not_configured: ui("المزوّد يحتاج إعدادًا على أوراكل."),
+  model_credential_rejected: ui("مزوّد الإجابة رفض المفتاح."),
+  model_credit_required: ui("المزوّد يطلب رصيدًا لإكمال الطلب."),
+  model_rate_limited: ui("تجاوزت حد طلبات المزوّد. جرّب لاحقًا."),
+  model_unavailable: ui("تعذر الاتصال بمزوّد الإجابة."),
+  model_not_found: ui("الموديل غير متاح عند المزوّد."),
+  model_response_invalid: ui("المزوّد رجّع نتيجة بصيغة غير مدعومة."),
 };
 function message(error) {
-  return Object.hasOwn(messages, error.code) ? messages[error.code] : "تعذرت العملية. حاول مرة ثانية.";
+  return Object.hasOwn(messages, error.code) ? messages[error.code] : ui("تعذرت العملية. حاول مرة ثانية.");
 }
 
 byId("rag-api-url").textContent = new URL("/api/rag/search", location.origin).href;
@@ -68,8 +69,8 @@ function connectionPath(id) {
 }
 
 function showConnection(active) {
-  connectionStatus.textContent = active ? "رمز الربط فعال لهذه المجموعة." : "ما فيه رمز ربط لهذه المجموعة.";
-  issue.textContent = active ? "استبدل رمز الربط" : "أنشئ رمز ربط";
+  connectionStatus.textContent = active ? ui("رمز الربط فعال لهذه المجموعة.") : ui("ما فيه رمز ربط لهذه المجموعة.");
+  issue.textContent = active ? ui("استبدل رمز الربط") : ui("أنشئ رمز ربط");
   revoke.hidden = !active;
 }
 
@@ -107,25 +108,25 @@ question.addEventListener("input", invalidatePreview);
 async function loadRag() {
   const previousCollection = collection.value;
   const previousProvider = provider.value;
-  status.textContent = "جارٍ تحميل المجموعات…";
+  status.textContent = ui("جارٍ تحميل المجموعات…");
   ask.disabled = true;
   try {
     await ensureSession();
     const [groups, config] = await Promise.all([reviewRequest("collections"), reviewRequest("rag/providers")]);
     providers = config.providers;
-    collection.replaceChildren(new Option("اختر مجموعة", ""),
+    collection.replaceChildren(new Option(ui("اختر مجموعة"), ""),
       ...groups.collections.map(group => new Option(group.name, group.id)));
     collection.value = groups.collections.some(group => group.id === previousCollection) ? previousCollection
       : groups.collections.length === 1 ? groups.collections[0].id : "";
-    provider.replaceChildren(new Option("اختر المزوّد", ""),
-      ...providers.map(entry => new Option(entry.cloud ? entry.name + " · سحابي" : entry.name + " · محلي", entry.id)));
+    provider.replaceChildren(new Option(ui("اختر المزوّد"), ""),
+      ...providers.map(entry => new Option(entry.cloud ? entry.name + ui(" · سحابي") : entry.name + ui(" · محلي"), entry.id)));
     provider.value = providers.some(entry => entry.id === previousProvider) ? previousProvider
       : providers.length === 1 ? providers[0].id : "";
     if (provider.value !== previousProvider) {
       model.value = providers.find(entry => entry.id === provider.value)?.defaultModel ?? "";
     }
-    status.textContent = !groups.collections.length ? "أضف نتيجة إلى مجموعة بحث من صفحة المعالجة."
-      : !providers.length ? "خيارات الربط جاهزة. الأسئلة داخل متن تحتاج تهيئة مزوّد API." : "";
+    status.textContent = !groups.collections.length ? ui("أضف نتيجة إلى مجموعة بحث من صفحة المعالجة.")
+      : !providers.length ? ui("خيارات الربط جاهزة. الأسئلة داخل متن تحتاج تهيئة مزوّد API.") : "";
     if (collection.value !== previousCollection) invalidatePreview();
     ask.disabled = !collection.value || !provider.value;
     await refreshConnection();
@@ -151,7 +152,7 @@ questionForm.addEventListener("submit", async event => {
   invalidatePreview();
   const version = viewVersion;
   ask.disabled = true;
-  answerStatus.textContent = "جارٍ البحث في المجموعة…";
+  answerStatus.textContent = ui("جارٍ البحث في المجموعة…");
   try {
     await ensureSession();
     const result = await post("rag/prepare", {
@@ -164,7 +165,7 @@ questionForm.addEventListener("submit", async event => {
     } else {
       selectedPreview = result;
       byId("rag-destination").textContent = `${result.provider} · ${result.model} · ${result.destination}`;
-      approve.textContent = result.cloud ? "وافق على إرسال السؤال والمقاطع إلى OpenRouter" : "أرسل إلى الموديل المحلي";
+      approve.textContent = result.cloud ? ui("وافق على إرسال السؤال والمقاطع إلى OpenRouter") : ui("أرسل إلى الموديل المحلي");
       renderSources(result.sources);
       preview.hidden = false;
     }
@@ -182,7 +183,7 @@ approve.addEventListener("click", async () => {
   const version = viewVersion;
   selectedPreview = undefined;
   approve.disabled = true;
-  answerStatus.textContent = "جارٍ توليد الإجابة…";
+  answerStatus.textContent = ui("جارٍ توليد الإجابة…");
   try {
     await ensureSession();
     const result = await post("rag/answer", { previewId, confirmed: true });

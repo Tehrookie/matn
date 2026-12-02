@@ -171,7 +171,7 @@ export function createWebServer(options: {
         : designAssets.includes(pathname) ? pathname.slice(1)
         : pathname === "/workspace" ? "index.html"
         : ["/app.js", "/platform.css", "/design-d.css", "/list-pages.js", "/operation-events.js", "/pdf-ingestion.js",
-          "/experiment-review.js", "/experiment-client.js", "/appearance.js", "/masthead.js", "/document-ir-preview.js", "/rag.js"].includes(pathname) ? pathname.slice(1)
+          "/experiment-review.js", "/experiment-client.js", "/appearance.js", "/masthead.js", "/locale.js", "/document-ir-preview.js", "/rag.js"].includes(pathname) ? pathname.slice(1)
         : undefined;
       if (!requestedPath) {
         response.writeHead(404, { "content-type": "text/plain; charset=utf-8" });

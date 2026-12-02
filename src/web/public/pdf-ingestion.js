@@ -1,6 +1,7 @@
+import { ui } from "./locale.js";
 export function createUpload(file, mediaType) {
   if (!file.size || file.size > 100 * 1024 * 1024) {
-    throw new Error("اختر ملفًا بحجم يصل إلى 100 ميبيبايت.");
+    throw new Error(ui("اختر ملفًا بحجم يصل إلى 100 ميبيبايت."));
   }
   return { file, mediaType, createKey: crypto.randomUUID(), uploadKey: crypto.randomUUID(), finalizeKey: crypto.randomUUID() };
 }
@@ -11,7 +12,7 @@ export async function uploadArtifact({ file, mediaType, createKey, uploadKey, fi
     if (contentType) headers["content-type"] = contentType;
     const response = await fetch("/api/" + path, { method, headers, body });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error?.message ?? `تعذر رفع الملف (${response.status}).`);
+    if (!response.ok) throw new Error(result.error?.message ?? ui("تعذر رفع الملف ({0}).", response.status));
     return result;
   }
 
@@ -28,7 +29,7 @@ export async function uploadArtifact({ file, mediaType, createKey, uploadKey, fi
   const accepted = await command(path + "/finalize", "POST", finalizeKey);
   if (accepted.status !== "Accepted" || !accepted.artifactId) {
     const code = accepted.rejectionCode ?? accepted.error?.code;
-    throw new Error(code ? `تعذر قبول الملف (${code}).` : "تعذر قبول الملف. تحقق من سلامته ونوعه.");
+    throw new Error(code ? ui("تعذر قبول الملف ({0}).", code) : ui("تعذر قبول الملف. تحقق من سلامته ونوعه."));
   }
   return accepted.artifactId;
 }

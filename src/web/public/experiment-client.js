@@ -1,3 +1,4 @@
+import { ui } from "./locale.js";
 import { uploadPdf } from "./pdf-ingestion.js";
 
 export async function ensureSession() {
@@ -32,7 +33,7 @@ export async function comparisonManifest(file, attempt, onUpload) {
       .filter(provider => provider.administrativeState === "Enabled")
       .flatMap(provider => provider.revisions)
       .find(item => item.state === "Active" && item.bindings.some(binding => binding.adapter.id === adapter));
-    if (!revision) throw new Error(`المحرك ${name} غير متاح حاليًا.`);
+    if (!revision) throw new Error(ui("المحرك {0} غير متاح حاليًا.", ui(name)));
     return { variantId: adapter, name, capability, providerRevisionId: revision.id };
   });
   onUpload();
@@ -63,13 +64,20 @@ export async function comparisonManifest(file, attempt, onUpload) {
   };
 }
 
+// Manifest labels participate in the experiment fingerprint. Translate the
+// built-in comparison vocabulary at display time and keep custom names literal.
+export function comparisonLabel(manifest, name) {
+  if (manifest.evaluationContract?.contractRevision !== "web-ocr-comparison-v1") return name;
+  return ["Surya · جودة عالية", "Paddle · سريع", "نجاح التنفيذ", "زمن القراءة"].includes(name) ? ui(name) : name;
+}
+
 const downloadLabels = {
-  searchablePdf: ["PDF قابل للبحث", "pdf"],
-  documentIr: ["بنية المستند", "json"],
+  searchablePdf: [ui("PDF قابل للبحث"), "pdf"],
+  documentIr: [ui("بنية المستند"), "json"],
   markdown: ["Markdown", "md"],
-  media: ["ملف الوسائط"],
-  transcript: ["التفريغ النصي", "txt"],
-  scoringView: ["النص المهيّأ للتقييم", "txt"],
+  media: [ui("ملف الوسائط")],
+  transcript: [ui("التفريغ النصي"), "txt"],
+  scoringView: [ui("النص المهيّأ للتقييم"), "txt"],
 };
 
 const mediaExtensions = {
@@ -88,11 +96,11 @@ export function makeDownloadControls(outputs) {
     const [label, extension] = downloadLabels[output.port] ?? [output.port];
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = `نزّل ${label}`;
+    button.textContent = ui("نزّل {0}", label);
     button.addEventListener("click", async () => {
       button.disabled = true;
       status.hidden = false;
-      status.textContent = "جارٍ تجهيز التنزيل…";
+      status.textContent = ui("جارٍ تجهيز التنزيل…");
       try {
         await ensureSession();
         const path = `artifacts/${encodeURIComponent(output.artifactId)}`;
@@ -110,7 +118,7 @@ export function makeDownloadControls(outputs) {
         const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
         const hash = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
         if (bytes.byteLength !== contentDescriptor.sizeBytes || hash !== contentDescriptor.sha256) {
-          throw new Error("تعذر التحقق من سلامة الملف.");
+          throw new Error(ui("تعذر التحقق من سلامة الملف."));
         }
         const url = URL.createObjectURL(new Blob([bytes], { type: contentDescriptor.mediaType }));
         const link = document.createElement("a");
@@ -118,9 +126,9 @@ export function makeDownloadControls(outputs) {
         link.download = `${output.port}-${output.artifactId}.${extension ?? mediaExtensions[contentDescriptor.mediaType] ?? "bin"}`;
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        status.textContent = "تم التحقق من الملف وبدأ التنزيل.";
+        status.textContent = ui("تم التحقق من الملف وبدأ التنزيل.");
       } catch (error) {
-        status.textContent = `تعذر التنزيل. ${error.message}`;
+        status.textContent = ui("تعذر التنزيل. {0}", error.message);
       } finally {
         button.disabled = false;
       }

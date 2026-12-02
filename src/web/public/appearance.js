@@ -1,4 +1,4 @@
-const values = { theme: ["light", "dark"], font: ["system", "thmanyah"] };
+const values = { language: ["ar", "en"], theme: ["light", "dark"], font: ["system", "thmanyah"] };
 
 export function readAppearance(setting, fallback) {
   try {

@@ -1,3 +1,4 @@
+import { ui } from "./locale.js";
 import { fetchListPages } from "./list-pages.js";
 import { followOperationEvents } from "./operation-events.js";
 import { createUpload, uploadArtifact } from "./pdf-ingestion.js";
@@ -41,7 +42,7 @@ function showPdfOptions() {
     const fieldset = document.getElementById(id);
     fieldset.hidden = fieldset.disabled = hide;
   }
-  pdfSubmit.textContent = cloud ? "ابدأ معالجة Azure" : inspect ? "ابدأ الفحص المحلي" : "ابدأ قراءة المستند";
+  pdfSubmit.textContent = cloud ? ui("ابدأ معالجة Azure") : inspect ? ui("ابدأ الفحص المحلي") : ui("ابدأ قراءة المستند");
   pdfStatus.textContent = "";
 }
 pdfForm.elements.mode.addEventListener("change", showPdfOptions);
@@ -67,19 +68,19 @@ try {
   const capabilitiesResponse = await fetch("/api/client/capabilities", { cache: "no-store" });
   if (!capabilitiesResponse.ok) throw new Error("Client capabilities unavailable");
   const client = await capabilitiesResponse.json();
-  document.querySelector("#capabilities").textContent = client.capabilities.join("، ");
+  document.querySelector("#capabilities").textContent = client.capabilities.join(ui("، "));
 
   const response = await fetch("/api/platform/status", { cache: "no-store" });
   if (!response.ok) throw new Error("Platform status unavailable");
   const platform = await response.json();
-  summary.textContent = platform.status === "ready" ? "المنصة جاهزة" : "المنصة غير جاهزة";
+  summary.textContent = platform.status === "ready" ? ui("المنصة جاهزة") : ui("المنصة غير جاهزة");
   summary.dataset.state = platform.status;
   renderService("api", platform.services.api);
   renderService("database", platform.services.database);
   renderService("cache", platform.services.cache);
   document.querySelector("#migration").textContent = platform.databaseMigration ?? "—";
 } catch {
-  summary.textContent = "تعذر قراءة حالة المنصة";
+  summary.textContent = ui("تعذر قراءة حالة المنصة");
   summary.dataset.state = "not_ready";
 }
 
@@ -94,9 +95,9 @@ let currentDisclosurePlan;
 let currentOperationVersion;
 
 const ocrWarnings = {
-  ocr_fast_known_important_number_and_prose_loss: "تنبيه: المحرك السريع قد يفقد أرقامًا أو كلمات مهمة؛ راجعها من المصدر.",
-  ocr_review_important_numbers_and_meaning: "راجع الأرقام المهمة والمعنى قبل الاعتماد على الناتج.",
-  ocr_block_geometry_approximate: "مواضع النص تقريبية على مستوى الكتلة.",
+  ocr_fast_known_important_number_and_prose_loss: ui("تنبيه: المحرك السريع قد يفقد أرقامًا أو كلمات مهمة؛ راجعها من المصدر."),
+  ocr_review_important_numbers_and_meaning: ui("راجع الأرقام المهمة والمعنى قبل الاعتماد على الناتج."),
+  ocr_block_geometry_approximate: ui("مواضع النص تقريبية على مستوى الكتلة."),
 };
 
 function renderOperation(operationRun) {
@@ -129,51 +130,51 @@ function renderOperation(operationRun) {
   approvalForm.hidden = !operationRun.allowedActions.includes("ApproveDisclosurePlan") || !currentDisclosurePlan;
   const operationalContext = [
     operationRun.statusReason
-      ? `السبب التشغيلي: ${operationRun.statusReason.message} (${operationRun.statusReason.code})`
+      ? ui("السبب التشغيلي: {0} ({1})", operationRun.statusReason.message, operationRun.statusReason.code)
       : undefined,
     operationRun.progress
-      ? `آخر تقدم آمن: ${operationRun.progress.phase}${operationRun.progress.completed === undefined ? "" : ` — ${operationRun.progress.completed}/${operationRun.progress.total ?? "؟"} ${operationRun.progress.unit ?? ""}`}`
+      ? ui("آخر تقدم آمن: {0}{1}", operationRun.progress.phase, operationRun.progress.completed === undefined ? "" : ` — ${operationRun.progress.completed}/${operationRun.progress.total ?? ui("؟")} ${operationRun.progress.unit ?? ""}`)
       : undefined,
   ].filter(Boolean).join("\n");
   if (operationRun.status === "AwaitingApproval" && currentDisclosurePlan) {
     const plan = currentDisclosurePlan;
     operationDetails.textContent = [
-      `الغرض: ${plan.purpose}`,
-      `المزوّد: ${plan.providerRevision}`,
-      `الوجهة: ${plan.destination}`,
-      `المنطقة: ${plan.region}`,
-      `الحمولة: ${plan.payload.mediaType}, ${plan.payload.sizeBytes} بايت`,
+      ui("الغرض: {0}", plan.purpose),
+      ui("المزوّد: {0}", plan.providerRevision),
+      ui("الوجهة: {0}", plan.destination),
+      ui("المنطقة: {0}", plan.region),
+      ui("الحمولة: {0}, {1} بايت", plan.payload.mediaType, plan.payload.sizeBytes),
       `SHA-256: ${plan.payload.sha256}`,
-      `Metadata: ${plan.metadata.modelId}, API ${plan.metadata.apiVersion}, ${plan.metadata.contentType}; إضافية: ${plan.metadata.additionalFields.length ? plan.metadata.additionalFields.join("، ") : "لا توجد"}`,
-      `حد التكلفة المتوقع: ${plan.estimatedMaximumCost.amount} ${plan.estimatedMaximumCost.currency} حتى ${"maximumPages" in plan.estimatedMaximumCost ? `${plan.estimatedMaximumCost.maximumPages} صفحة` : `${plan.estimatedMaximumCost.maximumAudioBytes} بايت صوت؛ تقدير وليس سقف فوترة مضمونًا`}`,
-      `مراجعة التكلفة: ${plan.estimatedMaximumCost.costModelRevision}`,
+      ui("Metadata: {0}, API {1}, {2}; إضافية: {3}", plan.metadata.modelId, plan.metadata.apiVersion, plan.metadata.contentType, plan.metadata.additionalFields.length ? plan.metadata.additionalFields.join(ui("، ")) : ui("لا توجد")),
+      ui("حد التكلفة المتوقع: {0} {1} حتى {2}", plan.estimatedMaximumCost.amount, plan.estimatedMaximumCost.currency, "maximumPages" in plan.estimatedMaximumCost ? ui("{0} صفحة", plan.estimatedMaximumCost.maximumPages) : ui("{0} بايت صوت؛ تقدير وليس سقف فوترة مضمونًا", plan.estimatedMaximumCost.maximumAudioBytes)),
+      ui("مراجعة التكلفة: {0}", plan.estimatedMaximumCost.costModelRevision),
       `Nonce: ${plan.nonce}`,
     ].join("\n");
   } else if (operationRun.status === "Succeeded") {
     if (operationRun.result?.sourceTranscript) {
       const text = operationRun.result.sourceTranscript;
-      const source = { manual: "ترجمة نصية من المصدر", automatic: "نص آلي متاح من المصدر", provided: "ملف نصي من الرابط" };
-      operationStatus.textContent = "تم جلب النص من الرابط";
+      const source = { manual: ui("ترجمة نصية من المصدر"), automatic: ui("نص آلي متاح من المصدر"), provided: ui("ملف نصي من الرابط") };
+      operationStatus.textContent = ui("تم جلب النص من الرابط");
       operationDetails.textContent = [
-        source[text.kind], text.language && `اللغة: ${text.language}`,
-        text.preview, text.truncated && "نزّل الملف لقراءة النص كاملًا.",
+        source[text.kind], text.language && ui("اللغة: {0}", text.language),
+        text.preview, text.truncated && ui("نزّل الملف لقراءة النص كاملًا."),
       ].filter(Boolean).join("\n\n");
     } else if (operationRun.result?.schemaVersion === "transcribe-v1") {
       const res = operationRun.result;
-      const segs = res.segments?.map((s) => `[${s.start.toFixed(2)}s - ${s.end.toFixed(2)}s] ${s.text}`).join("\n") || "لا توجد مقاطع";
+      const segs = res.segments?.map((s) => `[${s.start.toFixed(2)}s - ${s.end.toFixed(2)}s] ${s.text}`).join("\n") || ui("لا توجد مقاطع");
       const usage = operationRun.actualResourceUsage
-        ? `\nاستهلاك الموارد: الزمن=${operationRun.actualResourceUsage.wallMilliseconds}ms, CPU=${operationRun.actualResourceUsage.cpuMilliseconds}ms, Memory=${(operationRun.actualResourceUsage.peakMemoryBytes / 1024 / 1024).toFixed(1)}MB, Temporary storage=${(operationRun.actualResourceUsage.temporaryStorageBytes / 1024 / 1024).toFixed(1)}MB`
+        ? ui("\nاستهلاك الموارد: الزمن={0}ms, CPU={1}ms, Memory={2}MB, Temporary storage={3}MB", operationRun.actualResourceUsage.wallMilliseconds, operationRun.actualResourceUsage.cpuMilliseconds, (operationRun.actualResourceUsage.peakMemoryBytes / 1024 / 1024).toFixed(1), (operationRun.actualResourceUsage.temporaryStorageBytes / 1024 / 1024).toFixed(1))
         : "";
-      operationDetails.textContent = `التفريغ الحرفي (Strict):\n${res.transcript}\n\nعرض التقييم المقنن (Scoring View):\n${res.normalizedScoringView}\n\nاللغة: ${res.language}${res.languageProbability ? ` (${(res.languageProbability * 100).toFixed(1)}%)` : ""}\nالنمط: ${res.profile} (${res.model})${res.cloud ? `\nالقناة: ${res.cloud.channel}\nالتكلفة الفعلية: ${res.cloud.actualCostUsd === null ? "غير متاحة" : `$${res.cloud.actualCostUsd}`}\nتكلفة ساعة صوت من هذا التشغيل: ${res.cloud.actualUsdPerAudioHour === null ? "غير متاحة" : `$${res.cloud.actualUsdPerAudioHour.toFixed(4)}`}\nتوقيت المقاطع: غير متاح؛ لم يُخمن` : ""}\nالمدة: ${res.durationSeconds}s\n\nالمقاطع:\n${segs}\n\nالتحذيرات: ${operationRun.warnings.length ? operationRun.warnings.map(warning => ocrWarnings[warning] ?? warning).join("، ") : "لا توجد"}\nArtifacts: transcript=${operationRun.outputManifest?.outputs?.transcript?.[0] ?? "—"}, scoringView=${operationRun.outputManifest?.outputs?.scoringView?.[0] ?? "—"}${usage}${operationalContext ? `\n${operationalContext}` : ""}`;
+      operationDetails.textContent = ui("التفريغ الحرفي (Strict):\n{0}\n\nعرض التقييم المقنن (Scoring View):\n{1}\n\nاللغة: {2}{3}\nالنمط: {4} ({5}){6}\nالمدة: {7}s\n\nالمقاطع:\n{8}\n\nالتحذيرات: {9}\nArtifacts: transcript={10}, scoringView={11}{12}{13}", res.transcript, res.normalizedScoringView, res.language, res.languageProbability ? ` (${(res.languageProbability * 100).toFixed(1)}%)` : "", res.profile, res.model, res.cloud ? ui("\nالقناة: {0}\nالتكلفة الفعلية: {1}\nتكلفة ساعة صوت من هذا التشغيل: {2}\nتوقيت المقاطع: غير متاح؛ لم يُخمن", res.cloud.channel, res.cloud.actualCostUsd === null ? ui("غير متاحة") : `$${res.cloud.actualCostUsd}`, res.cloud.actualUsdPerAudioHour === null ? ui("غير متاحة") : `$${res.cloud.actualUsdPerAudioHour.toFixed(4)}`) : "", res.durationSeconds, segs, operationRun.warnings.length ? operationRun.warnings.map(warning => ocrWarnings[warning] ?? warning).join(ui("، ")) : ui("لا توجد"), operationRun.outputManifest?.outputs?.transcript?.[0] ?? "—", operationRun.outputManifest?.outputs?.scoringView?.[0] ?? "—", usage, operationalContext ? `\n${operationalContext}` : "");
     } else if (operationRun.result?.pageCount) {
-      operationDetails.textContent = `الصفحات: ${operationRun.result.pageCount}\nالمشفّر: ${operationRun.result.encrypted ? "نعم" : "لا"}\nالتحذيرات: ${operationRun.warnings.length ? operationRun.warnings.map(warning => ocrWarnings[warning] ?? warning).join("، ") : "لا توجد"}\nArtifact النتيجة: ${operationRun.outputManifest?.outputs?.inspection?.[0] ?? "—"}${operationalContext ? `\n${operationalContext}` : ""}`;
+      operationDetails.textContent = ui("الصفحات: {0}\nالمشفّر: {1}\nالتحذيرات: {2}\nArtifact النتيجة: {3}{4}", operationRun.result.pageCount, operationRun.result.encrypted ? ui("نعم") : ui("لا"), operationRun.warnings.length ? operationRun.warnings.map(warning => ocrWarnings[warning] ?? warning).join(ui("، ")) : ui("لا توجد"), operationRun.outputManifest?.outputs?.inspection?.[0] ?? "—", operationalContext ? `\n${operationalContext}` : "");
     } else {
-      operationDetails.textContent = `النتيجة: ${JSON.stringify(operationRun.result, null, 2)}\nالتحذيرات: ${operationRun.warnings.length ? operationRun.warnings.map(warning => ocrWarnings[warning] ?? warning).join("، ") : "لا توجد"}${operationalContext ? `\n${operationalContext}` : ""}`;
+      operationDetails.textContent = ui("النتيجة: {0}\nالتحذيرات: {1}{2}", JSON.stringify(operationRun.result, null, 2), operationRun.warnings.length ? operationRun.warnings.map(warning => ocrWarnings[warning] ?? warning).join(ui("، ")) : ui("لا توجد"), operationalContext ? `\n${operationalContext}` : "");
     }
   } else if (operationRun.status === "Failed") {
-    operationDetails.textContent = `الخطأ الآمن: ${operationRun.error.code}\n${operationRun.error.message}\nالتحذيرات: ${operationRun.warnings.length ? operationRun.warnings.map(warning => ocrWarnings[warning] ?? warning).join("، ") : "لا توجد"}${operationalContext ? `\n${operationalContext}` : ""}`;
+    operationDetails.textContent = ui("الخطأ الآمن: {0}\n{1}\nالتحذيرات: {2}{3}", operationRun.error.code, operationRun.error.message, operationRun.warnings.length ? operationRun.warnings.map(warning => ocrWarnings[warning] ?? warning).join(ui("، ")) : ui("لا توجد"), operationalContext ? `\n${operationalContext}` : "");
   } else if (operationRun.status === "Cancelled") {
-    operationDetails.textContent = operationalContext || "أُلغي التشغيل بأمان.";
+    operationDetails.textContent = operationalContext || ui("أُلغي التشغيل بأمان.");
   } else {
     operationDetails.textContent = `Provider: ${operationRun.selectionDecision.provider}\nCatalog: ${operationRun.catalogSnapshot.revision}${operationalContext ? `\n${operationalContext}` : ""}`;
   }
@@ -207,14 +208,14 @@ const mediaTypes = new Map([
 
 function mediaUploadType(file) {
   const mediaType = mediaTypes.get(file.name.split(".").at(-1).toLowerCase());
-  if (!mediaType) throw new Error("اختر ملفًا بصيغة WAV أو MP3 أو MP4.");
+  if (!mediaType) throw new Error(ui("اختر ملفًا بصيغة WAV أو MP3 أو MP4."));
   return mediaType;
 }
 
 async function processingInput(form, getMediaType) {
   const file = form.elements.sourceFile.files[0];
   const existing = form.elements.artifactId.value.trim();
-  if (Boolean(file) === Boolean(existing)) throw new Error("اختر ملفًا أو أدخل معرّف ملف موجود.");
+  if (Boolean(file) === Boolean(existing)) throw new Error(ui("اختر ملفًا أو أدخل معرّف ملف موجود."));
   if (existing) return existing;
   const mediaType = getMediaType(file);
   let attempt = artifactUploads.get(form);
@@ -222,7 +223,7 @@ async function processingInput(form, getMediaType) {
     attempt = createUpload(file, mediaType);
     artifactUploads.set(form, attempt);
   }
-  operationStatus.textContent = "جارٍ رفع الملف…";
+  operationStatus.textContent = ui("جارٍ رفع الملف…");
   attempt.artifactId ??= await uploadArtifact(attempt);
   return attempt.artifactId;
 }
@@ -272,19 +273,19 @@ function makeCollectionControls(artifactId) {
   details.addEventListener("toggle", async () => {
     if (!details.open || !form.hidden || loading) return;
     loading = true;
-    status.textContent = "جارٍ تحميل مجموعات البحث…";
+    status.textContent = ui("جارٍ تحميل مجموعات البحث…");
     try {
       await ensureSession();
       const { collections } = await reviewRequest("collections");
-      collectionId.replaceChildren(new Option("اختر مجموعة", ""));
+      collectionId.replaceChildren(new Option(ui("اختر مجموعة"), ""));
       for (const collection of collections) collectionId.add(new Option(collection.name, collection.id));
-      collectionId.add(new Option("أنشئ مجموعة جديدة", newCollection));
+      collectionId.add(new Option(ui("أنشئ مجموعة جديدة"), newCollection));
       if (!collections.length) collectionId.value = newCollection;
       showCollectionName();
       form.hidden = false;
       status.textContent = "";
     } catch {
-      status.textContent = "تعذر عرض المجموعات. أغلق الخيار وافتحه للمحاولة مرة أخرى.";
+      status.textContent = ui("تعذر عرض المجموعات. أغلق الخيار وافتحه للمحاولة مرة أخرى.");
     } finally {
       loading = false;
     }
@@ -295,11 +296,11 @@ function makeCollectionControls(artifactId) {
     if (fields.disabled || !collectionId.value) return;
     const name = collectionName.value.trim();
     if (collectionId.value === newCollection && !name) {
-      status.textContent = "اكتب اسم المجموعة الجديدة.";
+      status.textContent = ui("اكتب اسم المجموعة الجديدة.");
       return;
     }
     fields.disabled = true;
-    status.textContent = "جارٍ إضافة النتيجة وفهرستها…";
+    status.textContent = ui("جارٍ إضافة النتيجة وفهرستها…");
     try {
       await ensureSession();
       if (collectionId.value === newCollection) {
@@ -315,14 +316,14 @@ function makeCollectionControls(artifactId) {
           documentRevisionId: artifactId, expectedRevision: collection.currentRevision,
         });
       }
-      status.textContent = `النتيجة موجودة في مجموعة «${collection.name}».`;
+      status.textContent = ui("النتيجة موجودة في مجموعة «{0}».", collection.name);
     } catch (error) {
       const messages = {
-        document_already_in_collection: "النتيجة موجودة في هذه المجموعة.",
-        empty_plain_text: "النتيجة ما فيها نص للفهرسة.",
-        version_conflict: "تغيّرت المجموعة أثناء الإضافة. اضغط «أضف النتيجة» مرة ثانية.",
+        document_already_in_collection: ui("النتيجة موجودة في هذه المجموعة."),
+        empty_plain_text: ui("النتيجة ما فيها نص للفهرسة."),
+        version_conflict: ui("تغيّرت المجموعة أثناء الإضافة. اضغط «أضف النتيجة» مرة ثانية."),
       };
-      status.textContent = Object.hasOwn(messages, error.code) ? messages[error.code] : "تعذرت الإضافة إلى قاعدة البحث. حاول مرة ثانية.";
+      status.textContent = Object.hasOwn(messages, error.code) ? messages[error.code] : ui("تعذرت الإضافة إلى قاعدة البحث. حاول مرة ثانية.");
     } finally {
       fields.disabled = false;
     }
@@ -340,7 +341,7 @@ async function runProcessing(payload) {
 function outputFor(operation, name) {
   const artifactId = operation?.outputManifest?.outputs?.[name]?.[0];
   if (operation?.status !== "Succeeded" || !artifactId) {
-    throw new Error(operation?.error?.message ?? "لم تنتج هذه الخطوة ملفًا صالحًا للمتابعة.");
+    throw new Error(operation?.error?.message ?? ui("لم تنتج هذه الخطوة ملفًا صالحًا للمتابعة."));
   }
   return artifactId;
 }
@@ -354,7 +355,7 @@ function bindProcessingSubmit(form, run) {
     operationDetails.hidden = true;
     operationCollection.hidden = true;
     operationDownloads.hidden = true;
-    operationStatus.textContent = "جارٍ تجهيز المعالجة…";
+    operationStatus.textContent = ui("جارٍ تجهيز المعالجة…");
     try {
       await ensureSession();
       await run();
@@ -379,25 +380,25 @@ async function refreshEasyModeGrants() {
   easyModeList.replaceChildren();
   for (const grant of grants) {
     const item = document.createElement("li");
-    const scope = grant.destination ? `الوجهة: ${grant.destination}` : `المنطقة: ${grant.region}`;
+    const scope = grant.destination ? ui("الوجهة: {0}", grant.destination) : ui("المنطقة: {0}", grant.region);
     const expired = grant.expiresAt && Date.parse(grant.expiresAt) <= Date.now();
-    const state = grant.revokedAt ? "ملغاة" : expired ? "منتهية" : "سارية";
+    const state = grant.revokedAt ? ui("ملغاة") : expired ? ui("منتهية") : ui("سارية");
     item.append(document.createTextNode(`${grant.providerRevision} — PDF — ${scope} — ${state}`));
-    if (grant.expiresAt) item.append(document.createTextNode(` — تنتهي: ${grant.expiresAt}`));
+    if (grant.expiresAt) item.append(document.createTextNode(ui(" — تنتهي: {0}", grant.expiresAt)));
     if (!grant.revokedAt) {
       const revoke = document.createElement("button");
       revoke.type = "button";
-      revoke.textContent = "ألغِ المنحة";
+      revoke.textContent = ui("ألغِ المنحة");
       revoke.addEventListener("click", async () => {
         revoke.disabled = true;
         try {
           const result = await fetch(`/api/easy-mode-grants/${grant.id}/revocation`, {
             method: "POST", headers: { "idempotency-key": crypto.randomUUID() },
           });
-          if (!result.ok) throw new Error("تعذر إلغاء المنحة");
+          if (!result.ok) throw new Error(ui("تعذر إلغاء المنحة"));
           await refreshEasyModeGrants();
         } catch (error) {
-          easyModeStatus.textContent = error instanceof Error ? error.message : "تعذر إلغاء المنحة";
+          easyModeStatus.textContent = error instanceof Error ? error.message : ui("تعذر إلغاء المنحة");
           revoke.disabled = false;
         }
       });
@@ -424,16 +425,16 @@ easyModeForm.addEventListener("submit", async (event) => {
         expiresAt: expiry ? new Date(expiry).toISOString() : null }),
     });
     const body = await response.json();
-    if (!response.ok) throw new Error(body.error?.message ?? "تعذر إنشاء المنحة");
-    easyModeStatus.textContent = "أُنشئت المنحة";
+    if (!response.ok) throw new Error(body.error?.message ?? ui("تعذر إنشاء المنحة"));
+    easyModeStatus.textContent = ui("أُنشئت المنحة");
     easyModeForm.elements.confirmed.checked = false;
     await refreshEasyModeGrants();
   } catch (error) {
-    easyModeStatus.textContent = error instanceof Error ? error.message : "تعذر إنشاء المنحة";
+    easyModeStatus.textContent = error instanceof Error ? error.message : ui("تعذر إنشاء المنحة");
   } finally { button.disabled = false; }
 });
 refreshEasyModeGrants().catch((error) => {
-  easyModeStatus.textContent = error instanceof Error ? error.message : "تعذر عرض المنح";
+  easyModeStatus.textContent = error instanceof Error ? error.message : ui("تعذر عرض المنح");
 });
 approvalForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -448,10 +449,10 @@ approvalForm.addEventListener("submit", async (event) => {
         expectedVersion: currentOperationVersion }),
     });
     const body = await response.json();
-    if (!response.ok) throw new Error(body.error?.message ?? "تعذرت الموافقة");
+    if (!response.ok) throw new Error(body.error?.message ?? ui("تعذرت الموافقة"));
     renderOperation(body);
   } catch (error) {
-    operationStatus.textContent = error instanceof Error ? error.message : "تعذرت الموافقة";
+    operationStatus.textContent = error instanceof Error ? error.message : ui("تعذرت الموافقة");
     operationStatus.dataset.state = "not_ready";
   } finally { button.disabled = false; }
 });
@@ -477,7 +478,7 @@ function bindTranscriptionOptions(form, prefix, { explicitModel = false } = {}) 
   const showModelNote = () => {
     const modelId = modelSelect.value || (!explicitModel && catalog?.defaultModelId);
     const model = catalog?.models.find(item => item.id === modelId);
-    modelNote.textContent = model ? `${model.tag} — ${model.note}` : "";
+    modelNote.textContent = model ? `${ui(model.tag)} — ${ui(model.note)}` : "";
   };
   async function loadOptions() {
     const loaded = await loadTranscriptionCatalog();
@@ -486,7 +487,7 @@ function bindTranscriptionOptions(form, prefix, { explicitModel = false } = {}) 
     for (const model of catalog.models) {
       const option = document.createElement("option");
       option.value = model.id;
-      option.textContent = `${model.name} — ${model.tag}`;
+      option.textContent = `${model.name} — ${ui(model.tag)}`;
       modelSelect.append(option);
     }
   }
@@ -503,21 +504,21 @@ function bindTranscriptionOptions(form, prefix, { explicitModel = false } = {}) 
       await loadOptions();
       showModelNote();
     } catch {
-      modelNote.textContent = "تعذر تحميل النماذج؛ أعد اختيار الوضع السحابي للمحاولة.";
+      modelNote.textContent = ui("تعذر تحميل النماذج؛ أعد اختيار الوضع السحابي للمحاولة.");
     }
   });
   modelSelect.addEventListener("change", showModelNote);
   return async () => {
     const mode = form.elements.mode.value;
     if (mode === "local") return { mode: "local" };
-    if (mode !== "cloud") throw new Error("اختر مكان التفريغ.");
+    if (mode !== "cloud") throw new Error(ui("اختر مكان التفريغ."));
     try {
       await loadOptions();
     } catch {
-      throw new Error("تعذر تحميل خيارات النماذج السحابية");
+      throw new Error(ui("تعذر تحميل خيارات النماذج السحابية"));
     }
     const modelId = modelSelect.value;
-    if (!modelId && explicitModel) throw new Error("اختر النموذج السحابي.");
+    if (!modelId && explicitModel) throw new Error(ui("اختر النموذج السحابي."));
     return { mode: "cloud", ...(modelId ? { modelId } : {}) };
   };
 }
@@ -534,7 +535,7 @@ if (transcribeForm) {
 }
 
 async function normalizeForTranscription(artifactId) {
-  operationStatus.textContent = "جارٍ تهيئة الصوت للتفريغ…";
+  operationStatus.textContent = ui("جارٍ تهيئة الصوت للتفريغ…");
   return outputFor(await runProcessing({ capability: "MediaNormalize", artifactId }), "audio");
 }
 
@@ -559,9 +560,9 @@ linkForm.addEventListener("input", () => {
 
 bindProcessingSubmit(linkTranscriptionForm, async () => {
   const artifactId = preparedLinkAudio;
-  if (!artifactId) throw new Error("جهّز الصوت من الرابط أولًا.");
+  if (!artifactId) throw new Error(ui("جهّز الصوت من الرابط أولًا."));
   const transcription = await selectLinkTranscription();
-  if (artifactId !== preparedLinkAudio) throw new Error("تغيّر الرابط؛ جهّز الصوت مرة ثانية.");
+  if (artifactId !== preparedLinkAudio) throw new Error(ui("تغيّر الرابط؛ جهّز الصوت مرة ثانية."));
   await runProcessing({ capability: "Transcribe", artifactId, transcription });
 });
 
@@ -585,18 +586,18 @@ bindProcessingSubmit(linkForm, async () => {
   resetLinkTranscription();
   const url = new URL(linkForm.elements.sourceUrl.value.trim());
   if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
-    throw new Error("أدخل رابط HTTP أو HTTPS عامًا دون بيانات تسجيل الدخول.");
+    throw new Error(ui("أدخل رابط HTTP أو HTTPS عامًا دون بيانات تسجيل الدخول."));
   }
   const action = linkForm.elements.action.value;
   if (action === "pdf") {
-    operationStatus.textContent = "جارٍ جلب ملف PDF…";
+    operationStatus.textContent = ui("جارٍ جلب ملف PDF…");
     const response = await processingCommand("ingestion-fetches", {
       sourceUrl: url.href, originalName: "linked-document.pdf", declaredMediaType: "application/pdf",
     });
     const request = response.ingestionRequest ?? response;
     if (request.status !== "Accepted" || !request.artifactId) {
       const reason = request.rejectionCode ?? response.error?.code;
-      throw new Error(reason ? `تعذر قبول ملف PDF (${reason}).` : "تعذر قبول ملف PDF من الرابط.");
+      throw new Error(reason ? ui("تعذر قبول ملف PDF ({0}).", reason) : ui("تعذر قبول ملف PDF من الرابط."));
     }
     await runProcessing({ capability: "InspectPdf", artifactId: request.artifactId });
     return;
@@ -610,7 +611,7 @@ bindProcessingSubmit(linkForm, async () => {
       const startSeconds = linkTimeSeconds(startTime);
       const endSeconds = linkTimeSeconds(endTime);
       if (!Number.isSafeInteger(startSeconds) || !Number.isSafeInteger(endSeconds) || endSeconds <= startSeconds) {
-        throw new Error("أدخل وقت البداية والنهاية مثل 15:00 و25:00، وتأكد أن النهاية بعد البداية.");
+        throw new Error(ui("أدخل وقت البداية والنهاية مثل 15:00 و25:00، وتأكد أن النهاية بعد البداية."));
       }
       audioRange = { startSeconds, endSeconds };
     }
@@ -622,26 +623,26 @@ bindProcessingSubmit(linkForm, async () => {
     linkUpload = { source, attempt: createUpload(file, "application/vnd.personal-platform.media-source-url+json") };
   }
   linkUpload.artifactId ??= await uploadArtifact(linkUpload.attempt);
-  operationStatus.textContent = preferTranscript ? "جارٍ البحث عن نص متاح من المصدر…" : "جارٍ جلب الوسائط من الرابط…";
+  operationStatus.textContent = preferTranscript ? ui("جارٍ البحث عن نص متاح من المصدر…") : ui("جارٍ جلب الوسائط من الرابط…");
   const fetched = await runProcessing({
     capability: "MediaFetch", artifactId: linkUpload.artifactId, ...(preferTranscript ? { forceExecution: true } : {}),
   });
   const hostname = url.hostname.toLowerCase();
   const youtube = hostname === "youtu.be" || hostname === "youtube.com" || hostname.endsWith(".youtube.com");
   if (youtube && fetched.error?.code === "media_auth_required") {
-    throw new Error("طلب يوتيوب تسجيل الدخول من جهة الخادم قبل السماح بجلب هذا المقطع.");
+    throw new Error(ui("طلب يوتيوب تسجيل الدخول من جهة الخادم قبل السماح بجلب هذا المقطع."));
   }
   if (audioRange && fetched.error?.code === "media_validation_failed") {
-    throw new Error("تعذر قص الجزء المحدد. تأكد أن وقت النهاية ضمن مدة المقطع.");
+    throw new Error(ui("تعذر قص الجزء المحدد. تأكد أن وقت النهاية ضمن مدة المقطع."));
   }
   if (preferTranscript && !fetched.result?.sourceTranscript) {
     const artifactId = outputFor(fetched, "media");
-    if (fetched.result.mediaType !== "audio/wav") throw new Error("تعذر تجهيز الصوت للتفريغ.");
+    if (fetched.result.mediaType !== "audio/wav") throw new Error(ui("تعذر تجهيز الصوت للتفريغ."));
     if (inputVersion !== linkInputVersion) return;
     preparedLinkAudio = artifactId;
     linkTranscriptionStatus.textContent = fetched.result.transcriptStatus === "unavailable"
-      ? "تعذر جلب النص من المصدر. الصوت جاهز، اختر نموذج التفريغ."
-      : "ما توفر نص من المصدر. الصوت جاهز، اختر نموذج التفريغ.";
+      ? ui("تعذر جلب النص من المصدر. الصوت جاهز، اختر نموذج التفريغ.")
+      : ui("ما توفر نص من المصدر. الصوت جاهز، اختر نموذج التفريغ.");
     linkTranscriptionForm.hidden = false;
     linkTranscriptionForm.elements.mode.focus();
   }
@@ -659,10 +660,10 @@ cancellationForm.addEventListener("submit", async (event) => {
       body: JSON.stringify({ reason: cancellationForm.elements.reason.value.trim() }),
     });
     const body = await response.json();
-    if (!response.ok) throw new Error(body.error?.message ?? "تعذر طلب الإلغاء");
+    if (!response.ok) throw new Error(body.error?.message ?? ui("تعذر طلب الإلغاء"));
     renderOperation(body);
   } catch (error) {
-    operationStatus.textContent = error instanceof Error ? error.message : "تعذر طلب الإلغاء";
+    operationStatus.textContent = error instanceof Error ? error.message : ui("تعذر طلب الإلغاء");
     operationStatus.dataset.state = "not_ready";
   } finally {
     button.disabled = false;
@@ -678,7 +679,7 @@ if (observedRunId && /^[0-9a-f-]{36}$/i.test(observedRunId)) {
       const run = await getOperation(observedRunId);
       renderOperation(run);
       if (!["Succeeded", "Failed", "Cancelled"].includes(run.status)) setTimeout(observe, 1500);
-    } catch { operationStatus.textContent = "تعذر قراءة حالة العملية"; }
+    } catch { operationStatus.textContent = ui("تعذر قراءة حالة العملية"); }
   };
   void observe();
 }
@@ -689,30 +690,30 @@ const backupDetails = document.querySelector("#backup-details");
 const backupList = document.querySelector("#backup-list");
 
 function renderBackup(record) {
-  backupStatus.textContent = `${record.status} — نتيجة التحقق: ${record.verificationStatus ?? "قيد التنفيذ"}`;
+  backupStatus.textContent = ui("{0} — نتيجة التحقق: {1}", record.status, record.verificationStatus ?? ui("قيد التنفيذ"));
   backupStatus.dataset.state = record.status === "Completed" && record.verificationStatus === "Passed" ? "ready"
     : record.status === "Failed" ? "not_ready" : "";
   backupDetails.hidden = false;
   const lines = [
-    `معرّف النسخة: ${record.id}`,
-    `الحالة: ${record.status}`,
-    `إصدار Schema: ${record.databaseSchemaVersion ?? "—"}`,
-    `إصدار التطبيق: ${record.applicationVersion ?? "—"}`,
-    `الحجم الإجمالي: ${record.totalSizeBytes !== null ? `${record.totalSizeBytes} بايت (${(record.totalSizeBytes / 1024).toFixed(1)} KB)` : "—"}`,
-    `عدد الحمولات الحية: ${record.payloadsCount ?? "—"}`,
-    `نتيجة التحقق: ${record.verificationStatus ?? "—"}`,
+    ui("معرّف النسخة: {0}", record.id),
+    ui("الحالة: {0}", record.status),
+    ui("إصدار Schema: {0}", record.databaseSchemaVersion ?? "—"),
+    ui("إصدار التطبيق: {0}", record.applicationVersion ?? "—"),
+    ui("الحجم الإجمالي: {0}", record.totalSizeBytes !== null ? ui("{0} بايت ({1} KB)", record.totalSizeBytes, (record.totalSizeBytes / 1024).toFixed(1)) : "—"),
+    ui("عدد الحمولات الحية: {0}", record.payloadsCount ?? "—"),
+    ui("نتيجة التحقق: {0}", record.verificationStatus ?? "—"),
   ];
   if (record.verificationDetails) {
     const v = record.verificationDetails;
     lines.push(
-      `فحوصات التحقق: Snapshot=${v.checks.databaseSnapshot ? "سليم" : "غير سليم"}, Payloads=${v.checks.payloadFiles ? "سليم" : "غير سليم"}, Secrets=${v.checks.secretsStore ? "سليم" : "غير سليم"}, Manifest=${v.checks.manifestIntegrity ? "سليم" : "غير سليم"}, Exclusions=${v.checks.exclusions ? "مستبعد بنجاح" : "تضمين ممنوع"}, NoSecretLeaks=${v.checks.noSecretLeaks ? "محمي دون تسريب" : "تسريب مكشوف"}`,
+      ui("فحوصات التحقق: Snapshot={0}, Payloads={1}, Secrets={2}, Manifest={3}, Exclusions={4}, NoSecretLeaks={5}", v.checks.databaseSnapshot ? ui("سليم") : ui("غير سليم"), v.checks.payloadFiles ? ui("سليم") : ui("غير سليم"), v.checks.secretsStore ? ui("سليم") : ui("غير سليم"), v.checks.manifestIntegrity ? ui("سليم") : ui("غير سليم"), v.checks.exclusions ? ui("مستبعد بنجاح") : ui("تضمين ممنوع"), v.checks.noSecretLeaks ? ui("محمي دون تسريب") : ui("تسريب مكشوف")),
     );
-    if (v.missingFiles.length) lines.push(`ملفات مفقودة: ${v.missingFiles.join("، ")}`);
-    if (v.corruptedFiles.length) lines.push(`ملفات تالفة: ${v.corruptedFiles.join("، ")}`);
-    if (v.reasons.length) lines.push(`أسباب الفحص: ${v.reasons.join("، ")}`);
+    if (v.missingFiles.length) lines.push(ui("ملفات مفقودة: {0}", v.missingFiles.join(ui("، "))));
+    if (v.corruptedFiles.length) lines.push(ui("ملفات تالفة: {0}", v.corruptedFiles.join(ui("، "))));
+    if (v.reasons.length) lines.push(ui("أسباب الفحص: {0}", v.reasons.join(ui("، "))));
   }
   if (record.errorCode || record.errorMessage) {
-    lines.push(`الخطأ المنقح: [${record.errorCode}] ${record.errorMessage}`);
+    lines.push(ui("الخطأ المنقح: [{0}] {1}", record.errorCode, record.errorMessage));
   }
   backupDetails.textContent = lines.join("\n");
 }
@@ -724,7 +725,7 @@ async function refreshBackupsList() {
     backupList.innerHTML = "";
     if (backups.length === 0) {
       const li = document.createElement("li");
-      li.textContent = "لا توجد نسخ احتياطية مسجلة بعد.";
+      li.textContent = ui("لا توجد نسخ احتياطية مسجلة بعد.");
       backupList.appendChild(li);
       return;
     }
@@ -733,7 +734,7 @@ async function refreshBackupsList() {
       const link = document.createElement("a");
       link.href = "#";
       const sizeText = b.totalSizeBytes !== null ? `${(b.totalSizeBytes / 1024).toFixed(1)} KB` : "—";
-      link.textContent = `${b.id} [${b.status}] — التحقق: ${b.verificationStatus ?? "—"} (${sizeText})`;
+      link.textContent = ui("{0} [{1}] — التحقق: {2} ({3})", b.id, b.status, b.verificationStatus ?? "—", sizeText);
       link.addEventListener("click", (e) => {
         e.preventDefault();
         renderBackup(b);
@@ -752,7 +753,7 @@ if (backupForm) {
     const button = backupForm.querySelector("button");
     const recoveryKey = backupForm.elements.recoveryKey?.value.trim() || undefined;
     button.disabled = true;
-    backupStatus.textContent = "جارٍ إنشاء النسخة الاحتياطية والتحقق منها...";
+    backupStatus.textContent = ui("جارٍ إنشاء النسخة الاحتياطية والتحقق منها...");
     backupStatus.dataset.state = "";
     backupDetails.hidden = true;
     try {
@@ -766,12 +767,12 @@ if (backupForm) {
       });
       const body = await response.json();
       if (!response.ok) {
-        throw new Error(body.error?.message ?? `فشلت العملية (${response.status})`);
+        throw new Error(body.error?.message ?? ui("فشلت العملية ({0})", response.status));
       }
       renderBackup(body.backup ?? body);
       await refreshBackupsList();
     } catch (error) {
-      backupStatus.textContent = error instanceof Error ? error.message : "تعذر إنشاء النسخة الاحتياطية";
+      backupStatus.textContent = error instanceof Error ? error.message : ui("تعذر إنشاء النسخة الاحتياطية");
       backupStatus.dataset.state = "not_ready";
     } finally {
       button.disabled = false;
@@ -799,11 +800,11 @@ pdfForm.addEventListener("submit", async event => {
   const providerRevisionId = pdfForm.elements.model.value;
   const profiles = [...pdfForm.querySelectorAll('[name="profileRevisionId"]:checked')];
   if (!cloud && !inspect && !profiles.length) {
-    pdfStatus.textContent = "اختر محرك قراءة واحدًا على الأقل.";
+    pdfStatus.textContent = ui("اختر محرك قراءة واحدًا على الأقل.");
     return;
   }
   pdfConfig.disabled = pdfSubmit.disabled = true;
-  pdfStatus.textContent = "جارٍ تجهيز المستند…";
+  pdfStatus.textContent = ui("جارٍ تجهيز المستند…");
   try {
     await ensureSession();
     const artifactId = await processingInput(pdfForm, pdfMediaType);
@@ -837,11 +838,11 @@ pdfForm.addEventListener("submit", async event => {
           const indexable = collectionArtifact(current);
           if (profiles.length > 1 && indexable) item.append(makeCollectionControls(indexable));
         },
-      }).catch(() => { item.append(" · تعذر تحديث الحالة"); });
+      }).catch(() => { item.append(ui(" · تعذر تحديث الحالة")); });
     }
-    pdfStatus.textContent = "أُرسلت طلبات التشغيل. راجع الأرقام والكلمات في النتائج.";
+    pdfStatus.textContent = ui("أُرسلت طلبات التشغيل. راجع الأرقام والكلمات في النتائج.");
   } catch (error) {
-    pdfStatus.textContent = error instanceof Error ? error.message : "تعذر بدء المعالجة.";
+    pdfStatus.textContent = error instanceof Error ? error.message : ui("تعذر بدء المعالجة.");
   } finally {
     pdfConfig.disabled = pdfSubmit.disabled = false;
   }
@@ -865,7 +866,7 @@ function renderArtifactDisplay(record) {
   displayEdit.hidden = false;
   const editable = record.allowedActions.includes("UpdateArtifactDisplay");
   for (const field of displayEdit.querySelectorAll("input, textarea, button")) field.disabled = !editable;
-  displayStatus.textContent = `${record.disposition} — الإصدار ${record.resourceVersion}`;
+  displayStatus.textContent = ui("{0} — الإصدار {1}", record.disposition, record.resourceVersion);
 }
 displayLoad.addEventListener("submit", async event => {
   event.preventDefault();
@@ -876,7 +877,7 @@ displayLoad.addEventListener("submit", async event => {
   const requestedArtifactId = displayArtifactId;
   try {
     const response = await fetch(`/api/artifacts/${encodeURIComponent(displayArtifactId)}/display`, { cache: "no-store" });
-    if (!response.ok) throw new Error("تعذرت قراءة بيانات العرض أو لا تملك صلاحيتها.");
+    if (!response.ok) throw new Error(ui("تعذرت قراءة بيانات العرض أو لا تملك صلاحيتها."));
     const record = await response.json();
     if (displayArtifactId === requestedArtifactId) renderArtifactDisplay(record);
   } catch (error) { if (displayArtifactId === requestedArtifactId) displayStatus.textContent = error.message; }
@@ -899,7 +900,7 @@ displayEdit.addEventListener("submit", async event => {
     });
     if (!response.ok) {
       const problem = await response.json();
-      throw new Error(`${problem.error?.code ?? "تعذر الحفظ"} — أعد قراءة بيانات العرض قبل المحاولة.`);
+      throw new Error(ui("{0} — أعد قراءة بيانات العرض قبل المحاولة.", problem.error?.code ?? ui("تعذر الحفظ")));
     }
     const record = await response.json();
     if (displayArtifactId === savedArtifactId) {
@@ -919,20 +920,20 @@ document.querySelector("#operation-diagnostics-form").addEventListener("submit",
   const id = document.querySelector("#diagnostics-operation-id").value.trim();
   button.disabled = true;
   output.hidden = false;
-  output.textContent = "جارٍ طلب التشخيص…";
+  output.textContent = ui("جارٍ طلب التشخيص…");
   try {
     const response = await fetch(`/api/operation-runs/${encodeURIComponent(id)}/diagnostics`, { cache: "no-store" });
     if (!response.ok) throw new Error("unavailable");
     const view = await response.json();
     output.textContent = [
-      `الحالة: ${view.status} — المرحلة: ${view.phase}`,
-      `السبب: ${view.reason === "WaitingForCompatibleCapacity" ? "تنتظر سعة متوافقة" : view.reason}`,
-      `تصنيف آخر خطأ: ${view.lastFailure}`,
-      `آخر محاولة: ${view.lastAttempt ? `${view.lastAttempt.number} — ${view.lastAttempt.status}` : "لا دليل متاح"}`,
-      `أمان الإعادة: ${view.retry.safety} — إعادة تلقائية مجدولة: ${view.retry.automaticRetryScheduled ? "نعم" : "لا"}`,
-      `نقص الدليل: ${view.missingEvidence.join("، ") || "لا يوجد"}`,
+      ui("الحالة: {0} — المرحلة: {1}", view.status, view.phase),
+      ui("السبب: {0}", view.reason === "WaitingForCompatibleCapacity" ? ui("تنتظر سعة متوافقة") : view.reason),
+      ui("تصنيف آخر خطأ: {0}", view.lastFailure),
+      ui("آخر محاولة: {0}", view.lastAttempt ? `${view.lastAttempt.number} — ${view.lastAttempt.status}` : ui("لا دليل متاح")),
+      ui("أمان الإعادة: {0} — إعادة تلقائية مجدولة: {1}", view.retry.safety, view.retry.automaticRetryScheduled ? ui("نعم") : ui("لا")),
+      ui("نقص الدليل: {0}", view.missingEvidence.join(ui("، ")) || ui("لا يوجد")),
     ].join("\n");
   } catch {
-    output.textContent = "التشخيص غير متاح؛ يلزم تفويض مستقل وعملية تابعة لهوية العميل الحالية.";
+    output.textContent = ui("التشخيص غير متاح؛ يلزم تفويض مستقل وعملية تابعة لهوية العميل الحالية.");
   } finally { button.disabled = false; }
 });

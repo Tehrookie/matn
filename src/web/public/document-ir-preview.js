@@ -1,3 +1,4 @@
+import { ui } from "./locale.js";
 function cellText(cell, version) {
   if (version === "document-ir-v1" && typeof cell === "string" && cell.length) return cell;
   if (version === "document-ir-v2" && cell && typeof cell === "object") {
@@ -109,26 +110,26 @@ export function renderDocumentIr(preview, documentIr) {
   preview.replaceChildren();
   let blocks;
   try { blocks = documentIrPreviewBlocks(documentIr); }
-  catch { preview.textContent = "Document IR غير صالحة للعرض."; return; }
+  catch { preview.textContent = ui("Document IR غير صالحة للعرض."); return; }
   preview.removeAttribute("role");
   for (const block of blocks) {
     if (block.pageIndex !== undefined) {
       const source = document.createElement("p");
       source.className = "document-source";
-      source.textContent = `صفحة ${block.page} · ${block.regionId}${block.continued ? " · جدول مستمر" : ""}`;
+      source.textContent = ui("صفحة {0} · {1}{2}", block.page, block.regionId, block.continued ? ui(" · جدول مستمر") : "");
       preview.appendChild(source);
     }
     if (block.kind === "empty-table") {
       const note = document.createElement("p");
-      note.textContent = `Document IR تحتوي جدولًا بلا صفوف في الصفحة ${block.page}.`;
+      note.textContent = ui("Document IR تحتوي جدولًا بلا صفوف في الصفحة {0}.", block.page);
       preview.appendChild(note);
     } else if (block.kind === "image") {
       const figure = document.createElement("figure");
       const caption = document.createElement("figcaption");
-      caption.textContent = `صورة ${block.image.width}×${block.image.height} · Artifact ${block.image.artifactId}`;
+      caption.textContent = ui("صورة {0}×{1} · Artifact {2}", block.image.width, block.image.height, block.image.artifactId);
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = "عرض الصورة";
+      button.textContent = ui("عرض الصورة");
       button.addEventListener("click", async () => {
         button.disabled = true;
         try {
@@ -144,7 +145,7 @@ export function renderDocumentIr(preview, documentIr) {
           const blob = await response.blob();
           if (blob.type !== "image/png" || blob.size !== descriptor.sizeBytes) throw new Error("image_unavailable");
           const image = document.createElement("img");
-          image.alt = "صورة المستند المعتمدة";
+          image.alt = ui("صورة المستند المعتمدة");
           image.width = block.image.width; image.height = block.image.height;
           image.style.maxWidth = "100%"; image.style.height = "auto";
           const url = URL.createObjectURL(blob);
@@ -152,7 +153,7 @@ export function renderDocumentIr(preview, documentIr) {
           image.src = url;
           figure.prepend(image);
           button.remove();
-        } catch { button.disabled = false; button.textContent = "تعذر تحميل الصورة؛ أعد المحاولة"; }
+        } catch { button.disabled = false; button.textContent = ui("تعذر تحميل الصورة؛ أعد المحاولة"); }
       });
       figure.append(caption, button);
       preview.appendChild(figure);
@@ -161,7 +162,7 @@ export function renderDocumentIr(preview, documentIr) {
       scroll.className = "document-table-scroll";
       scroll.setAttribute("tabindex", "0");
       scroll.setAttribute("role", "region");
-      scroll.setAttribute("aria-label", `جدول من Document IR، صفحة ${block.page}`);
+      scroll.setAttribute("aria-label", ui("جدول من Document IR، صفحة {0}", block.page));
       const table = document.createElement("table");
       table.className = "document-table";
       if (block.kind === "spanned-table") {
@@ -217,8 +218,8 @@ export function renderDocumentIr(preview, documentIr) {
   }
   if (!blocks.some((block) => block.kind === "table" || block.kind === "spanned-table" || block.kind === "empty-table")) {
     const note = document.createElement("p");
-    note.textContent = "لا يوجد جدول في Document IR لهذه النتيجة.";
+    note.textContent = ui("لا يوجد جدول في Document IR لهذه النتيجة.");
     preview.appendChild(note);
   }
-  if (!blocks.length) preview.textContent = "Document IR لا تحتوي محتوى قابلًا للعرض.";
+  if (!blocks.length) preview.textContent = ui("Document IR لا تحتوي محتوى قابلًا للعرض.");
 }

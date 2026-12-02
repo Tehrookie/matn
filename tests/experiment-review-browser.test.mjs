@@ -248,7 +248,7 @@ test("review shows and saves the same repetition without changing evaluation or 
       }
       if (url.pathname.startsWith("/api/")) return json({ error: { message: "Not found" } }, 404);
       const path = url.pathname === "/" ? "experiment-review.html" : url.pathname.slice(1);
-      if (!["experiment-review.html", "experiment-review.js", "document-ir-preview.js", "list-pages.js", "pdf-ingestion.js", "experiment-client.js", "appearance.js", "masthead.js", "platform.css", "design-d.css"].includes(path)) return json({}, 404);
+      if (!["experiment-review.html", "experiment-review.js", "document-ir-preview.js", "list-pages.js", "pdf-ingestion.js", "experiment-client.js", "appearance.js", "masthead.js", "locale.js", "platform.css", "design-d.css"].includes(path)) return json({}, 404);
       let content = await readFile(new URL(path, assets), "utf8");
       if (path.endsWith("html")) content = content.replace("</body>", `<script type="module">${harness}</script></body>`);
       response.writeHead(200, { "content-type": path.endsWith("html") ? "text/html; charset=utf-8" : path.endsWith("css") ? "text/css" : "text/javascript" });
@@ -285,7 +285,7 @@ test("review shows and saves the same repetition without changing evaluation or 
   }
 });
 
-test("v3 preview renders merged cells, continued table, RTL and grants for the image Artifact", async () => {
+test("English preview preserves Arabic source text, merged cells, continued tables and image grants", async () => {
   const browser = process.env.REVIEW_BROWSER_EXECUTABLE;
   assert(browser, "Set REVIEW_BROWSER_EXECUTABLE to a Chrome/Chromium executable");
   const profile = await mkdtemp(join(process.env.REVIEW_BROWSER_PROFILE_ROOT ?? tmpdir(), "t127-ir-browser-"));
@@ -306,17 +306,21 @@ test("v3 preview renders merged cells, continued table, RTL and grants for the i
     { id: "caption", kind: "Paragraph", textRuns: [{ text: "تعليق <script>غير منفذ</script>", direction: "RTL" }] },
   ], relations: [{ id: "caption-of", type: "CaptionOf", fromElementId: "caption", toElementId: "figure" }] };
   const harness = `import { renderDocumentIr } from '/document-ir-preview.js';
+    import { applyLanguage } from '/locale.js';
+    applyLanguage();
     const failures = [], preview = document.querySelector('main');
     const check = (condition, name) => { if (!condition) failures.push(name); };
     try {
       renderDocumentIr(preview, ${JSON.stringify(ir).replaceAll("<", "\\u003c")});
       const tables = preview.querySelectorAll('table');
+      check(document.documentElement.lang === 'en' && document.documentElement.dir === 'ltr', 'English interface');
+      check(preview.textContent.includes('عنوان مدمج'), 'Arabic source text retained');
       check(tables.length === 2, 'continued table');
       check(tables[0].rows[0].cells[0].rowSpan === 2, 'rowspan');
       check(tables[0].rows[1].cells.length === 1 && tables[0].rows[1].cells[0].textContent === '', 'covered slot vs Blank');
       check(tables[1].rows[0].cells[0].colSpan === 2, 'colspan');
       check(tables[0].dir === 'ltr' && tables[0].rows[0].cells[0].dir === 'auto', 'source columns and RTL text');
-      check(preview.textContent.includes('table2') && preview.textContent.includes('جدول مستمر'), 'page/Region continuation');
+      check(preview.textContent.includes('table2') && preview.textContent.includes('continued table'), 'page/Region continuation');
       check(preview.textContent.includes('CaptionOf') && !preview.querySelector('script'), 'safe caption relationship');
       preview.querySelector('button').click();
       for (let i = 0; i < 200 && !preview.querySelector('img')?.complete; i++) await new Promise(r => setTimeout(r, 20));
@@ -324,7 +328,7 @@ test("v3 preview renders merged cells, continued table, RTL and grants for the i
     } catch(error) { failures.push(error.message); }
     const result = document.createElement('pre'); result.id = 'v3-result'; result.textContent = JSON.stringify(failures); document.body.append(result);`;
   const server = createServer(async (request, response) => {
-    if (request.url === "/document-ir-preview.js") { response.setHeader("content-type", "text/javascript"); response.end(await readFile(new URL("document-ir-preview.js", assets))); return; }
+    if (["/document-ir-preview.js", "/locale.js", "/appearance.js"].includes(request.url)) { response.setHeader("content-type", "text/javascript"); response.end(await readFile(new URL(request.url.slice(1), assets))); return; }
     if (request.url === "/api/artifacts/v3-image/download-grants") {
       grantCalls++; response.setHeader("content-type", "application/json"); response.end(JSON.stringify({ id: "v3-grant", token: "test-only" })); return;
     }
@@ -333,7 +337,7 @@ test("v3 preview renders merged cells, continued table, RTL and grants for the i
       response.setHeader("content-type", "image/png"); response.end(png); return;
     }
     response.setHeader("content-type", "text/html; charset=utf-8");
-    response.end(`<!doctype html><html lang="ar" dir="rtl"><main></main><script type="module">${harness}</script></html>`);
+    response.end(`<!doctype html><html lang="ar" dir="rtl"><main></main><script>localStorage.setItem("matn.appearance.language", "en")</script><script type="module">${harness}</script></html>`);
   });
   await new Promise(resolve => server.listen(0, "0.0.0.0", resolve));
   try {

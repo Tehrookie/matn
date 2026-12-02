@@ -10,13 +10,13 @@
 
 /* A specimen of two manuscript leaves, drawn entirely with type and rules. */
 .manuscript {
-  --plate: #eae3d6; --paper: #f6f1e6; --stroke: #927f67; --script: #945c39;
+  --plate: #e8e8e8; --paper: #fafafa; --stroke: #848484; --script: #333333;
   height: clamp(15rem, 22vw, 21rem); position: relative; overflow: hidden; isolation: isolate;
   background-color: var(--plate);
   background-image: radial-gradient(circle, color-mix(in srgb, var(--stroke) 30%, transparent) .8px, transparent .9px);
   background-size: 8px 8px; border-block: 1px solid color-mix(in srgb, var(--stroke) 42%, transparent);
 }
-[data-theme="dark"] .manuscript { --plate: #252724; --paper: #2e302b; --stroke: #998970; --script: #d3a17a; }
+[data-theme="dark"] .manuscript { --plate: #232323; --paper: #2e2e2e; --stroke: #838383; --script: #e2e2e2; }
 .orbit, .orbit::before { position: absolute; border: 1px solid color-mix(in srgb, var(--stroke) 42%, transparent); border-radius: 50%; }
 .orbit { width: 80%; aspect-ratio: 1; left: 10%; top: 50%; transform: translateY(-50%); }
 .orbit::before { content: ""; inset: 7%; }
@@ -55,7 +55,7 @@
 dialog { width: min(30rem, 92vw); max-height: 80vh; padding: 1.5rem; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
 dialog input { width: 100%; }
 dialog > form { margin-top: 1rem; }
-dialog::backdrop { background: #121311b8; }
+dialog::backdrop { background: #121212b8; }
 @media (max-width: 800px) {
   .cover { gap: 1.4rem; }
   .directory { grid-template-columns: repeat(3, minmax(0,1fr)); gap: .6rem 1rem; }

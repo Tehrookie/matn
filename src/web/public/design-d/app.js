@@ -1,4 +1,5 @@
-import { comparisonManifest, ensureSession, makeDownloadControls, reviewRequest } from "/experiment-client.js";
+import { language, ui } from "../locale.js";
+import { comparisonLabel, comparisonManifest, ensureSession, makeDownloadControls, reviewRequest } from "/experiment-client.js";
 import { renderDocumentIr } from "/document-ir-preview.js";
 import { fetchListPages } from "/list-pages.js";
 import { createPdfUpload } from "/pdf-ingestion.js";
@@ -19,12 +20,12 @@ const state = {
   artifact: "",
 };
 const trialStatuses = {
-  Pending: "بانتظار التشغيل", Running: "جارٍ التنفيذ", Succeeded: "مكتمل", Failed: "فشل",
-  Skipped: "تخطّيت", Cancelled: "أُلغي", Held: "موقوف", AwaitingApproval: "بانتظار الموافقة",
+  Pending: ui("بانتظار التشغيل"), Running: ui("جارٍ التنفيذ"), Succeeded: ui("مكتمل"), Failed: ui("فشل"),
+  Skipped: ui("تخطّيت"), Cancelled: ui("أُلغي"), Held: ui("موقوف"), AwaitingApproval: ui("بانتظار الموافقة"),
 };
 const experimentStatuses = {
-  Planned: "جاهزة للبدء", Running: "جارٍ التشغيل", AwaitingApproval: "بانتظار الموافقة على الإرسال",
-  Completed: "انتهى التشغيل", Failed: "تعذر إكمال التشغيل", Cancelled: "أُلغيت التجربة", Held: "التشغيل موقوف مؤقتًا",
+  Planned: ui("جاهزة للبدء"), Running: ui("جارٍ التشغيل"), AwaitingApproval: ui("بانتظار الموافقة على الإرسال"),
+  Completed: ui("انتهى التشغيل"), Failed: ui("تعذر إكمال التشغيل"), Cancelled: ui("أُلغيت التجربة"), Held: ui("التشغيل موقوف مؤقتًا"),
 };
 const app = document.querySelector("#app");
 const fileInput = document.querySelector("#experiment-file");
@@ -40,7 +41,7 @@ let selectionCommand;
 function renderDisclosureBanner() {
   const waiting = providers.find(provider => provider.state === "AwaitingApproval" && provider.trial.operationRunId);
   if (!waiting) return "";
-  return `<section class="disclosure-banner"><div class="disclosure-icon" aria-hidden="true">↗</div><div><strong>مرشح خارجي ينتظر موافقة الإرسال</strong></div><button class="primary" data-action="approve" data-provider="${escapeHtml(waiting.id)}">راجع خطة الإفصاح</button></section>`;
+  return `<section class="disclosure-banner"><div class="disclosure-icon" aria-hidden="true">↗</div><div><strong>${ui("مرشح خارجي ينتظر موافقة الإرسال")}</strong></div><button class="primary" data-action="approve" data-provider="${escapeHtml(waiting.id)}">${ui("راجع خطة الإفصاح")}</button></section>`;
 }
 
 function runProviders() {
@@ -63,19 +64,19 @@ function runProviders() {
       const value = trial.evaluationOutcome?.metrics?.[metric.metricId];
       if (!Number.isFinite(value)) return [];
       const ratio = metric.unit === "ratio";
-      return [[metric.name, ratio ? `${(value * 100).toFixed(2)}%` : `${value.toLocaleString("ar-SA")} ${metric.unit}`,
+      return [[comparisonLabel(experiment.manifest, metric.name), ratio ? `${(value * 100).toFixed(2)}%` : `${value.toLocaleString(language)} ${metric.unit}`,
         ratio && value >= 0 && value <= 1 ? value * 100 : null]];
     });
     const resources = [
-      output?.durationMilliseconds == null ? "" : `${output.durationMilliseconds.toLocaleString("ar-SA")} ms`,
-      output?.cpuMilliseconds == null ? "" : `CPU ${output.cpuMilliseconds.toLocaleString("ar-SA")} ms`,
+      output?.durationMilliseconds == null ? "" : `${output.durationMilliseconds.toLocaleString(language)} ms`,
+      output?.cpuMilliseconds == null ? "" : `CPU ${output.cpuMilliseconds.toLocaleString(language)} ms`,
       output?.peakMemoryBytes == null ? "" : `${(output.peakMemoryBytes / 1024 ** 2).toFixed(1)} MiB`,
     ].filter(Boolean);
 
     return [{
       id: trial.id, trial, variant, outputs, fileName,
-      displayName: blind ? `المحرك ${variants.indexOf(variant) + 1}` : variant.name,
-      profile: blind ? "الهوية مخفية أثناء التقييم" : variant.role,
+      displayName: blind ? ui("المحرك {0}", variants.indexOf(variant) + 1) : comparisonLabel(experiment.manifest, variant.name),
+      profile: blind ? ui("الهوية مخفية أثناء التقييم") : variant.role,
       state: trial.status,
       status: trialStatuses[trial.status] ?? trial.status,
       eligible: trial.status === "Succeeded" && trial.eligibilityOutcome?.status === "Eligible" && outputs.length > 0,
@@ -99,14 +100,14 @@ async function readPreview(provider) {
   }
   if (!artifact) {
     return [result?.schemaVersion?.startsWith("document-ir-") ? result : null,
-      result?.transcript ?? result?.extractedText ?? result?.text ?? "لا تتوفر معاينة لهذه النتيجة."];
+      result?.transcript ?? result?.extractedText ?? result?.text ?? ui("لا تتوفر معاينة لهذه النتيجة.")];
   }
   const grant = await command(`artifacts/${encodeURIComponent(artifact.artifactId)}/download-grants`,
     { representation: "original", maximumBytes: 2_000_000 });
   const response = await fetch(`/api/downloads/${encodeURIComponent(grant.id)}`, {
     headers: { "x-download-token": grant.token }, cache: "no-store",
   });
-  if (!response.ok) throw new Error("تعذر تحميل المخرج.");
+  if (!response.ok) throw new Error(ui("تعذر تحميل المخرج."));
   return response.headers.get("content-type")?.includes("json")
     ? [await response.json(), ""] : [null, await response.text()];
 }
@@ -123,7 +124,7 @@ function mountCards() {
       content.textContent = provider.status;
       return;
     }
-    content.textContent = "جارٍ تحميل المحتوى…";
+    content.textContent = ui("جارٍ تحميل المحتوى…");
     if (!previews.has(provider.id)) previews.set(provider.id, readPreview(provider));
     previews.get(provider.id).then(([ir, text]) => {
       if (!content.isConnected) return;
@@ -131,7 +132,7 @@ function mountCards() {
       else content.textContent = text;
     }).catch(() => {
       previews.delete(provider.id);
-      content.textContent = "تعذر عرض المحتوى. يمكنك تنزيل المخرج.";
+      content.textContent = ui("تعذر عرض المحتوى. يمكنك تنزيل المخرج.");
     });
   });
 }
@@ -146,7 +147,7 @@ function render() {
     : !providers.some(provider => provider.eligible) ? 2 : experiment.selections.length ? 4 : 3;
   state.canStart = ["Planned", "AwaitingApproval", "Held"].includes(experiment?.status);
   const cases = experiment?.manifest.inputSet.cases ?? [];
-  state.caseOptions = cases.length > 1 ? `<label>الحالة <select id="case-select">${cases.map(item =>
+  state.caseOptions = cases.length > 1 ? `<label>${ui("الحالة")} <select id="case-select">${cases.map(item =>
     `<option value="${escapeHtml(item.caseId)}"${item.caseId === state.caseId ? " selected" : ""}>${escapeHtml(item.name)}</option>`).join("")}</select></label>` : "";
   const focused = document.activeElement;
   app.innerHTML = renderSynthesis({ providers, state, renderDisclosureBanner });
@@ -224,7 +225,7 @@ function watch(id, starting = false) {
       if (view.status === "Running" || starting && state.busy && view.status === "Planned") timer = setTimeout(refresh, 3000);
     } catch (error) {
       if (revision !== observation) return;
-      state.message = `تعذر تحديث حالة التجربة. ${error.message}`;
+      state.message = ui("تعذر تحديث حالة التجربة. {0}", error.message);
       render();
       if (![401, 403, 404].includes(error.status)) timer = setTimeout(refresh, 8000);
     }
@@ -237,7 +238,7 @@ async function startExperiment() {
   const id = state.experiment.id;
   if (startKey?.id !== id) startKey = { id, key: crypto.randomUUID() };
   state.busy = true;
-  state.message = "جارٍ إرسال طلب التشغيل…";
+  state.message = ui("جارٍ إرسال طلب التشغيل…");
   render();
   try {
     await ensureSession();
@@ -256,7 +257,7 @@ async function startExperiment() {
       if (view.status === "Running") watch(id);
     } else {
       state.message = error.code === "experiment_busy"
-        ? "المنصة تنفّذ عملًا آخر. حُفظت التجربة ويمكنك إعادة تشغيلها." : `تعذر بدء التجربة. ${error.message}`;
+        ? ui("المنصة تنفّذ عملًا آخر. حُفظت التجربة ويمكنك إعادة تشغيلها.") : ui("تعذر بدء التجربة. {0}", error.message);
     }
   } finally {
     state.busy = false;
@@ -268,14 +269,14 @@ async function upload(file) {
   if (!file || state.busy) return;
   stopWatching();
   state.busy = true;
-  state.message = "جارٍ قراءة المحركات المتاحة…";
+  state.message = ui("جارٍ قراءة المحركات المتاحة…");
   render();
   try {
     const source = JSON.stringify([file.name, file.size, file.lastModified, file.type]);
     if (pendingUpload?.source !== source) pendingUpload = { ...createPdfUpload(file), source, key: crypto.randomUUID() };
     await ensureSession();
     pendingUpload.manifest ??= await comparisonManifest(file, pendingUpload, () => {
-      state.message = "جارٍ رفع الملف والتحقق منه…";
+      state.message = ui("جارٍ رفع الملف والتحقق منه…");
       render();
     });
     adoptExperiment(await command("experiments", pendingUpload.manifest, pendingUpload.key));
@@ -283,7 +284,7 @@ async function upload(file) {
     state.busy = false;
     await startExperiment();
   } catch (error) {
-    state.message = `تعذر إعداد المقارنة. ${error.message}`;
+    state.message = ui("تعذر إعداد المقارنة. {0}", error.message);
     if (state.experiment?.status === "Running") watch(state.experiment.id);
   } finally {
     state.busy = false;
@@ -301,7 +302,7 @@ function showDetails(content) {
 function showOpenExperiment() {
   const form = document.createElement("form");
   const label = document.createElement("label");
-  label.textContent = "معرّف التجربة ";
+  label.textContent = ui("معرّف التجربة ");
   const id = document.createElement("input");
   id.required = true;
   id.autocomplete = "off";
@@ -309,7 +310,7 @@ function showOpenExperiment() {
   const button = document.createElement("button");
   button.type = "submit";
   button.className = "primary";
-  button.textContent = "فتح التجربة";
+  button.textContent = ui("فتح التجربة");
   form.append(label, " ", button);
   form.addEventListener("submit", event => {
     event.preventDefault();
@@ -323,7 +324,7 @@ function showManifest() {
   const { manifest, manifestFingerprint } = state.experiment;
   const display = state.blind ? {
     ...manifest,
-    variants: manifest.variants.map((_, index) => ({ name: `المحرك ${index + 1}` })),
+    variants: manifest.variants.map((_, index) => ({ name: ui("المحرك {0}", index + 1) })),
   } : manifest;
   detail.textContent = JSON.stringify({ manifestFingerprint, ...display }, null, 2);
   showDetails(detail);
@@ -332,20 +333,20 @@ function showManifest() {
 async function showApproval(provider) {
   const experimentId = state.experiment.id;
   const content = document.createElement("div");
-  content.textContent = "جارٍ قراءة خطة الإفصاح…";
+  content.textContent = ui("جارٍ قراءة خطة الإفصاح…");
   showDetails(content);
   try {
     await ensureSession();
     const path = `operation-runs/${encodeURIComponent(provider.trial.operationRunId)}`;
     const operation = await reviewRequest(path);
     const plan = operation.disclosurePlan;
-    if (operation.status !== "AwaitingApproval" || !plan) throw new Error("لا يوجد طلب موافقة معلّق.");
+    if (operation.status !== "AwaitingApproval" || !plan) throw new Error(ui("لا يوجد طلب موافقة معلّق."));
     const details = document.createElement("pre");
     details.textContent = JSON.stringify(plan, null, 2);
     const approve = document.createElement("button");
     approve.type = "button";
     approve.className = "primary";
-    approve.textContent = "أوافق على خطة الإفصاح";
+    approve.textContent = ui("أوافق على خطة الإفصاح");
     const key = crypto.randomUUID();
     const status = document.createElement("p");
     status.setAttribute("role", "status");
@@ -358,7 +359,7 @@ async function showApproval(provider) {
         if (state.experiment.id !== experimentId) return;
         state.approved = true;
         adoptExperiment(experiment);
-        status.textContent = "تم تسجيل الموافقة.";
+        status.textContent = ui("تم تسجيل الموافقة.");
         if (experiment.status === "Running") watch(experiment.id);
       } catch (error) {
         status.textContent = error.message;
@@ -388,11 +389,11 @@ async function saveSelection() {
     await ensureSession();
     const selection = await command(path, body, selectionCommand.key);
     if (!state.experiment.selections.some(item => item.id === selection.id)) state.experiment.selections.push(selection);
-    state.message = "تم حفظ الاختيار.";
+    state.message = ui("تم حفظ الاختيار.");
     selectionCommand = null;
   } catch (error) {
     if (error.status >= 400 && error.status < 500) selectionCommand = null;
-    state.message = `تعذر حفظ الاختيار. ${error.message}`;
+    state.message = ui("تعذر حفظ الاختيار. {0}", error.message);
   } finally {
     state.busy = false;
     render();
@@ -452,7 +453,7 @@ void (async () => {
   const id = new URL(location.href).searchParams.get("experiment");
   if (id) {
     state.busy = true;
-    state.message = "جارٍ فتح التجربة…";
+    state.message = ui("جارٍ فتح التجربة…");
     render();
   }
   try {
@@ -465,7 +466,7 @@ void (async () => {
     state.mode = grants.some(grant => !grant.revokedAt && (!grant.expiresAt || Date.parse(grant.expiresAt) > Date.now()))
       ? "Strict / Easy Mode" : "Strict Mode";
   } catch (error) {
-    if (!state.experiment) state.message = `تعذر فتح التجربة أو قراءة حالة المنصة. ${error.message}`;
+    if (!state.experiment) state.message = ui("تعذر فتح التجربة أو قراءة حالة المنصة. {0}", error.message);
   } finally {
     if (id) state.busy = false;
     render();
