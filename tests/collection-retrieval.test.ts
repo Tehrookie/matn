@@ -128,97 +128,24 @@ test("chunkDocumentIr generates valid chunk-set-v1 with deterministic IDs, page 
 });
 
 test("Embedding space exact identity verification and mismatch rejection", () => {
-  // Identical passes
-  assert.doesNotThrow(() => {
-    assertEmbeddingSpacesMatch(DEFAULT_E5_EMBEDDING_SPACE, { ...DEFAULT_E5_EMBEDDING_SPACE });
-  });
+  const space = DEFAULT_E5_EMBEDDING_SPACE;
+  assert.doesNotThrow(() => assertEmbeddingSpacesMatch(space, { ...space }));
 
-  // Mismatch in model
-  assert.throws(
-    () => {
-      assertEmbeddingSpacesMatch(DEFAULT_E5_EMBEDDING_SPACE, {
-        ...DEFAULT_E5_EMBEDDING_SPACE,
-        model: "intfloat/multilingual-e5-base",
-      });
-    },
-    (err: unknown) => {
-      assert.ok(err instanceof EmbeddingSpaceMismatchError);
-      assert.equal(err.code, "embedding_space_mismatch");
-      return true;
-    },
-  );
-
-  // Mismatch in dimensions
-  assert.throws(
-    () => {
-      assertEmbeddingSpacesMatch(DEFAULT_E5_EMBEDDING_SPACE, {
-        ...DEFAULT_E5_EMBEDDING_SPACE,
-        dimensions: 768,
-      });
-    },
-    (err: unknown) => {
-      assert.ok(err instanceof EmbeddingSpaceMismatchError);
-      assert.equal(err.code, "embedding_space_mismatch");
-      return true;
-    },
-  );
-
-  // Mismatch in distanceMetric (cast to test runtime mismatch)
-  assert.throws(
-    () => {
-      assertEmbeddingSpacesMatch(DEFAULT_E5_EMBEDDING_SPACE, {
-        ...DEFAULT_E5_EMBEDDING_SPACE,
-        distanceMetric: "Dot" as unknown as "Cosine",
-      });
-    },
-    (err: unknown) => {
-      assert.ok(err instanceof EmbeddingSpaceMismatchError);
-      assert.equal(err.code, "embedding_space_mismatch");
-      return true;
-    },
-  );
-
-  // Mismatch in queryPrefix
-  assert.throws(
-    () => {
-      assertEmbeddingSpacesMatch(DEFAULT_E5_EMBEDDING_SPACE, {
-        ...DEFAULT_E5_EMBEDDING_SPACE,
-        queryPrefix: "search_query: ",
-      });
-    },
-    (err: unknown) => {
-      assert.ok(err instanceof EmbeddingSpaceMismatchError);
-      return true;
-    },
-  );
-
-  // Mismatch in passagePrefix
-  assert.throws(
-    () => {
-      assertEmbeddingSpacesMatch(DEFAULT_E5_EMBEDDING_SPACE, {
-        ...DEFAULT_E5_EMBEDDING_SPACE,
-        passagePrefix: "search_document: ",
-      });
-    },
-    (err: unknown) => {
-      assert.ok(err instanceof EmbeddingSpaceMismatchError);
-      return true;
-    },
-  );
-
-  // Mismatch in modelRevision
-  assert.throws(
-    () => {
-      assertEmbeddingSpacesMatch(DEFAULT_E5_EMBEDDING_SPACE, {
-        ...DEFAULT_E5_EMBEDDING_SPACE,
-        modelRevision: "outdated_rev",
-      });
-    },
-    (err: unknown) => {
-      assert.ok(err instanceof EmbeddingSpaceMismatchError);
-      return true;
-    },
-  );
+  for (const change of [
+    { model: "intfloat/multilingual-e5-base" },
+    { dimensions: 768 },
+    { distanceMetric: "Dot" as unknown as "Cosine" },
+    { queryPrefix: "search_query: " },
+    { passagePrefix: "search_document: " },
+    { modelRevision: "outdated_rev" },
+    { fileHashes: { ...space.fileHashes, "config.json": "tampered" } },
+  ]) {
+    assert.throws(
+      () => assertEmbeddingSpacesMatch(space, { ...space, ...change }),
+      (error: unknown) => error instanceof EmbeddingSpaceMismatchError && error.code === "embedding_space_mismatch",
+      `Expected mismatch for ${Object.keys(change)[0]}`,
+    );
+  }
 });
 
 test("DeterministicTestEmbeddingProvider produces reproducible normalized 384-d vectors", async () => {
@@ -943,16 +870,6 @@ test("a failed Qdrant verification leaves the previous collection revision searc
   });
   assert.equal(result.collection.currentRevision, 1);
   assert.equal(result.collection.activeIndex?.pointCount, 2);
-});
-
-test("embedding file hashes participate in exact space identity", () => {
-  assert.throws(
-    () => assertEmbeddingSpacesMatch(DEFAULT_E5_EMBEDDING_SPACE, {
-      ...DEFAULT_E5_EMBEDDING_SPACE,
-      fileHashes: { ...DEFAULT_E5_EMBEDDING_SPACE.fileHashes, "config.json": "tampered" },
-    }),
-    (error: unknown) => error instanceof EmbeddingSpaceMismatchError,
-  );
 });
 
 test("membership mutation requires an explicit expected revision", async () => {

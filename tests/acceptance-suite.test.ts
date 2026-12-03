@@ -3,7 +3,6 @@ import test from "node:test";
 import { acceptanceSuite, suiteTests, type AcceptanceSuite } from "./acceptance/suite.js";
 
 test("Acceptance suite selection isolates integration from optional quality protocols", async () => {
-  assert.equal(acceptanceSuite("integration"), "integration");
   assert.throws(() => acceptanceSuite("typo"), /Unknown acceptance suite/);
   for (const selected of ["integration", "quality"] as const) {
     assert.equal(acceptanceSuite(selected), selected);
