@@ -4,24 +4,24 @@
 .security-state strong { color: var(--ink); }
 .review-progress { justify-content: space-between; }
 .review-progress li { flex: 1 1 auto; }
-.step-dot, .step-number { margin-inline-end: .4rem; font: normal .88rem/1.4 var(--body); color: var(--accent); }
+.step-dot, .step-number { margin-inline-end: .4rem; font: normal var(--type-small)/1.4 var(--body); color: var(--accent); }
 .review-step { margin-block: 1.5rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); min-width: 0; }
 .step-summary, .selection-section > p, .review-step > p { color: var(--muted); margin-bottom: 1rem; }
 .load-form { border-inline-start: 2px solid var(--accent); padding: 1.2rem; background: var(--soft); display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
 .load-form > div { flex: 1 1 22rem; max-width: 36rem; }
 .load-form :is(input, label) { display: block; width: 100%; }
-.load-form p { font-size: .9rem; color: var(--muted); margin-top: .4rem; }
+.load-form p { font-size: var(--type-small); color: var(--muted); margin-top: .4rem; }
 .experiment-actions, .approval-item, .card-downloads { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
 #status-message:not(:empty), #create-status:not(:empty), .experiment-actions:has(> :not([hidden])) { margin: 1rem 0; }
-.review-step > summary, .pareto-section > summary { font-size: 1.12rem; font-weight: 650; }
+.review-step > summary, .pareto-section > summary { font-size: var(--type-subheading); font-weight: 700; }
 .pareto-section { border-top: 1px solid var(--rule); padding-block: 1rem; overflow: auto; }
 .pareto-table { width: 100%; }
 .review .synthesis-grid { margin-block: 1.2rem; }
-.variant-label { font-size: 1.25rem; }
+.variant-label { font-size: var(--type-subheading); font-weight: 700; }
 .variant-role, .metric-name, .direction, .selection-record .field { color: var(--muted); }
 .card-section { border-top: 1px solid var(--rule); padding-block-start: .6rem; }
 .card-section h3 { margin-bottom: .5rem; }
-.metric-value.best, .eligibility-badge.eligible, .success { color: var(--accent); font-weight: 650; }
+.metric-value.best, .eligibility-badge.eligible, .success { color: var(--accent); font-weight: 700; }
 .eligibility-badge.ineligible, .metric-value.missing { color: var(--warn); }
 .selection-form, .continuation-grid, #manual-workspace, #manual-load { max-width: 48rem; display: grid; gap: .65rem; margin-block: 1rem; }
 #manual-workspace { max-width: none; }
